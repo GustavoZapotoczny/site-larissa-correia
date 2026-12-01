@@ -1,0 +1,87 @@
+.catalog-intro, .procedure-hero {
+  padding: 23px 0 clamp(36px, 5vw, 78px);
+  background: radial-gradient(ellipse at 84% 24%, #e8ddcc, transparent 60%), var(--porcelana);
+  border-bottom: 1px solid var(--linha);
+}
+
+.treatment-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 9px;
+  margin-bottom: clamp(18px, 3vw, 38px);
+  color: var(--suave);
+  font-size: .91rem;
+}
+
+.treatment-breadcrumb li:not(:first-child)::before {
+  content: '/';
+  margin-right: 9px;
+  color: var(--dourado-texto);
+}
+
+.treatment-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: #aa8d61;
+  text-underline-offset: 4px;
+}
+
+.treatment-breadcrumb [aria-current] { color: var(--tinta); font-weight: 700; }
+.catalog-intro h1, .procedure-hero h1 { color: var(--castanho); font-size: clamp(3.05rem, 6.6vw, 6.4rem); line-height: .92; text-wrap: balance; }
+.catalog-intro h1 + p, .procedure-lede { margin: 16px 0; max-width: 53ch; font-size: clamp(1.06rem, 1.6vw, 1.26rem); }
+.clinical-review { max-width: 58ch; margin-top: 22px; padding-left: 13px; border-left: 2px solid var(--dourado); color: var(--suave); font-size: .92rem; }
+.catalog-empty { display: grid; justify-items: start; gap: 14px; padding: 20px; border: 1px solid var(--linha); border-radius: 15px; }
+.catalog-results { padding-block: 33px clamp(54px, 7vw, 98px); }
+.catalog-filters { min-width: 0; }
+.catalog-filters legend { margin-bottom: 10px; font-weight: 750; }
+.catalog-filters > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.catalog-filters button { min-height: 44px; padding: 7px 16px; border: 1px solid #957b56; border-radius: 40px; color: #63451f; background: #fffaf2; font-weight: 650; font-size: .94rem; transition: color .2s, background .2s; }
+.catalog-filters button:hover { background: #ede2d1; }
+.catalog-filters button[aria-pressed='true'] { color: white; background: #6c4d29; border-color: #6c4d29; }
+.catalog-count { margin-block: 20px 12px; color: var(--suave); font-size: .94rem; }
+.catalog-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 26px); }
+.catalog-grid > li { display: grid; }
+.catalog-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #e1d3bd; border-radius: 19px; background: #fffcf6; box-shadow: 0 11px 27px -26px #573d20a3; }
+.catalog-card-image { position: relative; aspect-ratio: 1.6; overflow: hidden; background: var(--areia); }
+.catalog-card-image img { object-fit: cover; }
+.catalog-card-copy { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 17px 19px 16px; }
+.catalog-card :is(h2,h3) { font-size: clamp(1.7rem, 3vw, 2.45rem); }
+.catalog-card-copy > p:last-of-type { color: var(--suave); font-size: 1rem; line-height: 1.55; }
+.catalog-card .catalog-category { color: var(--dourado-texto); font-size: .78rem; font-weight: 750; letter-spacing: .074em; }
+.catalog-card-arrow { align-self: flex-end; margin-top: auto; display: grid; width: 30px; aspect-ratio: 1; place-items: center; border: 1px solid #9a7d53; border-radius: 50%; color: #644726; transition: background .22s, color .22s; }
+.catalog-card:focus-visible .catalog-card-arrow { color: white; background: #6c4d29; }
+
+.procedure-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .83fr); gap: clamp(25px, 6vw, 100px); align-items: center; }
+.procedure-hero-grid .button { margin-top: 6px; }
+.procedure-image { position: relative; width: 100%; aspect-ratio: 1.28; overflow: hidden; border-radius: 24px 24px 23% 24px; border: 1px solid #ddcaad; background: var(--areia); box-shadow: 0 20px 48px -32px #70502b90; }
+.procedure-image img { object-fit: cover; }
+.procedure-content { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(27px, 5.6vw, 86px); padding-block: clamp(43px, 6vw, 91px); }
+.procedure-content h2 { font-size: clamp(2.05rem, 3.6vw, 3.4rem); margin-bottom: 14px; }
+.procedure-content p { max-width: 61ch; }
+.procedure-steps { background: #efe5d4; padding-block: clamp(43px, 6vw, 91px); }
+.procedure-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: procedure-step; margin-top: 22px; }
+.procedure-steps li { counter-increment: procedure-step; display: grid; align-content: start; gap: 11px; padding: 18px; border-radius: 13px; border: 1px solid #d7c5ab; background: var(--porcelana); }
+.procedure-steps li::before { content: counter(procedure-step); display: grid; width: 36px; aspect-ratio: 1; place-content: center; border-radius: 50%; background: #e8d8bf; color: #60451e; font-weight: 750; }
+.procedure-cta { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: center; padding: clamp(22px, 4.6vw, 65px); border-radius: 22px; background: #eaddc9; }
+.procedure-cta h2 { margin-bottom: 10px; }
+.procedure-related { padding-block: clamp(48px, 6vw, 90px); }
+.related-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
+.related-heading .button { min-height: 44px; }
+
+@media (max-width: 950px) { .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .procedure-hero-grid, .procedure-content { grid-template-columns: 1fr; }
+  .catalog-intro h1, .procedure-hero h1 { font-size: clamp(2.75rem, 9.3vw, 4.25rem); line-height: .97; }
+  .catalog-intro h1 + p, .procedure-lede, .procedure-content p, .procedure-steps li, .procedure-cta p {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .procedure-content { padding-block: 40px; }
+  .procedure-faq summary { min-height: 48px; }
+  .clinical-review { line-height: 1.55; }
+  .procedure-steps ol { grid-template-columns: 1fr; }
+}
+@media (max-width: 610px) { .catalog-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,89 @@
+.whitening-page {
+  --cream: #f7efe3;
+  --ink-gold: #705023;
+  --warm-line: #e2d5c2;
+  background: #fbf8f2;
+}
+.whitening-hero { position: relative; isolation: isolate; overflow: hidden; background: #f0e5d7; }
+.whitening-intro { position: relative; padding: clamp(44px, 5.4vw, 90px) 2.4% clamp(57px, 6.5vw, 105px); }
+.whitening-intro h1 { max-width: 17ch; color: var(--castanho); font-size: clamp(3.3rem, 5.8vw, 6.2rem); line-height: .94; text-wrap: balance; }
+.whitening-intro > p:last-child { max-width: 45ch; margin-top: 20px; font-size: clamp(1rem, 1.5vw, 1.22rem); line-height: 1.47; }
+.whitening-still { position: relative; isolation: isolate; overflow: hidden; min-height: 310px; background: #ead9c2; }
+.whitening-still > img { object-fit: fill; }
+.whitening-still > span { position: absolute; width: 26%; height: 48%; bottom: 24%; left: 75%; transform: translateX(-50%); filter: drop-shadow(2px 8px 6px #684a2c55); }
+.whitening-still > span img { object-fit: contain; }
+.whitening-hero > .whitening-still { position: absolute; z-index: -1; inset: 0; }
+.whitening-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #fbf8f2f5 4%, #fbf8f2d9 39%, transparent 69%); }
+.whitening-panel {
+  position: relative; margin-top: -16px; padding: clamp(10px, 1.5vw, 24px);
+  border: 1px solid var(--warm-line); border-radius: 23px; background: #fbf8f2;
+  box-shadow: 0 13px 32px -24px #70502b70; text-align: center;
+}
+.whitening-tool { padding: clamp(10px, 1.5vw, 22px); border: 1px solid #e8dbca; border-radius: 18px; background: #fffcf6; text-align: start; }
+.whitening-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, .95fr); gap: clamp(20px, 3vw, 50px); align-items: start; }
+.whitening-preview { position: relative; isolation: isolate; aspect-ratio: 1.62; overflow: hidden; border-radius: 15px; background: #eee3d3; box-shadow: 0 5px 14px -10px #61432399; }
+.whitening-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.whitening-result { clip-path: inset(0 0 0 var(--divider)); }
+.comparison-line { position: absolute; z-index: 2; inset: 0 auto 0 var(--divider); width: 2px; transform: translateX(-50%); background: #fff; pointer-events: none; }
+.comparison-line > span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; background: #fffaf2; color: var(--ink-gold); box-shadow: 0 2px 12px #2e211b6b; display: grid; place-items: center; font-size: 22px; font-weight: 800; }
+.comparison-range { z-index: 3; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.comparison-range::-webkit-slider-thumb { appearance: none; width: 1px; height: 44px; }
+.comparison-range::-moz-range-thumb { appearance: none; width: 1px; height: 44px; }
+.whitening-preview:has(.comparison-range:focus-visible) { outline: 3px solid var(--ink-gold); outline-offset: 3px; }
+.comparison-label { position: absolute; z-index: 2; top: 14px; left: 14px; padding: 5px 12px; border-radius: 20px; color: #fff; background: #3f2d20e8; font-size: .83rem; font-weight: 700; pointer-events: none; }
+.comparison-after { inset-inline: auto 14px; }
+.whitening-placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 20px; color: #604528; }
+.whitening-example { margin-top: 7px; color: var(--suave); font-size: .82rem; }
+.whitening-feedback:not(:empty) { margin-top: 10px; padding: 11px 14px; background: #f1e7d8; color: #53391d; border-radius: 10px; }
+.whitening-controls { padding: clamp(8px, 1.5vw, 23px) 0 0; }
+.whitening-controls fieldset { min-width: 0; }
+.whitening-controls legend { color: var(--tinta); font: 600 clamp(1.85rem, 3.1vw, 2.85rem)/1 var(--heading); letter-spacing: -.035em; margin-bottom: 15px; }
+.whitening-tones { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 5px; }
+.whitening-tones button { min-height: 44px; border-radius: 10px; border: 1px solid #aa8d643f; font-size: .94rem; font-weight: 750; color: #3f2d20; transition: box-shadow .18s; }
+.whitening-tones button[aria-pressed=true] { box-shadow: inset 0 0 0 2px #87612c; }
+.whitening-intensity { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; margin-top: 21px; }
+.whitening-intensity label { font-weight: 750; }
+.whitening-intensity output { font-size: .89rem; color: var(--ink-gold); font-weight: 750; }
+.whitening-intensity input { grid-column: 1 / -1; width: 100%; min-height: 44px; accent-color: #795625; }
+.whitening-privacy { display: flex; align-items: center; gap: 12px; margin-top: 19px; padding: 14px; border-radius: 13px; background: #f1e7d8; font-size: .94rem; font-weight: 640; }
+.whitening-privacy svg, .whitening-disclaimer svg { flex-shrink: 0; color: var(--ink-gold); }
+.whitening-guidance { margin-top: 15px; color: var(--suave); font-size: .91rem; }
+.whitening-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 13px; padding-top: 15px; border-top: 1px solid var(--warm-line); }
+.whitening-actions .button { flex: 1 1 155px; min-height: 44px; padding-inline: 12px; font-size: .93rem; }
+.whitening-actions .whitening-camera { display: none; }
+.whitening-page button:disabled, .whitening-page input:disabled { cursor: not-allowed; opacity: .55; }
+.whitening-page button:disabled:hover { transform: none; box-shadow: none; }
+.whitening-disclaimer { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 16px 0 19px; color: var(--suave); font-size: .91rem; }
+.whitening-cta { min-height: 48px; }
+.whitening-steps { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.4fr); align-items: center; gap: 24px; padding-block: clamp(42px, 6vw, 85px); }
+.whitening-steps h2 { max-width: 13ch; font-size: clamp(2.5rem, 4.3vw, 4.2rem); }
+.whitening-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 21px; text-align: center; }
+.whitening-steps li { position: relative; }
+.whitening-steps li + li::before { content: ''; position: absolute; width: 20%; height: 1px; top: 28px; left: -15%; background: #c8b392; }
+.whitening-steps p, .whitening-about p { font-size: .95rem; line-height: 1.5; color: var(--suave); }
+.whitening-step-icon, .whitening-about li > span { display: grid; place-items: center; margin: 0 auto 10px; width: 56px; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(145deg, #fffaf2, #e9d9bf); border: 1px solid #e6d7c0; color: var(--ink-gold); }
+.whitening-about { display: grid; grid-template-columns: 1.04fr 1fr; margin-bottom: clamp(45px, 6vw, 85px); border: 1px solid var(--warm-line); border-radius: 23px; overflow: hidden; background: #fffcf6; }
+.whitening-about-copy { padding: clamp(24px, 4vw, 57px); }
+.whitening-about-copy h2 { font-size: clamp(2.4rem, 4vw, 4rem); margin-bottom: 22px; }
+.whitening-about ul { display: grid; gap: 15px; }
+.whitening-about li { display: flex; align-items: center; gap: 13px; }
+.whitening-about li > span { flex: 0 0 37px; margin: 0; }
+@media (pointer: coarse), (max-width: 710px) { .whitening-actions .whitening-camera { display: inline-flex; } }
+@media (max-width: 850px) {
+  .whitening-grid { grid-template-columns: 1fr; gap: 10px; }
+  .whitening-controls { padding-top: 8px; }
+}
+@media (max-width: 710px) {
+  .whitening-intro { padding: 35px 0 185px; }
+  .whitening-intro h1 { font-size: clamp(2.9rem, 11.2vw, 4.2rem); }
+  .whitening-hero > .whitening-still { top: auto; bottom: 0; height: 190px; min-height: 0; }
+  .whitening-hero::after { background: linear-gradient(180deg, #fbf8f2 45%, transparent 80%); }
+  .whitening-steps, .whitening-about { grid-template-columns: 1fr; }
+  .whitening-steps ol { grid-template-columns: 1fr; gap: 15px; text-align: left; }
+  .whitening-steps li { display: grid; grid-template-columns: 48px 1fr; align-items: center; column-gap: 11px; }
+  .whitening-steps li::before { display: none; }
+  .whitening-steps li > span { grid-row: span 2; margin: 0; width: 46px; }
+  .whitening-about > .whitening-still { min-height: 210px; }
+  .whitening-disclaimer { align-items: start; text-align: start; padding-inline: 3px; }
+}
+@media (max-width: 390px) { .whitening-tones { gap: 3px; } }
