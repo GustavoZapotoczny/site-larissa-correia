@@ -17,9 +17,15 @@ Estas regras valem para o site ICON Smile Clinic e para o ICON Management. Leia 
 - Preserve a trilha de auditoria e a atribuição ao autor das operações. Documentação, logs e artefatos compartilhados devem omitir credenciais, tokens, segredos de MFA e dados sensíveis.
 - Preserve as migrations históricas e seus conteúdos. Mudanças necessárias no esquema ou nas RPCs devem usar migrations incrementais. Preserve registros e volumes existentes.
 - Mantenha a administração e o envio de agendamento bloqueados em produção. Qualquer ativação de produção exige autorização expressa.
-- A economia de créditos nunca justifica reduzir segurança, integridade ou a cobertura crítica pertinente.
+- A economia de créditos nunca justifica reduzir segurança, integridade ou a cobertura crítica pertinente. Corrija falhas críticas assim que forem identificadas.
 
-## Protocolo econômico
+## Planejamento e homologação
+
+- A V17.1 é um checkpoint técnico direcionado de segurança, integridade financeira e integração. A autorização para iniciar a V18 permanece explícita.
+- A V23 inclui auditoria específica de segurança e privacidade do Portal do Paciente.
+- A V25 concentra a Total Assurance, com auditoria completa, regressão integral, homologação e revisão independente no escopo descrito no [roadmap](ROADMAP-ICON-MANAGEMENT.md).
+
+## Protocolo econômico até a V25
 
 - Leia apenas os arquivos relevantes. Reaproveite diagnósticos, decisões, componentes e resultados de testes válidos para o código e o ambiente atuais. Justifique a repetição quando a evidência tiver perdido validade.
 - Prefira mudanças pequenas e snapshots leves em pontos de recuperação úteis. Evite refatorações, leituras integrais do repositório e documentação redundante.

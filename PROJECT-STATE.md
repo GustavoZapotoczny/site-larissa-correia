@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 9 de dezembro de 2026. **V17 — ICON Finance**, validada tecnicamente para homologação local, com 17 migrations no ambiente integrado. A homologação pessoal permanece adiada e produção segue bloqueada.
+Atualizado em 9 de dezembro de 2026. **V17.1 — ICON Management Technical Checkpoint**, concluído com dados fictícios e 17 migrations conferidas no ambiente integrado. Produção permanece bloqueada.
 
 ## Referências de recuperação
 
+- Snapshot da V17: `snapshot/v17-pre-v17-1`, commit `140a900`. [Relatório do checkpoint](docs/V17-1-RELATORIO.md)
 - Snapshot da V16: `snapshot/v16-pre-v17`, commit `06aa590`. A V17 está na branch `feature/v17-icon-finance`.
 - Snapshot anterior: `snapshot/v15-1-pre-v16`, commit `bb443dd014953b6ec4c06d153ef5a86f91aa7bf3`.
 - [Homologação V13.5](docs/V13-5-HOMOLOGACAO-TECNICA.md) · [Consolidação V13.6](docs/V13-6-RELATORIO.md) · [Entrega V14](docs/V14-RELATORIO.md) · [Entrega V15](docs/V15-RELATORIO.md) · [Entrega V15.1](docs/V15-1-RELATORIO.md) · [Entrega V16](docs/V16-RELATORIO.md).
@@ -54,8 +55,10 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 - Homologação pessoal da V16, dispositivos físicos e definição de concessões para contas preexistentes seguem pendentes. [Validação V16](docs/V16-RELATORIO.md)
 
-- Na V17 passaram SQL de integridade financeira, regressões de agendamento e das V15–V16, e o fluxo no Chromium com MFA, baixa de cartão e recuperação após perda de resposta. A V17.1 cobre homologação pessoal, dispositivos físicos e limites operacionais. [Validação V17](docs/V17-RELATORIO.md)
+- Na V17 passaram SQL de integridade financeira, regressões de agendamento e das V15–V16, e o fluxo no Chromium com MFA, baixa de cartão e recuperação após perda de resposta. [Validação V17](docs/V17-RELATORIO.md)
+
+- A V17.1 reaproveitou a validação da V17 e conferiu a configuração efetiva das proteções financeiras, as 17 migrations e a integração local. As pendências de homologação pessoal, dispositivos físicos e auditoria abrangente integram a V25. [Relatório do checkpoint](docs/V17-1-RELATORIO.md)
 
 ## Próxima etapa
 
-A etapa autorizada é a **V17**, para homologação local com dados fictícios. **V17.1 — Total Assurance** permanece obrigatória após a V17 e antes da V18 e depende de autorização expressa. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+O checkpoint direcionado da **V17.1** está concluído. Nenhum bloqueador técnico para iniciar a **V18** foi identificado nesse escopo. O início da V18 exige autorização expressa. O protocolo econômico segue até a **V25 — Total Assurance**. A **V23** inclui auditoria específica de segurança e privacidade do Portal do Paciente. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)

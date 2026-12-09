@@ -15,15 +15,15 @@
 | V15.1 | ICON Clinical Documents. Receituário comum, atestado, declaração de comparecimento e horas e histórico para homologação local. |
 | V16 | ICON Treatment Plans & Budgets. Catálogo clínico, planos, orçamentos versionados, aprovação parcial e PDF para homologação local. |
 | V17 | ICON Finance. Contas a receber e a pagar, cartões e fluxo de caixa persistentes em ambiente local. |
-| V17.1 | Total Assurance. Auditoria e homologação obrigatórias após a V17 e antes da V18. |
+| V17.1 | ICON Management Technical Checkpoint. Verificação direcionada de segurança, integridade financeira e integração. |
 | V18 | Controladoria e conciliação. |
 | V19 | Estoque e fornecedores. |
 | V20 | Laboratório. |
 | V21 | CRM. |
 | V22 | Business Intelligence. |
-| V23 | Portal do paciente. |
+| V23 | Portal do Paciente e auditoria específica de segurança e privacidade. |
 | V24 | ICON Intelligence. |
-| V25 | Homologação geral. |
+| V25 | Total Assurance. Auditoria completa e homologação geral, com revisão independente. |
 
 Os requisitos do protótipo orientam a sequência. A homologação do produto integrado usa evidências próprias. A situação atual e a autorização de avanço estão em [PROJECT-STATE.md](PROJECT-STATE.md).
 
@@ -45,23 +45,37 @@ A V14 foi validada tecnicamente em ambiente local. [Relatório da entrega](docs/
 
 O prontuário e o odontograma estão em homologação local. Os vínculos de paciente, profissional, atendimento e registro clínico ficam disponíveis para integração nas fases seguintes. [Relatório da entrega](docs/V15-RELATORIO.md)
 
-A V17.1 deve incluir os refinamentos cadastrais da V14 para formato brasileiro de data, endereço estruturado e navegação por históricos extensos.
-
 ## Atualização V15.1
 
-- O odontograma será revisado na V17.1 para refinamento anatômico, seleção gráfica direta de superfícies, dentição mista e representações gráficas das condições dentárias.
-- A V17.1 inclui revisão dos fluxos clínicos por profissional habilitado, revisão jurídica e verificação dos requisitos de assinatura dos documentos. A Total Assurance continua obrigatória após a V17 e antes da V18.
 - [Relatório da entrega](docs/V15-1-RELATORIO.md)
 
 ## Atualização V16
 
 - Os identificadores e snapshots comerciais guardam a versão do orçamento, o valor aceito, a entrada, as parcelas, a manifestação e os itens aceitos. A V17 usa o snapshot comercial aceito como origem para a conversão financeira.
-- A V17.1 Total Assurance inclui refinamento de layout e apresentação dos Documentos Clínicos, revisão da identificação profissional, requisitos de assinatura e revisão jurídica, além das verificações anteriores. A etapa é obrigatória após a V17 e antes da V18.
 - [Relatório da entrega](docs/V16-RELATORIO.md)
 
 
 ## Atualização V17
 
 - Contas a receber e a pagar, descontos e acréscimos auditados, estornos, liquidação manual de cartão e fluxo de caixa persistente. [Relatório da entrega](docs/V17-RELATORIO.md)
-- A V17.1 — Total Assurance deve homologar os cenários financeiros, a matriz de permissões e os limites operacionais registrados no relatório, além das verificações clínicas e operacionais anteriores.
 - DRE gerencial e conciliação bancária avançada permanecem na V18.
+
+
+## V17.1 — ICON Management Technical Checkpoint
+
+Por decisão do proprietário, a V17.1 é um checkpoint direcionado e a Total Assurance passa para a V25. Mantenha o protocolo econômico até a V25. Falhas críticas de segurança ou integridade exigem correção na etapa em que forem identificadas. [Relatório do checkpoint](docs/V17-1-RELATORIO.md)
+
+## V23 — Auditoria do Portal do Paciente
+
+Audite segurança e privacidade durante a V23. Verifique autenticação, sessão e recuperação de acesso, isolamento entre pacientes, autorização em rotas, APIs, banco e documentos, minimização de dados, consentimento, retenção e trilhas de acesso. Corrija falhas críticas na V23 e registre as evidências para a revisão geral na V25.
+
+## V25 — Total Assurance
+
+- Auditoria completa do código e regressão integral do produto integrado, incluindo site, agendamento, operação, prontuário, documentos, financeiro e portal. Revisar acessos, matriz de permissões, MFA e recuperação, rede, logs, retenção e privacidade.
+- Refinamentos cadastrais em formato brasileiro de data, endereço estruturado e navegação por históricos extensos.
+- Refinamento anatômico do odontograma com seleção gráfica direta de superfícies, dentição mista e representações gráficas das condições dentárias.
+- Revisão dos fluxos clínicos por profissional habilitado e dos Documentos Clínicos, incluindo layout, apresentação, identificação e registro profissional, assinatura eletrônica, confidencialidade e requisitos de guarda documental. Rever receituários de controle especial com validação específica.
+- Homologação financeira abrangente com proprietário, Financeiro e Recepção, matriz de permissões, contas preexistentes e limites da V17. Incluir competência, datas de fechamento, atrasos, retroatividade, múltiplos repasses, divergências de taxas e valores, chargebacks e estornos parciais, saldos iniciais, transferências e títulos com histórico extenso. [Limites da V17](docs/V17-RELATORIO.md)
+- Testes de carga, compatibilidade entre navegadores, dispositivos físicos, acessibilidade e leitores de tela.
+- Backups, restauração exercitada e evidências de recuperação. Revisões jurídica, clínica e contábil.
+- Homologação humana com a operação e o proprietário, incluindo sessões próprias e validação de MFA. Pacote completo de revisão independente com escopo, matriz de aceite, evidências, resultados, riscos, pendências e decisões. A autorização de produção e de uso de dados reais permanece expressa.
