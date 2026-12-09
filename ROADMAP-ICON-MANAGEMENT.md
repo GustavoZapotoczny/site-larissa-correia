@@ -17,7 +17,7 @@
 | V17 | ICON Finance. Contas a receber e a pagar, cartões e fluxo de caixa persistentes em ambiente local. |
 | V17.1 | ICON Management Technical Checkpoint. Verificação direcionada de segurança, integridade financeira e integração. |
 | V18 | ICON Controller. DRE gerencial, plano de contas, centros de custo, conciliação, metas e fechamento para homologação local. |
-| V19 | Estoque e fornecedores. |
+| V19 | ICON Inventory. Materiais, lotes, compras, inventário físico, custos e integrações financeiras para homologação local. |
 | V20 | Laboratório. |
 | V21 | CRM. |
 | V22 | Business Intelligence. |
@@ -68,6 +68,10 @@ Por decisão do proprietário, a V17.1 é um checkpoint direcionado e a Total As
 ## V18 — ICON Controller
 
 DRE gerencial em caixa e competência, classificação dos títulos da V17, conciliação de extratos fictícios, metas, fechamento e exportações protegidas. Custos diretos têm contas de materiais e laboratório para integração futura autorizada nas V19 e V20. [Relatório V18](docs/V18-RELATORIO.md)
+
+## V19 — ICON Inventory
+
+Estoque por lote com FEFO, compras e recebimentos parciais, integração autorizada com contas a pagar e reconhecimento de custos de materiais na DRE. A homologação dos critérios de custo e das rotinas de inventário e devolução integra a V25. A integração de laboratório fica na V20. [Relatório V19](docs/V19-RELATORIO.md)
 
 ## V23 — Auditoria do Portal do Paciente
 

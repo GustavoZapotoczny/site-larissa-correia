@@ -31,8 +31,7 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
       { path: 'procedimentos', name: 'Catálogo de procedimentos', icon: 'plan', permission: 'procedures.write' },
       { path: 'laboratorio', name: 'Laboratório', icon: 'diamond', permission: 'admin.plan.support',
         plan: { phase: 'V20', description: 'A área organizará guias e etapas dos trabalhos de laboratório.' } },
-      { path: 'estoque', name: 'Estoque', icon: 'photo', permission: 'admin.plan.support',
-        plan: { phase: 'V19', description: 'A área acompanhará insumos e fornecedores.' } },
+      { path: 'estoque', name: 'Estoque', icon: 'photo', permission: 'inventory.read' },
     ],
   },
   {

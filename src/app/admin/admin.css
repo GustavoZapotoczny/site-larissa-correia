@@ -473,3 +473,8 @@
 .adm-controller .adm-finance-panel h3 { margin-block: 12px 8px; }
 .adm-controller .adm-finance-panel section { margin-top: 16px; }
 .adm-controller .adm-split { margin: 0; }
+
+.adm-inventory .adm-finance-panel h2,
+.adm-inventory .adm-finance-panel h3 { margin-block: 12px 8px; }
+.adm-inventory nav.adm-tools { justify-content: flex-start; }
+.adm-inventory .adm-finance-panel > details { margin-block: 8px; }

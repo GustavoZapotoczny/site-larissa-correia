@@ -22,7 +22,7 @@ function concurrently(statement) {
   });
 }
 assert.equal(sql("select test_environment from booking.clinic_settings"),'t');
-assert.equal(sql("select count(*) from supabase_migrations.schema_migrations"),'18');
+assert.equal(sql("select exists(select 1 from supabase_migrations.schema_migrations where version='20261209000200')"),'t');
 const grants=['controller.read','controller.classify','controller.reconcile','controller.close','controller.reopen','controller.export',
   'finance.read','finance.receivables','finance.receive','finance.pay','finance.manage','finance.create','finance.reverse'];
 function user(role,permissions,professional=null) {

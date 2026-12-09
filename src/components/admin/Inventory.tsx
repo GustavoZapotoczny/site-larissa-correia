@@ -1,0 +1,479 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTable, AdminTitle, MetricGrid } from './Primitives';
+import { FinanceDate, field } from './FinanceForms';
+import { formatStockQuantity as qty, inventoryKinds, inventoryResults, readStockQuantity, type InventoryCommand,
+  type InventoryQuery, type InventoryResult } from '@/lib/admin/inventory';
+import { permits, type AdminProfile, type Permission } from '@/lib/admin/permissions';
+import { localToday, money, plainMoney, readMoney, simpleDate } from '@/lib/admin/treatment';
+
+const api='/api/admin/estoque';
+const pendingKey='icon-inventory-operation';
+const sections={
+  stock:{title:'Central de estoque',href:'/admin/estoque',description:'Cadastre materiais e acompanhe saldo, localização e validade por lote.'},
+  orders:{title:'Compras',href:'/admin/estoque/compras',description:'Acompanhe pedidos, entradas físicas e títulos a pagar.'},
+  movements:{title:'Movimentações',href:'/admin/estoque/movimentacoes',description:'Consulte consumos, entradas, perdas, contagens e ajustes.'},
+};
+export type InventoryScreen=keyof typeof sections;
+type Options=InventoryResult<'options'>;
+type Material=InventoryResult<'materials'>[number];
+type Lot=InventoryResult<'lots'>[number];
+type Write=(command:InventoryCommand)=>Promise<boolean>;
+type Show=(message:string,error?:boolean)=>void;
+type Can=(permission:Permission)=>boolean;
+const emptyOptions:Options={suppliers:[],categories:[],centers:[],procedures:[],appointments:[]};
+const amount=(data:FormData,name:string)=>readMoney(field(data,name));
+const quantity=(data:FormData,name='quantity')=>readStockQuantity(field(data,name));
+const dateText=(stamp:string)=>simpleDate(stamp.slice(0,10));
+const currency=(value:number|null)=>value===null?'—':money(value);
+const messageOf=(error:unknown)=>error instanceof Error?error.message:'Operação indisponível.';
+const expiration=(lot:Lot)=>Boolean(lot.expires&&lot.expires<localToday());
+
+async function call(body:unknown){
+  const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return {status:response.status,body:await response.json()};
+}
+async function read<K extends InventoryQuery['op']>(query:InventoryQuery & {op:K}):Promise<InventoryResult<K>> {
+  const {status,body}=await call({action:'read',query});
+  if (status!==200) throw new Error(body.mensagem??'Consulta indisponível.');
+  return inventoryResults[query.op].parse(body) as InventoryResult<K>;
+}
+
+function Form({children,label,disabled,action}:{children:ReactNode;label:string;disabled?:boolean;action:(values:FormData)=>void}) {
+  function submit(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    action(new FormData(event.currentTarget));
+  }
+  return <form className="adm-finance-form" onSubmit={submit}><fieldset disabled={disabled}>{children}
+    <AdminButton type="submit" tone="primary">{label}</AdminButton></fieldset></form>;
+}
+function Pick({name,label,options,initial,optional=false,onChange}:{name:string;label:string;
+  options:{id:string;name:string}[];initial?:string;optional?:boolean;onChange?:(value:string)=>void}) {
+  return <AdminField label={label}><select aria-label={label} name={name} required={!optional} defaultValue={initial??''}
+    onChange={(event)=>onChange?.(event.target.value)}><option value="">{optional?'Selecione se aplicável':'Selecione'}</option>
+    {options.map((option)=><option key={option.id} value={option.id}>{option.name}</option>)}</select></AdminField>;
+}
+function Reason(){return <AdminField label="Justificativa"><AdminInput name="reason" minLength={2} maxLength={500} required/></AdminField>;}
+function Quantity({name='quantity',label='Quantidade',value}:{name?:string;label?:string;value?:number}){
+  return <AdminField label={label}><input name={name} inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,3})?" required
+    defaultValue={value===undefined?undefined:String(value/1000).replace('.',',')}/></AdminField>;
+}
+function MoneyField({name,label,value}:{name:string;label:string;value?:number}){
+  return <AdminField label={label}><AdminInput name={name} format="money" required
+    defaultValue={value===undefined?undefined:plainMoney(value)}/></AdminField>;
+}
+function TextField({name,label,value,limit,optional=false}:{name:string;label:string;value?:string|null;limit:number;optional?:boolean}){
+  return <AdminField label={label}><AdminInput name={name} defaultValue={value??''} maxLength={limit} required={!optional}/></AdminField>;
+}
+function Pager({page,length,size=25,change,disabled}:{page:number;length:number;size?:number;change:(page:number)=>void;disabled?:boolean}){
+  return page>0||length>=size?<div className="adm-tools"><AdminButton disabled={disabled||page===0} onClick={()=>change(page-1)}>Anterior</AdminButton>
+    <span>Página {page+1}</span><AdminButton disabled={disabled||length<size} onClick={()=>change(page+1)}>Próxima</AdminButton></div>:null;
+}
+
+export function InventoryWorkspace({screen,profile,initialOptions,initialSummary,initialMaterials}:{
+  screen:InventoryScreen;profile:AdminProfile;initialOptions:Options|null;
+  initialSummary:InventoryResult<'summary'>|null;initialMaterials:Material[];
+}){
+  const [options,setOptions]=useState(initialOptions??emptyOptions);
+  const [notice,setNotice]=useState<{text:string;error?:boolean}|null>(null);
+  const [pending,setPending]=useState<{key:string;command?:InventoryCommand}|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [revision,setRevision]=useState(0);
+  const locked=useRef(false);
+  const can:Can=(permission)=>permits(profile,permission);
+  const show:Show=(text,error)=>setNotice({text,error});
+  useEffect(()=>{
+    const key=sessionStorage.getItem(pendingKey);
+    if (key) setPending({key});
+  },[]);
+  function clear(){sessionStorage.removeItem(pendingKey);setPending(null);}
+  async function done(){
+    clear();setRevision((old)=>old+1);show('Operação confirmada.');
+    try{setOptions(await read({op:'options'}));}catch{show('Operação confirmada. Atualize a página para rever os cadastros.');}
+  }
+  async function write(command:InventoryCommand,key=crypto.randomUUID()){
+    if(locked.current)return false;
+    locked.current=true;setBusy(true);setPending({key,command});
+    try{
+      sessionStorage.setItem(pendingKey,key);
+      const {status,body}=await call({action:'write',key,command});
+      if(status!==200){
+        if(status<500)clear();
+        throw new Error(body.mensagem??'Registro indisponível.');
+      }
+      await done();return true;
+    }catch(error){show(messageOf(error),true);return false;}
+    finally{locked.current=false;setBusy(false);}
+  }
+  async function recover(){
+    if(!pending||locked.current)return;
+    locked.current=true;setBusy(true);
+    try{
+      if(await read({op:'recover',id:pending.key}))await done();
+      else show('A referência ainda não está registrada. Confira o histórico antes de repetir.');
+    }catch(error){show(messageOf(error),true);}
+    finally{locked.current=false;setBusy(false);}
+  }
+  const canOrders=can('inventory.purchase')||can('inventory.receive')||can('inventory.payable');
+  const props={disabled:busy||Boolean(pending),revision,show,options,write,can};
+  return <div className="adm-finance adm-inventory">
+    <AdminTitle title={sections[screen].title} category="ICON · Estoque" description={sections[screen].description}/>
+    <nav className="adm-tools" aria-label="Áreas do estoque">
+      {Object.entries(sections).filter(([key])=>key!=='orders'||canOrders).map(([key,section])=>
+        <Link key={key} href={section.href} className={'adm-button '+(key===screen?'adm-primary':'adm-secondary')} aria-current={key===screen?'page':undefined}>{section.title}</Link>)}
+    </nav>
+    {notice&&<AdminNotice kind={notice.error?'error':'success'}>{notice.text}</AdminNotice>}
+    {pending&&<section className="adm-card adm-finance-panel">
+      <h2>Confirmação pendente</h2><p>Referência {pending.key}</p>
+      <div className="adm-tools"><AdminButton disabled={busy} onClick={()=>void recover()}>Consultar confirmação</AdminButton>
+        {pending.command&&<AdminButton disabled={busy} onClick={()=>pending.command&&void write(pending.command,pending.key)}>Repetir com a mesma referência</AdminButton>}
+        <AdminButton disabled={busy} onClick={()=>{if(window.confirm('Confira o histórico antes de iniciar outra operação.')){clear();setRevision((old)=>old+1);}}}>Voltar ao histórico</AdminButton></div>
+    </section>}
+    {screen==='stock'&&<Stock {...props} initialSummary={initialSummary} initialMaterials={initialMaterials}/>}
+    {screen==='orders'&&<Orders {...props}/>}
+    {screen==='movements'&&<Movements {...props} clinical={profile.perfil==='dentista'}/>}
+  </div>;
+}
+
+type Shared={disabled:boolean;revision:number;show:Show;options:Options;write:Write;can:Can};
+
+function MaterialForm({material,options,write,disabled}:{material?:Material;options:Options;write:Write;disabled:boolean}){
+  const [tracks,setTracks]=useState(false);
+  return <Form label={material?'Salvar cadastro':'Cadastrar material'} disabled={disabled} action={(data)=>void write({
+    op:'material',id:material?.id,code:material?undefined:field(data,'code'),barcode:field(data,'barcode')||undefined,
+    name:field(data,'name'),description:field(data,'description'),category:field(data,'category'),manufacturer:field(data,'manufacturer'),
+    purchaseUnit:material?undefined:field(data,'purchaseUnit'),consumptionUnit:material?undefined:field(data,'consumptionUnit'),
+    conversion:material?undefined:quantity(data,'conversion'),supplier:field(data,'supplier')||undefined,
+    minimum:quantity(data,'minimum'),maximum:quantity(data,'maximum'),location:field(data,'location'),
+    tracksLot:!material&&tracks,tracksExpiry:!material&&tracks&&data.has('expiry'),reason:field(data,'reason'),
+  })}>
+    {!material&&<TextField name="code" label="Código interno" limit={40}/>}
+    <TextField name="barcode" label="Código de barras" value={material?.barcode} limit={32} optional/>
+    <TextField name="name" label="Nome" value={material?.name} limit={120}/>
+    <TextField name="description" label="Descrição" value={material?.description} limit={500} optional/>
+    <TextField name="category" label="Categoria" value={material?.category} limit={100}/>
+    <TextField name="manufacturer" label="Fabricante" value={material?.manufacturer} limit={100}/>
+    {!material&&<><TextField name="purchaseUnit" label="Unidade de compra" limit={30}/>
+      <TextField name="consumptionUnit" label="Unidade de consumo" limit={30}/>
+      <Quantity name="conversion" label="Unidades de consumo por unidade de compra" value={1000}/>
+      <label><input type="checkbox" checked={tracks} onChange={(event)=>setTracks(event.target.checked)}/> Controlar lote</label>
+      {tracks&&<label><input name="expiry" type="checkbox"/> Controlar validade</label>}</>}
+    <Pick name="supplier" label="Fornecedor preferencial" options={options.suppliers} initial={material?.supplier_id??undefined} optional/>
+    <Quantity name="minimum" label="Estoque mínimo" value={material?.minimum??0}/>
+    <Quantity name="maximum" label="Estoque máximo" value={material?.maximum}/>
+    <TextField name="location" label="Localização" value={material?.location} limit={120}/><Reason/>
+  </Form>;
+}
+
+function Stock({initialSummary,initialMaterials,...props}: Shared & {initialSummary:InventoryResult<'summary'>|null;initialMaterials:Material[]}){
+  const {can,options,write,disabled,revision,show}=props;
+  const [summary,setSummary]=useState(initialSummary);
+  const [rows,setRows]=useState(initialMaterials);
+  const [filter,setFilter]=useState({search:'',status:'all',page:0});
+  const [selected,setSelected]=useState<string|null>(null);
+  const [lots,setLots]=useState<Lot[]>([]);
+  const [lotPage,setLotPage]=useState(0);
+  const [loading,setLoading]=useState(false);
+  const refresh=useRef<()=>Promise<void>>(async()=>{});
+  refresh.current=async()=>{
+    setLoading(true);
+    try{
+      const [materials,totals]=await Promise.all([read({op:'materials',...filter}),read({op:'summary'})]);
+      setRows(materials);setSummary(totals);
+      if(selected)setLots(await read({op:'lots',id:selected,page:lotPage}));
+    }catch(error){show(messageOf(error),true);}
+    finally{setLoading(false);}
+  };
+  useEffect(()=>{void refresh.current();},[filter,revision,selected,lotPage]);
+  const current=rows.find((row)=>row.id===selected), busy=disabled||loading;
+  return <>
+    {summary&&<MetricGrid values={[
+      {label:'Materiais ativos',value:summary.materials},{label:'Alertas de estoque mínimo',value:summary.low},
+      {label:'Lotes vencidos ou a vencer em 30 dias',value:summary.expiry},{label:'Lotes com saldo bloqueado',value:summary.blocked},
+      ...(summary.value===null?[]:[{label:'Valor em estoque',value:money(summary.value)}]),
+    ]}/>}
+    {can('inventory.manage')&&<details className="adm-card adm-finance-panel"><summary>Novo material</summary>
+      <MaterialForm options={options} write={write} disabled={busy}/></details>}
+    <section className="adm-card adm-finance-panel"><Form label="Buscar materiais" disabled={busy} action={(data)=>{
+      setSelected(null);setFilter({search:field(data,'search'),status:field(data,'status'),page:0});
+    }}>
+      <TextField name="search" label="Código, nome, categoria ou fabricante" limit={120} optional/>
+      <AdminField label="Situação"><select name="status" aria-label="Situação">
+        <option value="all">Todos</option><option value="active">Ativos</option><option value="inactive">Inativos</option>
+        <option value="low">Estoque mínimo</option><option value="above">Acima do máximo</option><option value="expiry">Vencimento</option>
+        <option value="blocked">Lotes bloqueados</option></select></AdminField>
+    </Form></section>
+    {rows.length>0?<AdminTable caption="Materiais em estoque" columns={['Código e material','Categoria','Saldo','Alertas','Localização','Ações']}
+      rows={rows.map((row)=>({id:row.id,cells:[row.code+' · '+row.name,row.category,qty(row.balance)+' '+row.consumption_unit,
+        !row.active?'Inativo':[row.balance<=row.minimum?'Estoque mínimo':row.balance>row.maximum?'Acima do máximo':'',
+          row.expiring?row.expiring+' lote(s) em alerta':'',row.blocked?row.blocked+' bloqueado(s)':''].filter(Boolean).join(' · ')||'—',
+        row.location,<AdminButton key={row.id} disabled={busy} onClick={()=>{setLotPage(0);setSelected(row.id);}}>Detalhes</AdminButton>]}))}/>
+      :<AdminEmpty title="Nenhum material encontrado" description="Consulte outro filtro ou cadastre um material."/>}
+    <Pager page={filter.page} length={rows.length} change={(page)=>{setSelected(null);setFilter({...filter,page});}} disabled={busy}/>
+    {current&&<section key={current.id} className="adm-card adm-finance-panel">
+      <h2>{current.name}</h2>
+      <p>{current.manufacturer} · {current.location} · {current.description||'Cadastro de material'}</p>
+      <p>{current.supplier??'Fornecedor preferencial pendente'} · Barra {current.barcode??'—'} · 1 {current.purchase_unit} = {qty(current.conversion)} {current.consumption_unit} · {current.inventory_value===null?'':currency(current.inventory_value)}</p>
+      {can('inventory.manage')&&<>
+        <details><summary>Editar cadastro</summary><MaterialForm material={current} options={options} disabled={busy} write={write}/></details>
+        <details><summary>{current.active?'Inativar material':'Reativar material'}</summary>
+          <Form label="Confirmar situação" disabled={busy} action={(data)=>void write({op:'material-active',id:current.id,active:!current.active,reason:field(data,'reason')})}><Reason/></Form></details>
+      </>}
+      <AdminTable caption="Lotes do material" columns={['Lote','Validade','Saldo','Situação','Ações']} rows={lots.map((lot)=>({
+        id:lot.id,cells:[lot.code,lot.expires?simpleDate(lot.expires):'—',qty(lot.balance),lot.blocked?'Bloqueado':expiration(lot)?'Vencido':'Apto',
+          can('inventory.adjust')?<details key={lot.id}><summary>{lot.blocked?'Desbloquear':'Bloquear'}</summary>
+            <Form label="Confirmar lote" disabled={busy} action={(data)=>void write({op:'block',id:lot.id,blocked:!lot.blocked,reason:field(data,'reason')})}><Reason/></Form></details>:'—'],
+      }))}/>
+      <Pager page={lotPage} length={lots.length} change={setLotPage} disabled={busy}/>
+    </section>}
+  </>;
+}
+
+type Order=InventoryResult<'orders'>[number];
+type OrderLine=Order['items'][number];
+type Draft={id:string;material:string;quantity:number;price:number;discount:number};
+function MaterialSearch({setResults,show,disabled}:{setResults:(results:Material[])=>void;show:Show;disabled?:boolean}){
+  return <Form label="Localizar material" disabled={disabled} action={(data)=>void read({op:'materials',search:field(data,'q')})
+    .then(setResults).catch((error)=>show(messageOf(error),true))}>
+    <TextField name="q" label="Código ou nome do material" limit={120} optional/>
+  </Form>;
+}
+function OrderForm({options,write,disabled,show}:{options:Options;write:Write;disabled:boolean;show:Show}){
+  const [materials,setMaterials]=useState<Material[]>([]);
+  const [drafts,setDrafts]=useState<Draft[]>([]);
+  const [chosen,setChosen]=useState('');
+  const add=(data:FormData)=>{
+    const material=materials.find((item)=>item.id===chosen);
+    const count=quantity(data), price=amount(data,'price'), discount=amount(data,'discount');
+    if(!material||drafts.some((item)=>item.id===material.id)||drafts.length>=30||!Number.isSafeInteger(count)||count<=0
+      ||!Number.isSafeInteger(price)||!Number.isSafeInteger(discount)||discount>Math.round(count*price/1000)){
+      show('Confira material, quantidade, preço e desconto. Use até 30 itens distintos.',true);return;
+    }
+    setDrafts([...drafts,{id:material.id,material:material.name,quantity:count,price,discount}]);
+  };
+  return <details className="adm-card adm-finance-panel"><summary>Novo pedido de compra</summary>
+    <MaterialSearch disabled={disabled} show={show} setResults={setMaterials}/>
+    <Form label="Adicionar item" disabled={disabled} action={add}>
+      <Pick name="material" label="Material da compra" options={materials.filter((item)=>item.active).map((item)=>({id:item.id,name:item.name+' · '+item.purchase_unit}))}
+        onChange={setChosen}/>
+      <Quantity label="Quantidade na unidade de compra"/>
+      <MoneyField name="price" label="Valor unitário de compra (R$)"/>
+      <MoneyField name="discount" label="Desconto da linha (R$)" value={0}/>
+    </Form>
+    {drafts.length>0&&<AdminTable caption="Itens do novo pedido" columns={['Material','Quantidade de compra','Preço unitário','Desconto','Ações']}
+      rows={drafts.map((item)=>({id:item.id,cells:[item.material,qty(item.quantity),money(item.price),money(item.discount),
+        <AdminButton key={item.id} disabled={disabled} onClick={()=>setDrafts(drafts.filter((row)=>row.id!==item.id))}>Remover</AdminButton>]}))}/>}
+    <Form label="Registrar pedido" disabled={disabled||drafts.length===0} action={(data)=>void write({
+      op:'order',supplier:field(data,'supplier'),expected:field(data,'date'),freight:amount(data,'freight'),reason:field(data,'reason'),
+      items:drafts.map(({id,quantity,price,discount})=>({material:id,quantity,price,discount})),
+    }).then((ok)=>{if(ok)setDrafts([]);})}>
+      <Pick name="supplier" label="Fornecedor do pedido" options={options.suppliers}/>
+      <FinanceDate label="Previsão de entrega"/><MoneyField name="freight" label="Frete (R$)" value={0}/><Reason/>
+    </Form>
+  </details>;
+}
+
+function ReceiptForm({line,disabled,write}:{line:OrderLine;disabled:boolean;write:Write}){
+  return <Form label="Registrar recebimento" disabled={disabled} action={(data)=>void write({
+    op:'receive',id:line.id,quantity:quantity(data),date:field(data,'date'),lotCode:field(data,'lotCode')||undefined,
+    expiry:field(data,'expiry')||undefined,reason:field(data,'reason'),
+  })}>
+    <Quantity label={'Quantidade recebida em '+line.consumption_unit}/><FinanceDate label="Data do recebimento"/>
+    {line.tracks_lot&&<TextField name="lotCode" label="Lote recebido" limit={80}/>}
+    {line.tracks_expiry&&<FinanceDate name="expiry" label="Validade do lote"/>}<Reason/>
+  </Form>;
+}
+
+function Orders({can,write,options,disabled,show,revision}:Shared){
+  const [rows,setRows]=useState<Order[]>([]);
+  const [query,setQuery]=useState({search:'',status:'all',page:0});
+  const [selected,setSelected]=useState<string|null>(null);
+  const [loading,setLoading]=useState(false);
+  const requested=useRef(0), active=rows.find((row)=>row.id===selected), busy=disabled||loading;
+  const handle=useRef<()=>void>(()=>{});
+  handle.current=()=>{
+    const sequence=++requested.current;
+    setLoading(true);
+    void read({op:'orders',...query}).then((orders)=>{if(requested.current===sequence)setRows(orders);})
+      .catch((error)=>{if(requested.current===sequence)show(messageOf(error),true);})
+      .finally(()=>{if(requested.current===sequence)setLoading(false);});
+  };
+  useEffect(()=>handle.current(),[query,revision]);
+  const status={ordered:'Pedido',partial:'Recebido parcialmente',received:'Recebido integralmente',cancelled:'Cancelado'};
+  return <>
+    {can('inventory.purchase')&&<OrderForm options={options} write={write} show={show} disabled={busy}/>}
+    <section className="adm-card adm-finance-panel"><Form label="Consultar pedidos" disabled={busy} action={(data)=>{
+      setSelected(null);setQuery({search:field(data,'search'),status:field(data,'status'),page:0});
+    }}>
+      <TextField name="search" label="Fornecedor ou referência do pedido" limit={120} optional/>
+      <AdminField label="Situação do pedido"><select aria-label="Situação do pedido" name="status">
+        <option value="all">Todas</option>{Object.entries(status).map(([key,text])=><option key={key} value={key}>{text}</option>)}</select></AdminField>
+    </Form></section>
+    <AdminTable caption="Pedidos de compra" columns={['Fornecedor','Previsão','Frete','Total','Situação','Ações']}
+      rows={rows.map((row)=>({id:row.id,cells:[row.supplier,simpleDate(row.expected_on),currency(row.freight),currency(row.total),status[row.status],
+        <AdminButton key={row.id} disabled={busy} onClick={()=>setSelected(row.id)}>Abrir pedido</AdminButton>]}))}/>
+    <Pager page={query.page} length={rows.length} size={20} change={(page)=>{setSelected(null);setQuery({...query,page});}} disabled={busy}/>
+    {active&&<section key={active.id} className="adm-card adm-finance-panel">
+      <h2>Pedido · {active.supplier}</h2><p>{active.id} · Registrado em {dateText(active.created_at)} · {status[active.status]}</p>
+      {active.cancel_reason&&<p>Cancelado em {dateText(active.cancelled_at!)} · {active.cancel_reason}</p>}
+      <AdminTable caption="Itens do pedido" columns={['Material','Compra','Preço unitário','Desconto','Frete','Total','Recebido']}
+        rows={active.items.map((line)=>({id:line.id,cells:[line.material,qty(line.purchase_quantity)+' '+line.purchase_unit,currency(line.unit_price),
+          currency(line.discount),currency(line.freight),currency(line.total),qty(line.received)+' / '+qty(line.quantity)+' '+line.consumption_unit]}))}/>
+      {active.status!=='cancelled'&&active.status!=='received'&&can('inventory.purchase')&&<details><summary>Cancelar saldo aberto do pedido</summary>
+        <Form label="Confirmar cancelamento" disabled={busy} action={(data)=>void write({op:'cancel',id:active.id,reason:field(data,'reason')})}><Reason/></Form></details>}
+      {active.items.map((line)=><div key={line.id}>
+        <h3>{line.material}</h3>
+        {active.status!=='cancelled'&&line.quantity>line.received&&can('inventory.receive')&&<ReceiptForm line={line} disabled={busy} write={write}/>}
+        {line.receipts.length>0&&<AdminTable caption={'Recebimentos de '+line.material} columns={['Data','Quantidade','Custo','Obrigação financeira']}
+          rows={line.receipts.map((receipt)=>({id:receipt.id,cells:[dateText(receipt.created_at),qty(receipt.quantity),currency(receipt.value),
+            receipt.reversed?'Recebimento compensado':receipt.payable?<Link key={receipt.id} href="/admin/financeiro/contas-a-pagar">{receipt.payable}</Link>:
+              can('inventory.payable')&&can('finance.read')&&can('finance.create')&&receipt.value!==null&&receipt.value>0
+              ? <details key={receipt.id}><summary>Gerar conta a pagar</summary><Form label="Autorizar conta a pagar" disabled={busy}
+                action={(data)=>void write({op:'payable',id:receipt.id,categoryId:field(data,'category'),due:field(data,'date'),
+                  parts:Number(field(data,'parts')),reason:field(data,'reason')})}>
+                <Pick name="category" label="Categoria financeira" options={options.categories}/><FinanceDate label="Vencimento inicial"/>
+                <AdminField label="Parcelas"><input name="parts" type="number" min={1} max={48} defaultValue={1} required/></AdminField><Reason/>
+              </Form></details>:'Aguardando autorização']}))}/>}
+      </div>)}
+    </section>}
+  </>;
+}
+
+const moveKinds=['purchase','consume','loss','discard','supplier-return'] as const;
+type MoveKind=typeof moveKinds[number];
+function MoveForm({options,write,disabled,show,can,clinical,revision}:Shared&{clinical:boolean}){
+  const permitted=moveKinds.filter((kind)=>kind==='purchase'?can('inventory.receive')&&can('inventory.purchase')
+    :can(kind==='consume'?'inventory.consume':'inventory.adjust'));
+  const [kind,setKind]=useState<MoveKind>(permitted[0]??'consume');
+  const [materials,setMaterials]=useState<Material[]>([]);
+  const [materialId,setMaterial]=useState('');
+  const [lots,setLots]=useState<Lot[]>([]);
+  const [lotPage,setLotPage]=useState(0);
+  const [chosen,setChosen]=useState('');
+  const [link,setLink]=useState(clinical);
+  const [recipe,setRecipe]=useState<InventoryResult<'templates'>>([]);
+  const material=materials.find((item)=>item.id===materialId);
+  const pickable=lots.filter((lot)=>lot.balance>0&&(kind!=='consume'||(!lot.blocked&&!expiration(lot))));
+  const fetchLots=useRef<()=>void>(()=>{});
+  const lotRequest=useRef(0);
+  fetchLots.current=()=>{
+    const sequence=++lotRequest.current;
+    if(materialId)void read({op:'lots',id:materialId,page:lotPage})
+      .then((value)=>{if(sequence===lotRequest.current)setLots(value);})
+      .catch((error)=>{if(sequence===lotRequest.current)show(messageOf(error),true);});
+  };
+  useEffect(()=>{fetchLots.current();},[materialId,lotPage,revision]);
+  if(!permitted.length&&!can('inventory.adjust')&&!can('inventory.manage'))return null;
+  return <details className="adm-card adm-finance-panel"><summary>Registrar movimentação ou contagem</summary>
+    <MaterialSearch disabled={disabled} show={show} setResults={(results)=>{setMaterials(results);setMaterial('');setLots([]);setChosen('');setLotPage(0);}}/>
+    {materials.length>0&&<Pick name="selectedMaterial" label="Material selecionado" options={materials}
+      onChange={(id)=>{setMaterial(id);setLots([]);setChosen('');setLotPage(0);}}/>}
+    {material&&<>
+      {permitted.length>0&&<Form label="Registrar movimentação" disabled={disabled} action={(data)=>void write({
+        op:'move',id:kind==='purchase'?material.id:field(data,'lot'),kind,quantity:quantity(data),date:field(data,'date'),
+        amount:kind==='purchase'?amount(data,'cost'):undefined,lotCode:field(data,'lotCode')||undefined,expiry:field(data,'expiry')||undefined,
+        appointment:kind==='consume'&&link?field(data,'appointment'):undefined,procedure:kind==='consume'&&link?field(data,'procedure'):undefined,
+        center:field(data,'center')||undefined,confirm:data.has('confirm'),reason:field(data,'reason'),
+      })}>
+        <AdminField label="Tipo de movimento"><select aria-label="Tipo de movimento" value={kind} onChange={(event)=>{setKind(event.target.value as MoveKind);setRecipe([]);}}>
+          {permitted.map((key)=><option key={key} value={key}>{inventoryKinds[key]}</option>)}</select></AdminField>
+        <Quantity label={'Quantidade em '+material.consumption_unit}/><FinanceDate label="Data do movimento"/>
+        {kind==='purchase'?<>
+          <MoneyField name="cost" label="Custo total da entrada (R$)"/>
+          {material.tracks_lot&&<TextField name="lotCode" label="Código do lote" limit={80}/>}
+          {material.tracks_expiry&&<FinanceDate name="expiry" label="Validade do lote"/>}
+        </>:<Pick key={kind+material.id} name="lot" label="Lote da movimentação" options={pickable.map((lot,index)=>({
+          id:lot.id,name:lot.code+' · '+qty(lot.balance)+(lot.expires?' · '+simpleDate(lot.expires):'')+(kind==='consume'&&index===0&&lotPage===0?' · Sugerido':''),
+        }))}/>}
+        {kind==='consume'&&<>{!clinical&&<label><input type="checkbox" checked={link} onChange={(event)=>setLink(event.target.checked)}/> Vincular atendimento</label>}
+          {link&&<>
+            <Pick name="appointment" label="Atendimento autorizado" options={options.appointments.map((item)=>({id:item.id,name:dateText(item.starts_at)+' · '+item.protocol.slice(-8)}))}/>
+            <Pick name="procedure" label="Procedimento realizado" options={options.procedures}
+              onChange={(id)=>{setRecipe([]);if(id)void read({op:'templates',id}).then(setRecipe).catch((error)=>show(messageOf(error),true));}}/>
+            {recipe.length>0&&<p>Ficha de referência: {recipe.filter((item)=>item.active).map((item)=>item.material+' '+qty(item.quantity)+' '+item.consumption_unit).join(' · ')}</p>}
+          </>}
+          <label><input name="confirm" type="checkbox" required/> Confirmo o consumo e a seleção do lote apto prioritário</label>
+        </>}
+        {['consume','loss','discard'].includes(kind)&&<Pick name="center" label="Centro de custo" options={options.centers}/>}
+        <Reason/>
+      </Form>}
+      {can('inventory.adjust')&&lots.length>0&&<Form label="Registrar contagem física" disabled={disabled} action={(data)=>void write({
+        op:'count',id:field(data,'lot'),quantity:quantity(data),reason:field(data,'reason'),
+      })}>
+        <Pick name="lot" label="Lote para contagem" options={lots.map((lot)=>({id:lot.id,name:lot.code+' · Saldo '+qty(lot.balance)}))}
+          initial={chosen||undefined} onChange={setChosen}/>
+        <Quantity label={'Quantidade contada em '+material.consumption_unit}/><Reason/>
+      </Form>}
+      <Pager page={lotPage} length={lots.length} change={setLotPage} disabled={disabled}/>
+      {can('inventory.manage')&&<Form label="Salvar ficha de referência" disabled={disabled} action={(data)=>void write({
+        op:'template',id:material.id,procedure:field(data,'procedure'),quantity:quantity(data),active:!data.has('inactive'),reason:field(data,'reason'),
+      })}>
+        <Pick name="procedure" label="Procedimento da ficha" options={options.procedures}/>
+        <Quantity label={'Consumo de referência em '+material.consumption_unit}/>
+        <label><input type="checkbox" name="inactive"/> Inativar referência</label><Reason/>
+      </Form>}
+    </>}
+  </details>;
+}
+
+function Movements(props:Shared&{clinical:boolean}){
+  const {can,disabled,options,write,show,revision}=props;
+  const [rows,setRows]=useState<InventoryResult<'movements'>>([]);
+  const [summary,setSummary]=useState<InventoryResult<'summary'>|null>(null);
+  const [counts,setCounts]=useState<InventoryResult<'counts'>>([]);
+  const [filter,setFilter]=useState<{page:number;from?:string;to?:string;search?:string;kind?:keyof typeof inventoryKinds;lot?:string}>({page:0});
+  const [countPage,setCountPage]=useState(0);
+  const [loading,setLoading]=useState(false);
+  const busy=loading||disabled;
+  const refresh=useRef<()=>Promise<void>>(async()=>{});
+  refresh.current=async()=>{
+    setLoading(true);
+    try{
+      const [history,totals,inventories]=await Promise.all([read({op:'movements',...filter}),
+        read({op:'summary',from:filter.from,to:filter.to,page:filter.page}),
+        can('inventory.adjust')?read({op:'counts',page:countPage}):[]]);
+      setRows(history);setSummary(totals);setCounts(inventories);
+    }catch(error){show(messageOf(error),true);}
+    finally{setLoading(false);}
+  };
+  useEffect(()=>{void refresh.current();},[filter,countPage,revision]);
+  return <>
+    <MoveForm {...props} disabled={busy}/>
+    <section className="adm-card adm-finance-panel"><Form label="Filtrar histórico" disabled={busy} action={(data)=>setFilter({
+      page:0,search:field(data,'search')||undefined,from:field(data,'from')||undefined,to:field(data,'to')||undefined,
+      kind:field(data,'kind') as keyof typeof inventoryKinds||undefined,
+    })}>
+      <TextField name="search" label="Material, código ou lote" limit={120} optional/>
+      <AdminField label="Operação"><select name="kind" aria-label="Operação"><option value="">Todas</option>
+        {Object.entries(inventoryKinds).map(([key,text])=><option key={key} value={key}>{text}</option>)}</select></AdminField>
+      <FinanceDate name="from" label="De" optional initial=""/><FinanceDate name="to" label="Até" optional initial=""/>
+    </Form></section>
+    {summary&&<AdminTable caption="Consumo, perdas e descartes por período" columns={['Material','Unidade','Consumo líquido','Perdas líquidas','Descartes líquidos']}
+      rows={summary.period.map((item)=>({id:item.id,cells:[item.material,item.consumption_unit,qty(item.consumed),qty(item.lost),qty(item.discarded)]}))}/>}
+    <AdminTable caption="Histórico de movimentações" columns={['Data','Material e lote','Operação','Quantidade','Custo histórico','Ações']}
+      rows={rows.map((row)=>{
+        const canReturn=row.kind==='consume'&&can('inventory.consume')&&(row.appointment!==null||!props.clinical);
+        const reversible=!row.reverses&&!row.reversed&&(canReturn||can('inventory.adjust'));
+        return {id:row.id,cells:[simpleDate(row.effective_on),row.material+' · '+row.lot,
+          inventoryKinds[row.kind]+(row.reversed?' · Compensado':'')+(row.reason?' · '+row.reason:''),
+          qty(row.quantity)+' '+row.consumption_unit,currency(row.value),
+          reversible?<details key={row.id}><summary>{canReturn?'Devolver consumo':'Compensar movimento'}</summary>
+            <Form label="Confirmar compensação" disabled={busy} action={(data)=>void write({op:canReturn?'return':'reverse',id:row.id,
+              date:field(data,'date'),reason:field(data,'reason')})}><FinanceDate/><Reason/></Form></details>:'—']};
+      })}/>
+    <Pager page={filter.page} length={Math.max(rows.length,summary?.period.length??0)} change={(page)=>setFilter({...filter,page})} disabled={busy}/>
+    {can('inventory.adjust')&&<section className="adm-card adm-finance-panel"><h2>Conferência de inventário</h2>
+      <AdminTable caption="Contagens físicas" columns={['Material e lote','Esperado','Contado','Divergência','Justificativa','Ações']}
+        rows={counts.map((row)=>({id:row.id,cells:[row.material+' · '+row.lot,qty(row.expected),qty(row.actual),
+          qty(row.actual-row.expected)+' '+row.consumption_unit,row.approval_reason??row.reason,
+          row.approved_at?'Aprovado em '+dateText(row.approved_at):<details key={row.id}><summary>Conferir contagem</summary>
+            <Form label="Aprovar conferência" disabled={busy} action={(data)=>void write({op:'approve',id:row.id,date:field(data,'date'),
+              center:field(data,'center')||undefined,reason:field(data,'reason')})}>
+              <FinanceDate/><Pick name="center" label="Centro da divergência" options={options.centers} optional/><Reason/>
+            </Form></details>]}))}/>
+      <Pager page={countPage} length={counts.length} change={setCountPage} disabled={busy}/>
+    </section>}
+  </>;
+}

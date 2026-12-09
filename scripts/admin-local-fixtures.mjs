@@ -18,11 +18,13 @@ export const operationalGrants = [...receptionReads,...receptionWrites,...waitin
 const finance = ['finance.read','finance.receivables','finance.create','finance.receive','finance.pay',
   'finance.adjust','finance.reverse','finance.cancel','finance.manage'];
 const controller = ['controller.read','controller.classify','controller.reconcile','controller.close','controller.export'];
+const inventory = ['inventory.read','inventory.manage','inventory.purchase','inventory.receive',
+  'inventory.consume','inventory.adjust','inventory.payable'];
 const scope = {
-  administrador: ['proprietario', null, [...foundations, ...finance, ...controller, 'controller.reopen', 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants, 'reception.correct', 'admin.audit', 'admin.finance', 'admin.plan.operations', 'admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support', 'admin.plan.intelligence']],
-  recepcao: ['recepcao', null, [...foundations, 'finance.receivables', 'finance.receive', 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants.filter((grant)=>grant!=='patients.history'), 'admin.plan.operations']],
-  dentista: ['profissional', profA, [...foundations, 'agenda.read', ...receptionReads, 'patients.read', 'reception.start','reception.finish','admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support']],
-  financeiro: ['operador', null, [...foundations, ...finance, ...controller, 'admin.finance', 'admin.plan.intelligence']],
+  administrador: ['proprietario', null, [...foundations, ...inventory, ...finance, ...controller, 'controller.reopen', 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants, 'reception.correct', 'admin.audit', 'admin.finance', 'admin.plan.operations', 'admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support', 'admin.plan.intelligence']],
+  recepcao: ['recepcao', null, [...foundations, 'inventory.read', 'inventory.receive', 'finance.receivables', 'finance.receive', 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants.filter((grant)=>grant!=='patients.history'), 'admin.plan.operations']],
+  dentista: ['profissional', profA, [...foundations, 'inventory.read', 'inventory.consume', 'agenda.read', ...receptionReads, 'patients.read', 'reception.start','reception.finish','admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support']],
+  financeiro: ['operador', null, [...foundations, 'inventory.read', 'inventory.purchase', 'inventory.payable', ...finance, ...controller, 'admin.finance', 'admin.plan.intelligence']],
 };
 
 export function sql(statement) {

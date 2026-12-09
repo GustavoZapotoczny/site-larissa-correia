@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 9 de dezembro de 2026. **V18 — ICON Controller**, implementada para homologação local com dados fictícios. As 18 migrations foram conferidas no ambiente integrado. Produção permanece bloqueada.
+Atualizado em 9 de dezembro de 2026. **V19 — ICON Inventory**, implementada para homologação local com dados fictícios. As 19 migrations foram conferidas no ambiente integrado. Produção permanece bloqueada.
 
 ## Referências de recuperação
 
+- Base da V19: `12b1b55`, preservada em `snapshot/v18-pre-v19`. Entrega na branch `feature/v19-icon-inventory`. [Relatório V19](docs/V19-RELATORIO.md)
 - Base da V18: `faed168`, preservada em `snapshot/v17-1-pre-v18`. Entrega na branch `feature/v18-icon-controller`. [Relatório V18](docs/V18-RELATORIO.md)
 - Backup da V17.1 no GitHub: branch `feature/v17-icon-finance`, com o checkpoint `879682e` e o commit de documentação do backup. A tag `snapshot/v17-pre-v17-1` identifica a base V17 em `140a900`.
 - Snapshot da V17: `snapshot/v17-pre-v17-1`, commit `140a900`. [Relatório do checkpoint](docs/V17-1-RELATORIO.md)
@@ -31,6 +32,8 @@ Atualizado em 9 de dezembro de 2026. **V18 — ICON Controller**, implementada p
 
 - A V18 integrou plano de contas e centros de custo aos títulos da V17, com DRE gerencial em caixa e competência, exportação protegida, conciliação fictícia, metas e fechamento mensal auditado. [Relatório V18](docs/V18-RELATORIO.md)
 
+- A V19 tornou o estoque persistente com lotes, pedidos, recebimentos, consumo, inventário físico e custo médio móvel. Contas a pagar são autorizadas por recebimento e a DRE por competência usa custo reconhecido de estoque. [Relatório V19](docs/V19-RELATORIO.md)
+
 ## Migrations
 
 As 15 migrations históricas tiveram os hashes conferidos. A migration pendente da V15.1 foi aplicada à base principal. A comparação verificou as 23 tabelas existentes, incluindo 507 agendamentos, 244 pacientes, contas e concessões. A 16ª migration foi aplicada na base isolada.
@@ -49,6 +52,7 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 | `20261208190000` | Catálogo de procedimentos, planejamento, propostas, decisões comerciais e histórico. |
 | `20261209000100` | ICON Finance: títulos, parcelas, movimentos, permissões e RPCs financeiras. |
 | `20261209000200` | ICON Controller: classificação, reconhecimento, extratos, conciliação, fechamento, metas e permissões. |
+| `20261209000300` | ICON Inventory: materiais, lotes, compras, movimentos, contagens e integrações com financeiro e DRE. |
 
 ## Evidências e pendências
 
@@ -66,6 +70,8 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 - Na V18 passaram lint, TypeScript, build, SQL da controladoria, regressão financeira e clínica e testes no Chromium com MFA, CSV, OFX, PDF e bloqueio de produção. O diagnóstico do Auth confirmou acesso local direto e falha da sonda ao passar pelo proxy. [Evidências V18](docs/V18-RELATORIO.md)
 
+- Na V19 passaram lint, TypeScript, build, testes SQL de estoque, a regressão da V18 e o fluxo no Chromium com MFA. A V25 inclui homologação dos critérios de custo, devoluções e inventário. [Evidências V19](docs/V19-RELATORIO.md)
+
 ## Próxima etapa
 
-A **V18** está concluída para homologação local. A **V19** depende de autorização expressa. O protocolo econômico segue até a **V25 — Total Assurance**, e a **V23** mantém a auditoria específica de segurança e privacidade do Portal do Paciente. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+A **V19** está concluída para homologação local. A **V20** depende de autorização expressa. O protocolo econômico segue até a **V25 — Total Assurance**, e a **V23** mantém a auditoria específica de segurança e privacidade do Portal do Paciente. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
