@@ -38,14 +38,10 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
   {
     label: 'Financeiro',
     items: [
-      { path: 'financeiro/contas-a-pagar', name: 'Contas a pagar', icon: 'arrow', permission: 'admin.finance',
-        plan: { phase: 'V17', description: 'A área organizará compromissos, vencimentos e baixas.' } },
-      { path: 'financeiro/contas-a-receber', name: 'Contas a receber', icon: 'arrow', permission: 'admin.finance',
-        plan: { phase: 'V17', description: 'A área acompanhará recebimentos e pagamentos em aberto.' } },
-      { path: 'financeiro/cartoes', name: 'Baixa de cartão', icon: 'photo', permission: 'admin.finance',
-        plan: { phase: 'V17', description: 'A área organizará taxas, prazos e baixas de cartão.' } },
-      { path: 'financeiro/fluxo-de-caixa', name: 'Fluxo de caixa', icon: 'sliders', permission: 'admin.finance',
-        plan: { phase: 'V17', description: 'A área consolidará entradas e saídas em períodos selecionados.' } },
+      { path: 'financeiro/contas-a-pagar', name: 'Contas a pagar', icon: 'arrow', permission: 'finance.read' },
+      { path: 'financeiro/contas-a-receber', name: 'Contas a receber', icon: 'arrow', anyPermission: ['finance.read','finance.receivables'] },
+      { path: 'financeiro/cartoes', name: 'Baixa de cartão', icon: 'photo', permission: 'finance.read' },
+      { path: 'financeiro/fluxo-de-caixa', name: 'Fluxo de caixa', icon: 'sliders', permission: 'finance.read' },
       { path: 'financeiro/dre', name: 'DRE gerencial', icon: 'plan', permission: 'admin.finance',
         plan: { phase: 'V18', description: 'A área apoiará a revisão do resultado gerencial da operação.' } },
     ],

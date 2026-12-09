@@ -14,7 +14,7 @@
 | V15 | ICON Clinical. Prontuário, anamnese versionada e odontograma FDI para homologação local. |
 | V15.1 | ICON Clinical Documents. Receituário comum, atestado, declaração de comparecimento e horas e histórico para homologação local. |
 | V16 | ICON Treatment Plans & Budgets. Catálogo clínico, planos, orçamentos versionados, aprovação parcial e PDF para homologação local. |
-| V17 | Gestão financeira. |
+| V17 | ICON Finance. Contas a receber e a pagar, cartões e fluxo de caixa persistentes em ambiente local. |
 | V17.1 | Total Assurance. Auditoria e homologação obrigatórias após a V17 e antes da V18. |
 | V18 | Controladoria e conciliação. |
 | V19 | Estoque e fornecedores. |
@@ -55,6 +55,13 @@ A V17.1 deve incluir os refinamentos cadastrais da V14 para formato brasileiro d
 
 ## Atualização V16
 
-- Os identificadores e snapshots comerciais guardam a versão do orçamento, o valor aceito, a entrada, as parcelas, a manifestação e os itens aceitos. A integração financeira permanece planejada para a V17.
+- Os identificadores e snapshots comerciais guardam a versão do orçamento, o valor aceito, a entrada, as parcelas, a manifestação e os itens aceitos. A V17 usa o snapshot comercial aceito como origem para a conversão financeira.
 - A V17.1 Total Assurance inclui refinamento de layout e apresentação dos Documentos Clínicos, revisão da identificação profissional, requisitos de assinatura e revisão jurídica, além das verificações anteriores. A etapa é obrigatória após a V17 e antes da V18.
 - [Relatório da entrega](docs/V16-RELATORIO.md)
+
+
+## Atualização V17
+
+- Contas a receber e a pagar, descontos e acréscimos auditados, estornos, liquidação manual de cartão e fluxo de caixa persistente. [Relatório da entrega](docs/V17-RELATORIO.md)
+- A V17.1 — Total Assurance deve homologar os cenários financeiros, a matriz de permissões e os limites operacionais registrados no relatório, além das verificações clínicas e operacionais anteriores.
+- DRE gerencial e conciliação bancária avançada permanecem na V18.

@@ -15,11 +15,13 @@ const receptionWrites = ['reception.arrive','reception.start','reception.finish'
 const waiting = ['requests.read','waiting.read','waiting.create','waiting.update','waiting.close','waiting.suggest','waiting.match'];
 export const patientGrants = ['patients.read','patients.write','patients.link','patients.history'];
 export const operationalGrants = [...receptionReads,...receptionWrites,...waiting];
+const finance = ['finance.read','finance.receivables','finance.create','finance.receive','finance.pay',
+  'finance.adjust','finance.reverse','finance.cancel','finance.manage'];
 const scope = {
-  administrador: ['proprietario', null, [...foundations, 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants, 'reception.correct', 'admin.audit', 'admin.finance', 'admin.plan.operations', 'admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support', 'admin.plan.intelligence']],
-  recepcao: ['recepcao', null, [...foundations, 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants.filter((grant)=>grant!=='patients.history'), 'admin.plan.operations']],
+  administrador: ['proprietario', null, [...foundations, ...finance, 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants, 'reception.correct', 'admin.audit', 'admin.finance', 'admin.plan.operations', 'admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support', 'admin.plan.intelligence']],
+  recepcao: ['recepcao', null, [...foundations, 'finance.receivables', 'finance.receive', 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants.filter((grant)=>grant!=='patients.history'), 'admin.plan.operations']],
   dentista: ['profissional', profA, [...foundations, 'agenda.read', ...receptionReads, 'patients.read', 'reception.start','reception.finish','admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support']],
-  financeiro: ['operador', null, [...foundations, 'admin.finance', 'admin.plan.intelligence']],
+  financeiro: ['operador', null, [...foundations, ...finance, 'admin.finance', 'admin.plan.intelligence']],
 };
 
 export function sql(statement) {

@@ -33,7 +33,8 @@ function sql(input) {
 
 const withHistory = process.argv.includes('--with-history');
 const reception = process.argv.includes('--reception');
-const treatment = process.argv.includes('--treatment');
+const finance = process.argv.includes('--finance');
+const treatment = finance || process.argv.includes('--treatment');
 const documents = treatment || process.argv.includes('--documents');
 const clinical = documents || process.argv.includes('--clinical');
 const patients = process.argv.includes('--patients');
@@ -41,7 +42,7 @@ run('docker', ['exec', container, 'createdb', '-U', 'postgres', '-T', 'template0
 try {
   const migrations = readdirSync('supabase/migrations').filter((name) => /^\d{14}_.+\.sql$/.test(name)).sort();
   const existingHistory = withHistory && (clinical || patients || reception || process.argv.includes('--agenda'));
-  const agendaStart = treatment ? '20261208190000' : documents ? '20261208180000' : clinical ? '20261208170000' : patients ? '20261208150000' : reception ? '20261207142422' : '20261204172202';
+  const agendaStart = finance ? '20261209000100' : treatment ? '20261208190000' : documents ? '20261208180000' : clinical ? '20261208170000' : patients ? '20261208150000' : reception ? '20261207142422' : '20261204172202';
   const baseline = existingHistory ? migrations.filter((name) => name.slice(0, 14) < agendaStart) : migrations;
   const statements = (names) => names.map((name) => readFileSync('supabase/migrations/' + name, 'utf8') +
     "\ninsert into supabase_migrations.schema_migrations values ('" + name.slice(0, 14) + "');\n").join('');
@@ -67,7 +68,7 @@ try {
     console.log('Migrations administrativas aplicadas sobre solicitações históricas, com preenchimento dos IDs lógicos.');
   }
   console.log('Base isolada ' + (withHistory ? 'com ocupação sintética preexistente.' : 'com seed original.'));
-  run(process.execPath, [clinical ? 'scripts/test-admin-clinical-db.mjs' : patients ? 'scripts/test-admin-patients-db.mjs' : reception ? 'scripts/test-admin-reception-db.mjs' : process.argv.includes('--agenda') ? 'scripts/test-admin-agenda-db.mjs' : 'scripts/test-booking-db.mjs'], { env: { ...process.env, BOOKING_DB_TEST_DATABASE: database, ICON_TEST_DOCUMENTS: documents ? 'true' : 'false', ICON_TEST_TREATMENT:treatment ? 'true' : 'false' } });
+  run(process.execPath, [clinical ? 'scripts/test-admin-clinical-db.mjs' : patients ? 'scripts/test-admin-patients-db.mjs' : reception ? 'scripts/test-admin-reception-db.mjs' : process.argv.includes('--agenda') ? 'scripts/test-admin-agenda-db.mjs' : 'scripts/test-booking-db.mjs'], { env: { ...process.env, BOOKING_DB_TEST_DATABASE: database, ICON_TEST_DOCUMENTS: documents ? 'true' : 'false', ICON_TEST_TREATMENT:treatment ? 'true' : 'false', ICON_TEST_FINANCE:finance ? 'true' : 'false' } });
 } finally {
   run('docker', ['exec', container, 'dropdb', '-U', 'postgres', '--if-exists', database]);
 }

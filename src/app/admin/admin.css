@@ -458,3 +458,13 @@
 .adm-treatment-meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(140px,100%),1fr)); gap: 12px; margin: 0; }
 .adm-treatment-meta dd { margin: 4px 0 0; font-size: 1.25rem; font-weight: 720; }
 .adm-treatment-meta dt { color: var(--adm-muted); }
+
+.adm-finance { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.adm-finance .adm-heading > div { min-width: 0; flex-shrink: 1; }
+.adm-finance-panel { padding: 16px; min-width: 0; overflow-wrap: anywhere; }
+.adm-finance-panel > summary, .adm-finance-panel details > summary { cursor: pointer; font-weight: 650; padding-block: 8px; }
+.adm-finance-panel .adm-table-wrap { margin-top: 12px; }
+.adm-finance-form fieldset { border: 0; padding: 10px 0; margin: 0; min-width: 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.adm-finance-form .adm-field, .adm-finance .adm-filter .adm-field { flex: 1 1 145px; }
+.adm-finance .adm-button { min-height: 44px; }
+.adm-finance td .adm-finance-form { min-width: 210px; white-space: normal; }

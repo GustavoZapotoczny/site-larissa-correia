@@ -1,10 +1,11 @@
 # ICON Management — estado do projeto
 
-Atualizado em 8 de dezembro de 2026. **V16 — ICON Treatment Plans & Budgets**, em homologação local. A base principal está na V15.1 com 15 migrations. A base isolada da V16 tem 16. A homologação pessoal permanece adiada e produção segue bloqueada.
+Atualizado em 9 de dezembro de 2026. **V17 — ICON Finance**, validada tecnicamente para homologação local, com 17 migrations no ambiente integrado. A homologação pessoal permanece adiada e produção segue bloqueada.
 
 ## Referências de recuperação
 
-- Último snapshot Git: `snapshot/v15-1-pre-v16`, commit `bb443dd014953b6ec4c06d153ef5a86f91aa7bf3`.
+- Snapshot da V16: `snapshot/v16-pre-v17`, commit `06aa590`. A V17 está na branch `feature/v17-icon-finance`.
+- Snapshot anterior: `snapshot/v15-1-pre-v16`, commit `bb443dd014953b6ec4c06d153ef5a86f91aa7bf3`.
 - [Homologação V13.5](docs/V13-5-HOMOLOGACAO-TECNICA.md) · [Consolidação V13.6](docs/V13-6-RELATORIO.md) · [Entrega V14](docs/V14-RELATORIO.md) · [Entrega V15](docs/V15-RELATORIO.md) · [Entrega V15.1](docs/V15-1-RELATORIO.md) · [Entrega V16](docs/V16-RELATORIO.md).
 
 ## Implementado e homologado tecnicamente
@@ -23,6 +24,8 @@ Atualizado em 8 de dezembro de 2026. **V16 — ICON Treatment Plans & Budgets**,
 
 - A V16 acrescentou catálogo clínico de procedimentos, planos vinculados à evolução, importação confirmada do odontograma e orçamentos versionados com valores exatos em centavos, aprovação total ou parcial e proposta fictícia em PDF. A aprovação comercial e a realização clínica têm permissões e registros separados.
 
+- A V17 acrescentou contas a receber e a pagar, conversão de orçamentos aceitos, baixas parciais, estornos, liquidação manual de cartão e fluxo de caixa persistente. As permissões financeiras são explícitas por perfil. [Relatório V17](docs/V17-RELATORIO.md)
+
 ## Migrations
 
 As 15 migrations históricas tiveram os hashes conferidos. A migration pendente da V15.1 foi aplicada à base principal. A comparação verificou as 23 tabelas existentes, incluindo 507 agendamentos, 244 pacientes, contas e concessões. A 16ª migration foi aplicada na base isolada.
@@ -39,6 +42,7 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 | `20261208170000` | Prontuário, anamnese, odontograma, permissões e auditoria clínica. |
 | `20261208180000` | Documentos, versões, controle de consulta futura e imutabilidade do odontograma finalizado. |
 | `20261208190000` | Catálogo de procedimentos, planejamento, propostas, decisões comerciais e histórico. |
+| `20261209000100` | ICON Finance: títulos, parcelas, movimentos, permissões e RPCs financeiras. |
 
 ## Evidências e pendências
 
@@ -50,6 +54,8 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 - Homologação pessoal da V16, dispositivos físicos e definição de concessões para contas preexistentes seguem pendentes. [Validação V16](docs/V16-RELATORIO.md)
 
+- Na V17 passaram SQL de integridade financeira, regressões de agendamento e das V15–V16, e o fluxo no Chromium com MFA, baixa de cartão e recuperação após perda de resposta. A V17.1 cobre homologação pessoal, dispositivos físicos e limites operacionais. [Validação V17](docs/V17-RELATORIO.md)
+
 ## Próxima etapa
 
-A etapa autorizada permanece a **V16**, para revisão e homologação local. O avanço para a V17 depende de autorização expressa. A V17.1 é a homologação obrigatória após a V17 e antes da V18. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+A etapa autorizada é a **V17**, para homologação local com dados fictícios. **V17.1 — Total Assurance** permanece obrigatória após a V17 e antes da V18 e depende de autorização expressa. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)

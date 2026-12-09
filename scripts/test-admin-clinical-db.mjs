@@ -25,7 +25,10 @@ function race(input) {
 }
 assert.equal(sql("select current_database() || ':' || test_environment from booking.clinic_settings;"),database+':true');
 const withDocuments = process.env.ICON_TEST_DOCUMENTS==='true';
-assert.equal(sql('select count(*) from supabase_migrations.schema_migrations;'),'16');
+assert.equal(sql("select exists(select 1 from supabase_migrations.schema_migrations where version='20261208190000');"),'t');
+if (process.env.ICON_TEST_FINANCE==='true') {
+  assert.equal(sql("select exists(select 1 from supabase_migrations.schema_migrations where version='20261209000100');"),'t');
+}
 assert.equal(sql(`select count(*) from public.clinical_before b where b.data is distinct from case b.kind
   when 'patient' then (select to_jsonb(p) from booking.patients p where p.id=b.id)
   when 'appointment' then (select to_jsonb(a) from booking.appointments a where a.id=b.id)

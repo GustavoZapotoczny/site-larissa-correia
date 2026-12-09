@@ -136,7 +136,23 @@ assert.equal(query("select current_database() || ' ' || test_environment from bo
 
 check('migrations, tabela privada, RLS, índices e restrição GiST', () => {
   assert.equal(query(`select count(*) from supabase_migrations.schema_migrations where version like '20261202%';`), '3');
-  assert.equal(query("select count(*) from pg_tables where schemaname='booking' and rowsecurity and tablename not in ('admin_agenda_commands','admin_closed_attempts','reception_journeys','waiting_list');"), '13');
+  const protectedTables = [
+    'admin_agenda_commands','admin_closed_attempts','admin_users','appointment_events','appointments','audit_logs',
+    'clinic_settings','clinical_anamneses','clinical_commands','clinical_document_versions','clinical_documents',
+    'clinical_record_versions','clinical_records','clinical_tooth_events','idempotency_keys','patient_registration_commands',
+    'patients','professional_services','professionals','rate_limits','reception_journeys','schedule_blocks','services',
+    'treatment_budget_versions','treatment_budgets','treatment_plan_items','treatment_plans','treatment_procedures',
+    'waiting_list','working_hours',
+  ];
+  for (const table of protectedTables) {
+    assert.equal(query(`select rowsecurity from pg_tables where schemaname='booking' and tablename=${literal(table)};`), 't', table);
+  }
+  assert.equal(query("select tablename from pg_tables where schemaname='booking' and not rowsecurity;"), '');
+  assert.equal(query("select tablename from pg_policies where schemaname='booking';"), '');
+  assert.equal(query(`select t.tablename || ':' || role || ':' || privilege from pg_tables t
+    cross join unnest(array['anon','authenticated','service_role','public']) role
+    cross join unnest(array['SELECT','UPDATE','INSERT','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) privilege
+    where t.schemaname='booking' and has_table_privilege(role,format('%I.%I',t.schemaname,t.tablename),privilege);`), '');
   assert.equal(query("select count(*) from pg_tables where schemaname='booking_api';"), '0');
   assert.match(query("select pg_get_constraintdef(oid) from pg_constraint where conrelid='booking.appointments'::regclass and contype='x';"), /EXCLUDE USING gist.*occupied WITH &&/);
   assert.equal(query("select count(*) from pg_indexes where schemaname='booking' and indexname in ('working_hours_lookup','schedule_blocks_occupied','appointments_by_date','idempotency_keys_expiration');"), '4');

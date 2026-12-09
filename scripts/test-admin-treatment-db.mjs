@@ -123,9 +123,15 @@ export async function testTreatment({sql,session,json,race,identities,patient,re
 
   const abandoned=sql(command({op:'replace',id,version:4,terms,reason:'Nova proposta fictícia'},'reception'));
   sql(command({op:'cancel',id:abandoned,version:1,reason:'Rascunho substituto cancelado'},'reception'));
-  const replacement=sql(command({op:'replace',id:abandoned,version:2,terms,reason:'Proposta corrigida'},'reception'));
-  sql(command({op:'present',id:replacement,version:1},'reception'));
-  sql(command({...approval,id:replacement,version:2,items:[imported.id,custom.id]},'reception'));
+  const approveFull = () => {
+    const replacement=sql(command({op:'replace',id:abandoned,version:2,terms,reason:'Proposta corrigida'},'reception'));
+    sql(command({op:'present',id:replacement,version:1},'reception'));
+    sql(command({...approval,id:replacement,version:2,items:[imported.id,custom.id]},'reception'));
+    return replacement;
+  };
+  const replacement = process.env.ICON_TEST_FINANCE === 'true'
+    ? await (await import('./test-admin-finance-db.mjs')).testFinance({sql,session,json,race,identities,partial:id,partialVersion:4,approveFull})
+    : approveFull();
   assert.equal(get().supersededBy,replacement);
   assert.equal(read({op:'budget',id:abandoned},'reception').supersededBy,replacement);
   const superseding=read({op:'budget',id:replacement},'reception');
