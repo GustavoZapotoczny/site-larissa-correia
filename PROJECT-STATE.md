@@ -4,6 +4,7 @@ Atualizado em 9 de dezembro de 2026. **V17.1 — ICON Management Technical Check
 
 ## Referências de recuperação
 
+- Backup da V17.1 no GitHub: branch `feature/v17-icon-finance`, com o checkpoint `879682e` e o commit de documentação do backup. A tag `snapshot/v17-pre-v17-1` identifica a base V17 em `140a900`.
 - Snapshot da V17: `snapshot/v17-pre-v17-1`, commit `140a900`. [Relatório do checkpoint](docs/V17-1-RELATORIO.md)
 - Snapshot da V16: `snapshot/v16-pre-v17`, commit `06aa590`. A V17 está na branch `feature/v17-icon-finance`.
 - Snapshot anterior: `snapshot/v15-1-pre-v16`, commit `bb443dd014953b6ec4c06d153ef5a86f91aa7bf3`.

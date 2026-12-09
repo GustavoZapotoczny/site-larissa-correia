@@ -38,4 +38,5 @@ Estas regras valem para o site ICON Smile Clinic e para o ICON Management. Leia 
 1. Consulte a memória técnica, delimite o escopo e identifique os arquivos necessários.
 2. Implemente somente o solicitado, execute a validação pertinente e corrija as falhas no escopo.
 3. Atualize [PROJECT-STATE.md](PROJECT-STATE.md) com o estado, as evidências e as pendências. Atualize o roadmap quando o planejamento mudar.
-4. Entregue um resumo objetivo. Cada avanço de versão depende de autorização expressa.
+4. Ao concluir cada versão ou checkpoint, revise os commits quanto a credenciais e segredos, faça commit da entrega e envie a branch de trabalho e o snapshot correspondente ao GitHub. Preserve a história remota e use push sem força.
+5. Consulte as referências no GitHub e confirme que os hashes remotos da branch e do snapshot correspondem aos locais. Registre a branch, o commit final e o resultado da verificação na entrega. Cada avanço de versão depende de autorização expressa.
