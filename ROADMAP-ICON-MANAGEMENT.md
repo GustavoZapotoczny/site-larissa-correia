@@ -16,7 +16,7 @@
 | V16 | ICON Treatment Plans & Budgets. Catálogo clínico, planos, orçamentos versionados, aprovação parcial e PDF para homologação local. |
 | V17 | ICON Finance. Contas a receber e a pagar, cartões e fluxo de caixa persistentes em ambiente local. |
 | V17.1 | ICON Management Technical Checkpoint. Verificação direcionada de segurança, integridade financeira e integração. |
-| V18 | Controladoria e conciliação. |
+| V18 | ICON Controller. DRE gerencial, plano de contas, centros de custo, conciliação, metas e fechamento para homologação local. |
 | V19 | Estoque e fornecedores. |
 | V20 | Laboratório. |
 | V21 | CRM. |
@@ -64,6 +64,10 @@ O prontuário e o odontograma estão em homologação local. Os vínculos de pac
 ## V17.1 — ICON Management Technical Checkpoint
 
 Por decisão do proprietário, a V17.1 é um checkpoint direcionado e a Total Assurance passa para a V25. Mantenha o protocolo econômico até a V25. Falhas críticas de segurança ou integridade exigem correção na etapa em que forem identificadas. [Relatório do checkpoint](docs/V17-1-RELATORIO.md)
+
+## V18 — ICON Controller
+
+DRE gerencial em caixa e competência, classificação dos títulos da V17, conciliação de extratos fictícios, metas, fechamento e exportações protegidas. Custos diretos têm contas de materiais e laboratório para integração futura autorizada nas V19 e V20. [Relatório V18](docs/V18-RELATORIO.md)
 
 ## V23 — Auditoria do Portal do Paciente
 

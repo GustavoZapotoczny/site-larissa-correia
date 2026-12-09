@@ -931,6 +931,12 @@ isOneToOne: false
 "admin_documents_list":
 { Args: { "p_filters": Json }; Returns: Json
                            },
+"admin_controller_query":
+{ Args: { "p_data": Json }; Returns: Json
+                           },
+"admin_controller_write":
+{ Args: { "p_data": Json,"p_key": string }; Returns: Json
+                           },
 "admin_finance_query":
 { Args: { "p_data": Json }; Returns: Json
                            },

@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 9 de dezembro de 2026. **V17.1 — ICON Management Technical Checkpoint**, concluído com dados fictícios e 17 migrations conferidas no ambiente integrado. Produção permanece bloqueada.
+Atualizado em 9 de dezembro de 2026. **V18 — ICON Controller**, implementada para homologação local com dados fictícios. As 18 migrations foram conferidas no ambiente integrado. Produção permanece bloqueada.
 
 ## Referências de recuperação
 
+- Base da V18: `faed168`, preservada em `snapshot/v17-1-pre-v18`. Entrega na branch `feature/v18-icon-controller`. [Relatório V18](docs/V18-RELATORIO.md)
 - Backup da V17.1 no GitHub: branch `feature/v17-icon-finance`, com o checkpoint `879682e` e o commit de documentação do backup. A tag `snapshot/v17-pre-v17-1` identifica a base V17 em `140a900`.
 - Snapshot da V17: `snapshot/v17-pre-v17-1`, commit `140a900`. [Relatório do checkpoint](docs/V17-1-RELATORIO.md)
 - Snapshot da V16: `snapshot/v16-pre-v17`, commit `06aa590`. A V17 está na branch `feature/v17-icon-finance`.
@@ -28,6 +29,8 @@ Atualizado em 9 de dezembro de 2026. **V17.1 — ICON Management Technical Check
 
 - A V17 acrescentou contas a receber e a pagar, conversão de orçamentos aceitos, baixas parciais, estornos, liquidação manual de cartão e fluxo de caixa persistente. As permissões financeiras são explícitas por perfil. [Relatório V17](docs/V17-RELATORIO.md)
 
+- A V18 integrou plano de contas e centros de custo aos títulos da V17, com DRE gerencial em caixa e competência, exportação protegida, conciliação fictícia, metas e fechamento mensal auditado. [Relatório V18](docs/V18-RELATORIO.md)
+
 ## Migrations
 
 As 15 migrations históricas tiveram os hashes conferidos. A migration pendente da V15.1 foi aplicada à base principal. A comparação verificou as 23 tabelas existentes, incluindo 507 agendamentos, 244 pacientes, contas e concessões. A 16ª migration foi aplicada na base isolada.
@@ -45,6 +48,7 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 | `20261208180000` | Documentos, versões, controle de consulta futura e imutabilidade do odontograma finalizado. |
 | `20261208190000` | Catálogo de procedimentos, planejamento, propostas, decisões comerciais e histórico. |
 | `20261209000100` | ICON Finance: títulos, parcelas, movimentos, permissões e RPCs financeiras. |
+| `20261209000200` | ICON Controller: classificação, reconhecimento, extratos, conciliação, fechamento, metas e permissões. |
 
 ## Evidências e pendências
 
@@ -60,6 +64,8 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 - A V17.1 reaproveitou a validação da V17 e conferiu a configuração efetiva das proteções financeiras, as 17 migrations e a integração local. As pendências de homologação pessoal, dispositivos físicos e auditoria abrangente integram a V25. [Relatório do checkpoint](docs/V17-1-RELATORIO.md)
 
+- Na V18 passaram lint, TypeScript, build, SQL da controladoria, regressão financeira e clínica e testes no Chromium com MFA, CSV, OFX, PDF e bloqueio de produção. O diagnóstico do Auth confirmou acesso local direto e falha da sonda ao passar pelo proxy. [Evidências V18](docs/V18-RELATORIO.md)
+
 ## Próxima etapa
 
-O checkpoint direcionado da **V17.1** está concluído. Nenhum bloqueador técnico para iniciar a **V18** foi identificado nesse escopo. O início da V18 exige autorização expressa. O protocolo econômico segue até a **V25 — Total Assurance**. A **V23** inclui auditoria específica de segurança e privacidade do Portal do Paciente. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+A **V18** está concluída para homologação local. A **V19** depende de autorização expressa. O protocolo econômico segue até a **V25 — Total Assurance**, e a **V23** mantém a auditoria específica de segurança e privacidade do Portal do Paciente. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)

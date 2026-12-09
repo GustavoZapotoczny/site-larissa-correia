@@ -42,8 +42,9 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
       { path: 'financeiro/contas-a-receber', name: 'Contas a receber', icon: 'arrow', anyPermission: ['finance.read','finance.receivables'] },
       { path: 'financeiro/cartoes', name: 'Baixa de cartão', icon: 'photo', permission: 'finance.read' },
       { path: 'financeiro/fluxo-de-caixa', name: 'Fluxo de caixa', icon: 'sliders', permission: 'finance.read' },
-      { path: 'financeiro/dre', name: 'DRE gerencial', icon: 'plan', permission: 'admin.finance',
-        plan: { phase: 'V18', description: 'A área apoiará a revisão do resultado gerencial da operação.' } },
+      { path: 'controladoria', name: 'Controladoria', icon: 'plan', permission: 'controller.read' },
+      { path: 'financeiro/dre', name: 'DRE gerencial', icon: 'plan', permission: 'controller.read' },
+      { path: 'controladoria/conciliacao', name: 'Conciliação bancária', icon: 'sliders', permission: 'controller.read' },
     ],
   },
   {

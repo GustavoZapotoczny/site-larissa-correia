@@ -8,6 +8,7 @@ function failure(code?: string) {
     case '42501': return adminError(403, 'Acesso negado.');
     case 'BK009': return adminError(404, 'Registro financeiro indisponível.');
     case 'BK004': case 'BK010': return adminError(409, 'A operação já existe, o saldo mudou ou a versão foi substituída. Atualize e confira.');
+    case 'BK018': return adminError(422, 'O período financeiro está fechado.');
     case 'BK008': return adminError(422, 'A situação atual impede a operação. Confira o histórico e os estornos.');
     case 'BK005': return adminError(422, 'Confira os campos, os valores e as datas.');
     default: return adminError(503, 'Operação indisponível. Recupere a confirmação antes de registrar novamente.');

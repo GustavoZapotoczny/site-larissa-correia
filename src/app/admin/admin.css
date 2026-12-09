@@ -468,3 +468,8 @@
 .adm-finance-form .adm-field, .adm-finance .adm-filter .adm-field { flex: 1 1 145px; }
 .adm-finance .adm-button { min-height: 44px; }
 .adm-finance td .adm-finance-form { min-width: 210px; white-space: normal; }
+
+.adm-controller .adm-finance-panel h2,
+.adm-controller .adm-finance-panel h3 { margin-block: 12px 8px; }
+.adm-controller .adm-finance-panel section { margin-top: 16px; }
+.adm-controller .adm-split { margin: 0; }
