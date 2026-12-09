@@ -1,6 +1,6 @@
-# Site Dra. Larissa Andrade
+# ICON Smile Clinic
 
-Home responsiva em português em Next.js 15, com escala de tons interativa, seleção do motivo de contato e integração por link com o WhatsApp quando o número é configurado.
+Site institucional em português em Next.js 15, com catálogo, simulador de clareamento e páginas de Sobre e Contato.
 
 ## Rodar localmente
 
@@ -10,11 +10,11 @@ Home responsiva em português em Next.js 15, com escala de tons interativa, sele
 
 ## Antes de publicar
 
-Edite `src/content/clinica.ts` e substitua todos os campos marcados como EXEMPLO / a informar: CRO, WhatsApp, endereço, telefone, e-mail, Instagram, horários e tratamentos realmente oferecidos. Revise textos com a profissional responsável.
+Preencha os campos vazios de `src/content/clinica.ts` somente com dados confirmados. Valide a identificação legal, a profissão e as inscrições no CRO aplicáveis antes de publicar. Confirme os tratamentos oferecidos e revise os textos com a responsável técnica.
 
-## Próximas etapas
+Em `/contato`, cada canal só recebe um link quando o respectivo dado é preenchido. Para ativar o mapa e o botão Como chegar, informe o endereço e preencha as URLs correspondentes em `clinica.mapa`.
 
-A Home está disponível. As próximas fases incluem backend Supabase e RLS, disponibilidade real de agenda, painel autenticado, Resend, Turnstile, simulador real com processamento local MediaPipe, páginas internas, blog, consentimento de cookies/analytics, auditoria de acessibilidade e SEO completo. Não inserir credenciais no repositório; use `.env.local`.
+Para exibir a galeria em `/sobre`, adicione somente fotografias reais aprovadas a `clinica.fotosAprovadas`, com o caminho da imagem, dimensões originais, texto alternativo e legenda.
 
 ## Home V3
 
@@ -27,7 +27,14 @@ A Home está disponível. As próximas fases incluem backend Supabase e RLS, dis
 | Ativo | Especificação | Destino proposto |
 | --- | --- | --- |
 | Molar esculpido para refinar a anatomia e os reflexos da cena | GLB com malha otimizada, material PBR com clearcoat e até 300 KB | `public/models/molar.glb` |
-| Retrato profissional aprovado pela doutora | WebP ou AVIF, 1200 × 1500 px, retrato vertical | `public/images/dra-larissa.webp` |
-| Marca oficial, caso exista | SVG vetorial com viewBox, sem fontes externas | `public/images/monograma-la.svg` |
+| Marca oficial | SVG vetorial com viewBox, sem fontes externas | `public/images/icon-smile-clinic.svg` |
 
-O retrato depende do envio pela profissional. A arte do molar, o monograma tipográfico e as artes dos quatro tratamentos já estão disponíveis na Home.
+A arte do molar, o logotipo e as artes dos quatro tratamentos já estão disponíveis na Home.
+
+## V12 — Agendamento e Supabase local
+
+O fluxo de testes usa PostgreSQL local com dados fictícios. Produção mantém os canais de contato da clínica. Consulte a [configuração local](docs/SUPABASE-SETUP.md) e o [relatório da V12](docs/V12-RELATORIO.md).
+
+## V13.3 — ICON Management Foundation
+
+A área administrativa roda em ambiente local com Supabase Auth, segundo fator TOTP e permissões verificadas no banco. Consulte a [configuração administrativa local](docs/ADMIN-LOCAL-SETUP.md) e o [relatório da V13.3](docs/V13-3-RELATORIO.md).

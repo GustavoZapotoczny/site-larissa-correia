@@ -1,0 +1,11 @@
+V12 snapshot × V13.3 · JS inicial de rotas públicas
+/              161.45 KiB    → 161.54 KiB · sem chunks administrativos
+/agendamento   133.04 KiB    → 133.12 KiB · sem chunks administrativos
+/simulador     117.61 KiB    → 117.64 KiB · sem chunks administrativos
+/tratamentos   148.40 KiB    → 148.43 KiB · sem chunks administrativos
+/blog          148.70 KiB    → 148.73 KiB · sem chunks administrativos
+/sobre         157.83 KiB    → 157.85 KiB · sem chunks administrativos
+/contato       157.43 KiB    → 157.52 KiB · sem chunks administrativos
+OK sitemap sem /admin, página administrativa 404 com noindex.
+OK inspeção de 69 artefatos cliente por chaves privadas locais.
+Medição do manifesto de entradas do App Router. Gzip local por arquivo.

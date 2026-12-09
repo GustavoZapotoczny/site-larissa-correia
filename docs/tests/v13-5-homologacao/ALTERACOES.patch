@@ -1,0 +1,116 @@
+--- a/src/components/admin/Shell.tsx
++++ b/src/components/admin/Shell.tsx
+@@ -101,7 +101,7 @@
+           <div className="adm-top-start">
+             <AdminButton aria-controls="admin-sidebar" aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
+               aria-expanded={!collapsed} className="adm-desktop-menu" onClick={toggleMenu}><Icon name="menu" size={18}/></AdminButton>
+-            <AdminButton aria-label="Abrir menu" aria-expanded={mobile} className="adm-mobile-menu"
++            <AdminButton aria-label="Abrir menu" aria-expanded={mobile} className="adm-mobile-menu" disabled={!ready}
+               onClick={() => setMobile(true)}><Icon name="menu" size={18}/></AdminButton>
+             <span className="adm-clinic-name">ICON Smile Clinic</span>
+           </div>
+--- a/src/components/home/BookingReason.tsx
++++ b/src/components/home/BookingReason.tsx
+@@ -1,7 +1,7 @@
+ 'use client';
+ 
+ import Link from 'next/link';
+-import { useState } from 'react';
++import { useEffect, useState } from 'react';
+ import { useSearchParams } from 'next/navigation';
+ import { clinica } from '@/content/clinica';
+ import { motivoDoContato } from '@/content/agendamento';
+@@ -13,7 +13,9 @@
+ const reasons = ['Avaliação geral', 'Clareamento', 'Lentes', 'Limpeza', 'Dor/urgência', 'Criança', 'Outro'];
+ 
+ export function BookingFields({ initialReason = reasons[0], initialTreatment, mode }: { initialReason?: string; initialTreatment?: string; mode: BookingEntry }) {
++  const [ready, setReady] = useState(false);
+   const [reason, setReason] = useState(initialReason);
++  useEffect(() => setReady(true), []);
+   const options = reasons.includes(initialReason) ? reasons : [...reasons, initialReason];
+   const motivo = (reason === initialReason && initialTreatment) || motivoDoContato(reason);
+   const message = `Olá! Gostaria de agendar uma avaliação na ${clinica.marca}. Motivo: ${reason}.`;
+@@ -22,7 +24,7 @@
+   return (
+     <>
+       <label className="reason-label" htmlFor="reason">Motivo do atendimento</label>
+-      <select id="reason" value={reason} onChange={(event) => setReason(event.currentTarget.value)}>
++      <select id="reason" value={reason} disabled={!ready} onChange={(event) => setReason(event.currentTarget.value)}>
+         {options.map((label) => <option key={label}>{label}</option>)}
+       </select>
+       {mode !== 'indisponivel' && <Link className="button secondary" href={formularioAgendaHref(motivo)}>
+--- a/scripts/test-admin.mjs
++++ b/scripts/test-admin.mjs
+@@ -300,7 +300,10 @@
+       await page.getByLabel('Buscar na agenda').waitFor();
+       await refreshCapture(page, '21-filtros-mobile');
+       await page.getByText('Filtros', { exact: true }).click();
+-      const free = page.locator('.adm-cal-cell button[tabindex="0"]').first();
++      const trackWithAdjacentSlots = page.locator('.adm-cal-track').filter({
++        has: page.locator('.adm-cal-cell button[tabindex="-1"]'),
++      }).first();
++      const free = trackWithAdjacentSlots.locator('.adm-cal-cell button[tabindex="0"]');
+       await free.focus();
+       await page.keyboard.press('ArrowDown');
+       assert.equal(await free.evaluate((item) => item === document.activeElement), false);
+--- a/src/app/admin/admin.css
++++ b/src/app/admin/admin.css
+@@ -217,6 +217,9 @@
+ .adm-cal-track { position: relative; isolation: isolate; display: grid; grid-auto-rows: 38px; height: var(--timeline-height); border-right: 1px solid var(--adm-border); }
+ .adm-cal-cell { border-bottom: 1px solid var(--adm-border); display: grid; place-items: center; font-size: .68rem; color: var(--adm-muted); }
+ .adm-cal-cell button { display: grid; place-items: center; width: 100%; height: 100%; color: var(--adm-border); }
++.adm-cal-track { --adm-slot-side-width: 32px; }
++.adm-cal-cell[data-slot-beside-event='true'] button { width: var(--adm-slot-side-width); justify-self: end; }
++.adm-cal-event[data-slot-beside-event='true'] { inset-inline-end: calc(var(--adm-slot-side-width) + 3px); }
+ .adm-cal-cell button:hover { background: var(--adm-subtle); color: var(--adm-accent); }
+ .adm-cal-cell button:focus-visible { outline-offset: -3px; color: var(--adm-accent); }
+ .adm-cal-cell[data-break='true'] { background: repeating-linear-gradient(135deg,var(--adm-panel),var(--adm-panel) 5px,var(--adm-subtle) 5px,var(--adm-subtle) 10px); }
+--- a/src/components/admin/AgendaTimeline.tsx
++++ b/src/components/admin/AgendaTimeline.tsx
+@@ -93,13 +93,15 @@
+         const active = windows.filter((window) => window.professionalId === id && window.date === date);
+         const inWindow = (time: number) => active.some((window) => window.start <= time && window.end > time);
+         const free = slots.filter((time) => inWindow(time) && !reservations.some(({ reservedStart, reservedEnd }) => time >= reservedStart && time < reservedEnd));
++        const overlapsSlot = (time: number, start: number, end: number) => start < time + step && end > time;
++        const slotsBesideEvents = empty ? free.filter((time) => rows.some(({ start, end }) => overlapsSlot(time, start, end))) : [];
+         const target = preview?.date === date && preview.professionalId === id ? minutesFromTime(preview.time) : undefined;
+         const duration = drag.current ? (Date.parse(drag.current.event.endsAt) - Date.parse(drag.current.event.startsAt)) / 60000 : 0;
+         const clear = target !== undefined && active.some((window) => window.start <= target && window.end >= target + duration)
+           && !reservations.some(({ record, reservedStart, reservedEnd }) =>
+             record.id !== drag.current?.event.id && reservedStart < target + duration && target < reservedEnd);
+         return <div key={date + id} className="adm-cal-track" data-date={date} data-professional={id}>
+-          {slots.map((time) => <div className="adm-cal-cell" key={time} data-break={!inWindow(time)}>
++          {slots.map((time) => <div className="adm-cal-cell" key={time} data-break={!inWindow(time)} data-slot-beside-event={slotsBesideEvents.includes(time)}>
+             {!inWindow(time) && inWindow(time - step) && <span>Fora da jornada / pausa</span>}
+             {empty && free.includes(time) && <button type="button" tabIndex={time === free[0] ? 0 : -1}
+               onKeyDown={stepThroughSlots} onClick={() => empty({ date, professionalId: id, time: formatHour(time) })}
+@@ -110,6 +112,7 @@
+             const status = statusOf(record.status);
+             const movable = allowMove && canMove(record);
+             return <div key={record.id} className="adm-cal-event" data-status={status} data-id={record.id} data-reserved={blocksCapacity(record)}
++              data-slot-beside-event={slotsBesideEvents.some((time) => overlapsSlot(time, start, end))}
+               style={{ top: measure(Math.max(opening, start)), height: (Math.min(closing, end) - Math.max(opening, start)) / hours * 100 + '%' }}>
+               <button className="adm-event-open" type="button" onClick={() => onSelect(record)}
+                 aria-label={record.title + ', ' + agendaStatus[status].label + ', ' + formatHour(start) + ' a ' + formatHour(end)}>
+--- a/scripts/agenda-browser-actions.mjs
++++ b/scripts/agenda-browser-actions.mjs
+@@ -46,10 +46,16 @@
+   const pt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(day + 'T12:00Z'));
+   const middle = pt.replace(/,? /g, ' ').split(' ').slice(-5).join(' ');
+   const target = month.getByRole('button', { name: new RegExp('^' + middle + '(?:,|$)') });
+-  for (let offset=0; offset<2 && !(await target.count()); offset++) {
+-    const period = page.locator('.adm-period');
++  const period = page.locator('.adm-period');
++  const selected = new Date(day + 'T12:00Z');
++  const monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
++  const offsets = [-3, -2, -1, 0, 1, 2, 3];
++  const labels = offsets.map((offset) => monthLabel.format(new Date(Date.UTC(selected.getUTCFullYear(), selected.getUTCMonth() + offset, 1))));
++  for (let navigation = 0; navigation < 3 && !(await target.count()); navigation++) {
+     const prior = await period.textContent();
+-    await page.getByRole('button', { name: 'Próximo período' }).click();
++    const monthOffset = offsets[labels.indexOf(prior)];
++    assert.ok(monthOffset, 'Não foi possível identificar o mês necessário para exibir ' + day);
++    await exactButton(page, monthOffset > 0 ? 'Período anterior' : 'Próximo período').click();
+     await page.waitForFunction((value) => document.querySelector('.adm-period')?.textContent !== value, prior);
+     await month.waitFor();
+   }

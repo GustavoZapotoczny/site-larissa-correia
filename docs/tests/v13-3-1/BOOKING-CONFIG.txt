@@ -1,0 +1,15 @@
+> site-dra-larissa@1.0.0 test:booking:config
+> node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --conditions=react-server --test scripts/test-booking-config.mjs
+
+✔ por padrão os modos de envio e demonstração ficam desligados (2.010359ms)
+✔ modo de demonstração exige ambiente e autorização explícitos (0.395074ms)
+✔ modo do banco aceita somente as origens e as chaves locais esperadas (4.820259ms)
+✔ produção permanece fechada mesmo com variáveis de teste completas (0.300992ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 275.7085

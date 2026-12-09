@@ -1,0 +1,25 @@
+Comando npm run test:admin:reception
+
+> site-dra-larissa@1.0.0 test:admin:reception
+> node scripts/test-reception-browser.mjs
+
+Captura 01-recepcao-claro · /admin/recepcao
+Captura 02-recepcao-escuro · /admin/recepcao
+Captura 41-perfil-recepcao · /admin/recepcao
+OK login AAL2, proteção antes da hidratação, acesso anônimo negado e temas.
+Captura 50-site-publico-preservado · /
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('link', { name: 'Escolher data e horário', exact: true }).and(locator('a[href$="tratamento=outros-cuidados"]'))
+    - locator resolved to <a class="button secondary" href="/agendamento?tratamento=outros-cuidados">…</a>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+
+    at publicRequest (/tmp/icon-homol-v135/isolada/scripts/test-reception-browser.mjs:67:65)
+    at async file:///tmp/icon-homol-v135/isolada/scripts/test-reception-browser.mjs:145:30
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

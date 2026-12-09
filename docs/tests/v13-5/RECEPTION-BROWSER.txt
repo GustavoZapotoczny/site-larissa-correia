@@ -1,0 +1,41 @@
+Captura 01-recepcao-claro · /admin/recepcao
+Captura 02-recepcao-escuro · /admin/recepcao
+Captura 41-perfil-recepcao · /admin/recepcao
+OK login AAL2, proteção antes da hidratação, acesso anônimo negado e temas.
+Captura 50-site-publico-preservado · /
+locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByLabel('Motivo do atendimento')
+    - locator resolved to <select id="reason">…</select>
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+      - waiting 100ms
+    3 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+      - waiting 500ms
+    - waiting for element to be visible and enabled
+  - element was detached from the DOM, retrying
+    - locator resolved to <select id="reason">…</select>
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+      - waiting 100ms
+    54 × waiting for element to be visible and enabled
+       - did not find some options
+     - retrying select option action
+       - waiting 500ms
+
+    at publicRequest (/workspace/site-larissa-correia/scripts/test-reception-browser.mjs:65:50)
+    at async file:///workspace/site-larissa-correia/scripts/test-reception-browser.mjs:140:30

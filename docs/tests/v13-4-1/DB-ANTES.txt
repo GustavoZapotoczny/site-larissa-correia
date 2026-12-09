@@ -1,0 +1,8 @@
+migrations=7
+atendimentos=204
+auditoria=admin.access:105
+auditoria=agenda.blocks:9
+auditoria=agenda.create:43
+auditoria=agenda.reschedule:111
+auditoria=agenda.status:12
+auditoria=agenda.unblock:6

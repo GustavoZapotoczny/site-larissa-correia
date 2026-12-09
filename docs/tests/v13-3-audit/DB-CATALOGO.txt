@@ -1,0 +1,43 @@
+PostgreSQL 17.12
+Ambiente fictício: true, clínicas: 1
+Migrations locais: 20261202000100, 20261202000200, 20261202000300, 20261203000100
+Tabela admin_users RLS=true FORCE=false políticas=0
+Tabela appointment_events RLS=true FORCE=false políticas=0
+Tabela appointments RLS=true FORCE=false políticas=0
+Tabela audit_logs RLS=true FORCE=false políticas=0
+Tabela clinic_settings RLS=true FORCE=false políticas=0
+Tabela idempotency_keys RLS=true FORCE=false políticas=0
+Tabela patients RLS=true FORCE=false políticas=0
+Tabela professional_services RLS=true FORCE=false políticas=0
+Tabela professionals RLS=true FORCE=false políticas=0
+Tabela rate_limits RLS=true FORCE=false políticas=0
+Tabela schedule_blocks RLS=true FORCE=false políticas=0
+Tabela services RLS=true FORCE=false políticas=0
+Tabela working_hours RLS=true FORCE=false políticas=0
+Acesso anon tabela admin_users ler=false, escrever=false
+Acesso anon tabela audit_logs ler=false, escrever=false
+Acesso anon tabela patients ler=false, escrever=false
+Acesso anon tabela appointments ler=false, escrever=false
+Acesso anon tabela idempotency_keys ler=false, escrever=false
+Acesso authenticated tabela admin_users ler=false, escrever=false
+Acesso authenticated tabela audit_logs ler=false, escrever=false
+Acesso authenticated tabela patients ler=false, escrever=false
+Acesso authenticated tabela appointments ler=false, escrever=false
+Acesso authenticated tabela idempotency_keys ler=false, escrever=false
+Acesso service_role tabela admin_users ler=false, escrever=false
+Acesso service_role tabela audit_logs ler=false, escrever=false
+Acesso service_role tabela patients ler=false, escrever=false
+Acesso service_role tabela appointments ler=false, escrever=false
+Acesso service_role tabela idempotency_keys ler=false, escrever=false
+RPC admin_audit_recent() definer=true search_path vazio=true anon=false authenticated=true service_role=false
+RPC admin_context() definer=true search_path vazio=true anon=false authenticated=true service_role=false
+RPC admin_register_access() definer=true search_path vazio=true anon=false authenticated=true service_role=false
+RPC availability(p_service text, p_from date, p_through date, p_days boolean) definer=true search_path vazio=true anon=false authenticated=false service_role=true
+RPC catalog() definer=true search_path vazio=true anon=false authenticated=false service_role=true
+RPC consume_rate_limit(p_scope text, p_subject text) definer=true search_path vazio=true anon=false authenticated=false service_role=true
+RPC request_appointment(p_service text, p_day date, p_start timestamp with time zone, p_full_name text, p_phone text, p_email text, p_notice_version text, p_key_digest text, p_request_digest text) definer=true search_path vazio=true anon=false authenticated=false service_role=true
+FKs=12
+Exclusão de sobreposição/GiST=1
+Índices de auditoria=audit_login_once, audit_logs_by_subject, audit_logs_history, audit_logs_pkey
+Integridade: pares ativos sobrepostos=0
+Retenção definida=0 de 1

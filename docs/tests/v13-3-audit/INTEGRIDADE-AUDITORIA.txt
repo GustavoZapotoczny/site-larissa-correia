@@ -1,0 +1,5 @@
+Arquivos originais com hash SHA-256 igual: 342
+HEAD preservado: ec5d53f4716a79cc4138cb9a271f8db5151aec62
+Branch preservada: work
+A verificação inclui rastreados e não rastreados presentes no início, excluindo itens já ignorados pelo Git.
+O código da aplicação, o lockfile, as configurações, scripts existentes e migrations permanecem byte a byte.

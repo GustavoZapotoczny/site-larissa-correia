@@ -1,0 +1,80 @@
+ M .env.example
+ M .gitignore
+ M README.md
+ M docs/RELATORIO-CATALOGO-V6.1.md
+ M docs/RELATORIO-HOME-V5.md
+ M docs/RELATORIO-SIMULADOR-V7.md
+ M docs/RELATORIO-TRATAMENTOS-V6.md
+ M package-lock.json
+ M package.json
+ D public/images/icon-smile-studio.svg
+ M src/app/globals.css
+ M src/app/layout.tsx
+ M src/app/simulador/modelo/[asset]/route.ts
+ M src/app/simulador/page.tsx
+ M src/app/simulador/simulador.css
+ M src/app/tratamentos/[slug]/page.tsx
+ M src/app/tratamentos/metadata.ts
+ M src/app/tratamentos/page.tsx
+ M src/components/Site.tsx
+ M src/components/home/Contact.tsx
+ M src/components/home/Footer.tsx
+ M src/components/home/Header.tsx
+ M src/components/home/Hero.tsx
+ M src/components/home/Icon.tsx
+ M src/components/simulador/Simulator.tsx
+ M src/components/simulador/processPhoto.ts
+ M src/content/clinica.ts
+ M src/content/tratamento-links.ts
+ M src/content/tratamentos.ts
+?? docs/API-AGENDAMENTO.md
+?? docs/BOOKING-RULES.md
+?? docs/DATABASE-SCHEMA.md
+?? docs/LGPD-PENDENCIAS.md
+?? docs/RELATORIO-INSTITUCIONAL-V9.md
+?? docs/RELATORIO-MOLAR-V8.1.md
+?? docs/RELATORIO-MOLAR-V8.md
+?? docs/RELATORIO-SIMULADOR-V7.1.md
+?? docs/SECURITY.md
+?? docs/SUPABASE-SETUP.md
+?? docs/V10-RELATORIO.md
+?? docs/V11-RELATORIO.md
+?? docs/V12-RELATORIO.md
+?? docs/V13-PREPARACAO.md
+?? docs/screenshots/v10/
+?? docs/screenshots/v11/
+?? docs/screenshots/v12/
+?? docs/screenshots/v7.1/
+?? docs/screenshots/v8.1/
+?? docs/screenshots/v8/
+?? docs/screenshots/v9/
+?? docs/tests/
+?? public/images/icon-agendamento.webp
+?? public/images/icon-blog-editorial.webp
+?? public/images/icon-institucional.webp
+?? public/images/icon-smile-clinic.svg
+?? public/models/
+?? scripts/
+?? src/app/agendamento/
+?? src/app/api/
+?? src/app/blog/
+?? src/app/contato/
+?? src/app/institucional.css
+?? src/app/molar-3d/
+?? src/app/sitemap.ts
+?? src/app/sobre/
+?? src/components/agendamento/
+?? src/components/blog/
+?? src/components/clinica/
+?? src/components/home/BookingReason.tsx
+?? src/components/home/ClinicFaq.tsx
+?? src/components/home/HeaderNavigation.tsx
+?? src/components/home/MolarViewport.tsx
+?? src/components/simulador/Comparison.tsx
+?? src/components/simulador/decodePhoto.ts
+?? src/components/simulador/exportPhoto.ts
+?? src/components/simulador/heif-worker.js
+?? src/content/agendamento.ts
+?? src/content/blog/
+?? src/lib/
+?? supabase/

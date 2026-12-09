@@ -1,0 +1,31 @@
+Comando: npm run test:admin:waiting
+Ambiente: Chromium, encaixe, conflito e recuperação
+Término: 2026-12-07 14:09:21 -03
+Duração: 147 s
+Código: 0
+
+
+> site-dra-larissa@1.0.0 test:admin:waiting
+> node scripts/test-waiting-browser.mjs
+
+Captura 24-lista-de-espera · /admin/lista-de-espera
+Captura 25-formulario-lista · /admin/lista-de-espera
+Captura 26-entrada-persistida · /admin/lista-de-espera
+Captura 27-preferencias-lista · /admin/lista-de-espera
+Captura 28-horario-liberado · /admin/lista-de-espera
+Captura 29-candidato-compativel · /admin/lista-de-espera
+Captura 30-painel-encaixes · /admin/agenda
+Captura 31-confirmacao-encaixe · /admin/agenda
+Captura 34-recusa-encaixe · /admin/agenda
+Captura 35-recuperacao · /admin/agenda
+Captura 32-encaixe-na-agenda · /admin/agenda
+Captura 33-entrada-encaixada · /admin/lista-de-espera
+Captura 36-historico-lista · /admin/lista-de-espera
+Captura 38-auditoria-encaixe · /admin/auditoria
+OK fluxo completo de encaixe, disponibilidade, bloqueio concorrente, resposta perdida, recuperação e auditoria.
+Captura 51-producao-bloqueada · /agendamento
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,0 +1,18 @@
+Comando: npm run test:booking:db -- --reception
+Ambiente: jornada, lista, concorrência
+Término: 2026-12-07 11:41:52 -03
+Duração: 19 s
+Código: 0
+
+
+> site-dra-larissa@1.0.0 test:booking:db
+> node scripts/test-booking-db-isolated.mjs --reception
+
+Base isolada com seed original.
+OK jornada persistente, horário de servidor, saída excepcional, faltas, autorização, concorrência, rejeição de edição implícita e auditoria.
+OK lista, preferências, ordem, duração e preparo, atomicidade, histórico, recuperação e 20 conexões concorrentes.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

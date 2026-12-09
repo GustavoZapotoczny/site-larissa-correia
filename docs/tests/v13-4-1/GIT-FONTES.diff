@@ -1,0 +1,1981 @@
+diff --git a/package.json b/package.json
+index bf8bd69..c067b39 100644
+--- a/package.json
++++ b/package.json
+@@ -19,7 +19,10 @@
+     "test:admin:refinement": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-admin-refinement.mjs",
+     "test:admin:agenda": "node scripts/test-agenda-pro.mjs",
+     "test:admin:dnd": "node scripts/test-agenda-dnd.mjs",
+-    "test:admin:time": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-admin-agenda-time.mjs"
++    "test:admin:time": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-admin-agenda-time.mjs",
++    "dev:integrated": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --conditions=react-server scripts/dev-integrated.mjs",
++    "test:admin:integrated": "node scripts/test-integrated-reliability.mjs",
++    "test:booking:integrated-links": "node scripts/test-integrated-links.mjs"
+   },
+   "dependencies": {
+     "@fontsource-variable/cormorant-garamond": "^5.3.0",
+diff --git a/scripts/admin-browser-fixtures.mjs b/scripts/admin-browser-fixtures.mjs
+index 4bbc57d..84ad77a 100644
+--- a/scripts/admin-browser-fixtures.mjs
++++ b/scripts/admin-browser-fixtures.mjs
+@@ -28,7 +28,11 @@ const snapshot = (page, name, mask = []) => process.env.ADMIN_SKIP_CAPTURES ===
+ function redact(value) {
+   let text = String(value);
+   for (const word of sensitive) if (word) text = text.replaceAll(word, '[oculto]');
+-  return text.replace(/eyJ[a-zA-Z0-9._-]{20,}/g, '[token oculto]');
++  return text
++    .replace(/\/admin\/login\?email=[^"\s]+/g, '/admin/login?[credenciais ocultas]')
++    .replace(/(cookie:\s*)[^\r\n]*/gi, '$1[oculto]')
++    .replace(/icon_admin_(?:access|refresh)=[^;\s]+/g, '[cookie oculto]')
++    .replace(/eyJ[a-zA-Z0-9._-]{20,}/g, '[token oculto]');
+ }
+ 
+ function watch(page) {
+diff --git a/scripts/agenda-browser-actions.mjs b/scripts/agenda-browser-actions.mjs
+index 36ff83d..fd96e32 100644
+--- a/scripts/agenda-browser-actions.mjs
++++ b/scripts/agenda-browser-actions.mjs
+@@ -11,7 +11,7 @@ export const dayAfter = (day, days) => new Date(Date.parse(day + 'T00:00:00Z') +
+ export const safeAdminMask = (page) => [page.locator('[data-account-email], .adm-internal-id')];
+ 
+ export async function agendaRead(page, day) {
+-  const response = await page.request.get(origin + adminAgenda + (day ? '?from=' + day + '&through=' + day : ''));
++  const response = await page.request.get(origin + adminAgenda + (day ? '?from=' + day + '&through=' + day : ''), { maxRetries: 1 });
+   assert.equal(response.status(), 200, 'Leitura da agenda falhou');
+   assert.match(response.headers()['cache-control'], /no-store/);
+   const data = await response.json();
+diff --git a/scripts/dev-integrated.mjs b/scripts/dev-integrated.mjs
+new file mode 100644
+index 0000000..ee4af6f
+--- /dev/null
++++ b/scripts/dev-integrated.mjs
+@@ -0,0 +1,89 @@
++import { spawn, spawnSync } from 'node:child_process';
++import { randomBytes } from 'node:crypto';
++import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
++import { createServer } from 'node:net';
++import { fileURLToPath } from 'node:url';
++import { parseEnv } from 'node:util';
++import { adminConfig } from '../src/lib/admin/config.ts';
++import { bookingMode } from '../src/lib/agendamento/server/config.ts';
++
++const cli = fileURLToPath(new URL('../node_modules/supabase/dist/supabase.js', import.meta.url));
++const next = fileURLToPath(new URL('../node_modules/next/dist/bin/next', import.meta.url));
++const secretPath = fileURLToPath(new URL('../supabase/.temp/icon-booking-hmac', import.meta.url));
++const args = process.argv.slice(2);
++const port = args.length === 0 ? '3560' : args.length === 2 && args[0] === '--port' ? args[1] : '';
++
++function stop(message) {
++  console.error(message);
++  process.exit(1);
++}
++
++if (!/^\d{4,5}$/.test(port) || Number(port) < 1024 || Number(port) > 65535) {
++  stop('Use npm run dev:integrated -- --port 3560 ou uma porta local válida.');
++}
++if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production') {
++  stop('O modo integrado só pode ser iniciado em um ambiente de desenvolvimento local.');
++}
++
++function status() {
++  if (process.env.SUPABASE_STATUS_ENV) {
++    try { return parseEnv(readFileSync(process.env.SUPABASE_STATUS_ENV, 'utf8')); }
++    catch { stop('O arquivo privado indicado por SUPABASE_STATUS_ENV está indisponível.'); }
++  }
++  const result = spawnSync(process.execPath, [cli, 'status', '-o', 'env'], { encoding: 'utf8', timeout: 10000 });
++  if (result.status !== 0) stop('Inicie o Supabase local com npx supabase start e tente novamente.');
++  return parseEnv(result.stdout);
++}
++
++function localSecret() {
++  if (process.env.BOOKING_HMAC_SECRET) return process.env.BOOKING_HMAC_SECRET;
++  mkdirSync(new URL('../supabase/.temp/', import.meta.url), { recursive: true, mode: 0o700 });
++  try { writeFileSync(secretPath, randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx' }); }
++  catch (error) { if (error.code !== 'EEXIST') stop('O arquivo local que protege as solicitações está indisponível.'); }
++  return readFileSync(secretPath, 'utf8').trim();
++}
++
++try {
++  await new Promise((resolve, reject) => {
++    const portCheck = createServer();
++    portCheck.once('error', reject);
++    portCheck.listen(Number(port), '127.0.0.1', () => portCheck.close(resolve));
++  });
++} catch {
++  stop('A porta ' + port + ' já está em uso ou não pode ser aberta.');
++}
++
++const local = status();
++const origin = 'http://127.0.0.1:' + port;
++const settings = {
++  NODE_ENV: 'development', APP_ENV: 'test', NEXT_PUBLIC_SITE_URL: origin, ADMIN_TEST_ENABLED: 'true',
++  BOOKING_TEST_ENABLED: 'true', BOOKING_DEMO_ENABLED: 'false', SUPABASE_URL: local.API_URL ?? '',
++  SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY ?? '', SUPABASE_SECRET_KEY: local.SECRET_KEY ?? '',
++  SUPABASE_SERVICE_ROLE_KEY: local.SECRET_KEY ? '' : local.SERVICE_ROLE_KEY ?? '', BOOKING_HMAC_SECRET: localSecret(),
++};
++Object.assign(process.env, settings);
++const booking = bookingMode();
++const admin = adminConfig();
++if (booking.kind !== 'teste' || !admin || admin.url !== booking.config.supabaseUrl || admin.origin !== origin) {
++  stop('O Supabase e as chaves precisam pertencer à mesma instância local. Confira o status do Supabase.');
++}
++try {
++  const { supabaseUrl, supabaseKey } = booking.config;
++  const response = await fetch(supabaseUrl + '/rest/v1/rpc/catalog', {
++    method: 'POST', headers: { apikey: supabaseKey, 'Content-Profile': 'booking_api', 'Content-Type': 'application/json' },
++    body: '{}', redirect: 'error', signal: AbortSignal.timeout(5000),
++  });
++  if (!response.ok || !Array.isArray((await response.json()).motivos)) throw new Error();
++} catch {
++  stop('O catálogo V12 não abriu no banco fictício. Confira o Supabase local e execute npx supabase migration up.');
++}
++
++console.log('Site integrado ' + origin + '/');
++console.log('Painel administrativo ' + origin + '/admin/login');
++console.log('Agendamento de testes ' + origin + '/agendamento');
++const app = spawn(process.execPath, [next, 'dev', '--hostname', '127.0.0.1', '--port', port], {
++  stdio: 'inherit', env: { ...process.env, ...settings },
++});
++app.on('error', () => stop('O Next.js não conseguiu iniciar.'));
++app.on('exit', (code) => { process.exitCode = code ?? 1; });
++for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => app.kill(signal));
+diff --git a/scripts/test-admin-agenda-db.mjs b/scripts/test-admin-agenda-db.mjs
+index 9d79575..27e5d13 100644
+--- a/scripts/test-admin-agenda-db.mjs
++++ b/scripts/test-admin-agenda-db.mjs
+@@ -29,7 +29,7 @@ const sessions = [randomUUID(),randomUUID()];
+ run(`insert into auth.users(id) values('${owner}'),('${dentist}');
+ insert into auth.sessions(id,user_id) values('${sessions[0]}','${owner}'),('${sessions[1]}','${dentist}');
+ insert into booking.admin_users(user_id,role,professional_id,active,permissions) values
+-('${owner}','proprietario',null,true,array['admin.access','agenda.read','agenda.create','agenda.confirm','agenda.cancel','agenda.status','agenda.reschedule','agenda.blocks','agenda.unblock']),
++('${owner}','proprietario',null,true,array['admin.access','agenda.read','agenda.create','agenda.confirm','agenda.cancel','agenda.status','agenda.reschedule','agenda.blocks','agenda.unblock','admin.audit']),
+ ('${dentist}','profissional','${a}',true,array['admin.access','agenda.read','agenda.create']);`);
+ const identity = (profile=0, aal='aal2') => `set request.jwt.claims=${literal(JSON.stringify({sub:profile ? dentist : owner,session_id:sessions[profile],aal}))}; set role authenticated; `;
+ const command = (payload, key=randomUUID(), actor=0) => identity(actor) + `select booking_api.admin_agenda_command('${key}',${literal(JSON.stringify(payload))}::jsonb);`;
+@@ -102,7 +102,11 @@ const publicStart=run(`select starts_at from booking.available_slots(booking.onl
+ const publicReceipt=JSON.parse(run(`set role service_role; select booking_api.request_appointment('avaliacao-geral','${fixtureDay}','${publicStart}','Contato Público Fictício','+5510000000000','','v12-teste-1',repeat('1',64),repeat('2',64));`));
+ const publicEvent=read(fixtureDay).events.find(({protocol})=>protocol===publicReceipt.protocolo);
+ assert.equal(publicEvent.source,'web-teste');
++const contactBefore = run(`select patient_id from booking.appointments where lineage_id='${publicEvent.id}';`);
+ assert.equal(result({op:'confirm',id:publicEvent.id,version:publicEvent.version}).status,'confirmado');
++assert.equal(run(`select patient_id from booking.appointments where lineage_id='${publicEvent.id}';`),contactBefore);
++assert.equal(find(publicEvent.id).protocol,publicReceipt.protocolo);
++assert.equal(find(publicEvent.id).serviceId,evaluation);
+ console.log('OK bloqueio, liberação e solicitação pública com protocolo e confirmação.');
+ 
+ const raceTime = '11:30';
+@@ -139,3 +143,46 @@ assert.equal(moves.filter(({code}) => code === 0).length, 1);
+ assert.match(moves.find(({code}) => code !== 0).stderr, /BK003/);
+ assert.equal(claims.filter(({id}) => find(id).startsAt.includes('18:00:00')).length, 1);
+ console.log('OK disputa site × administração, duas criações simultâneas em profissionais distintos e duas remarcações para o mesmo destino.');
++
++const recover = (attempt, timestamp = new Date().toISOString(), actor = 0) => identity(actor) +
++  `select booking_api.admin_agenda_recover('${attempt}','create',${literal(timestamp)}::timestamptz);`;
++const recovered = JSON.parse(run(recover(key)));
++assert.equal(recovered.state,'committed');
++assert.deepEqual(recovered.result,booked);
++run(identity(0,'aal1')+`select booking_api.admin_agenda_recover('${key}','create',now());`,'42501');
++const separate = JSON.parse(run(recover(key, undefined, 1)));
++assert.deepEqual(separate, {state:'closed'});
++assert.deepEqual(JSON.parse(run(recover(key))),recovered);
++const lostBefore = randomUUID();
++assert.deepEqual(JSON.parse(run(recover(lostBefore))),{state:'closed'});
++run(command(make('10:30',shared,b),lostBefore),'BK018');
++const stale = new Date(Date.now()-72*3600000).toISOString();
++assert.deepEqual(JSON.parse(run(recover(randomUUID(),stale))),{state:'unknown'});
++const uncertain = randomUUID();
++const simultaneous = await concurrently([command(make('10:30',shared,b), uncertain), recover(uncertain)]);
++const recoveredRace = JSON.parse(run(recover(uncertain)));
++assert.ok(simultaneous[1].code===0);
++assert.ok(recoveredRace.state==='committed' ? simultaneous[0].code===0 : /BK018/.test(simultaneous[0].stderr));
++for (const role of ['anon','authenticated','service_role']) {
++  run(`set role ${role}; select * from booking.admin_closed_attempts;`,'42501');
++}
++run(identity(1)+"select booking_api.admin_audit_history();",'42501');
++const reference = booked.id.replaceAll('-','').slice(0,12);
++const audited = JSON.parse(run(identity()+`select booking_api.admin_audit_history('agenda','move','${reference}',0);`));
++assert.ok(audited.rows.some(({reference: current,operation,via})=>current===reference && operation==='move' && via==='arraste'));
++assert.ok(audited.rows.every((item)=>!JSON.stringify(item).includes(booked.id)));
++console.log('OK recuperação confirmada, isolamento por autor, tentativa fechada, janela expirada, corrida e filtragem de auditoria.');
++
++
++const capacityDay = new Date(Date.parse(fixtureDay+'T00:00:00Z')+7*86400000).toISOString().slice(0,10);
++function publicCapacity() {
++  const slots = JSON.parse(run(`set role service_role;
++    select booking_api.availability('outros-cuidados','${capacityDay}','${capacityDay}',false);`));
++  return slots.find(({inicio})=>inicio==='15:00')?.vagasRestantes ?? 0;
++}
++assert.equal(publicCapacity(),2);
++result({ ...make('15:00',shared,a), date:capacityDay });
++assert.equal(publicCapacity(),1);
++result({ ...make('15:00',shared,b), date:capacityDay });
++assert.equal(publicCapacity(),0);
++console.log('OK capacidade pública compartilhada caiu de 2 para 1 e depois para 0 ao reservar os dois profissionais.');
+diff --git a/scripts/test-admin.mjs b/scripts/test-admin.mjs
+index 49f16ce..424a730 100644
+--- a/scripts/test-admin.mjs
++++ b/scripts/test-admin.mjs
+@@ -197,7 +197,10 @@ try {
+   await title(page, 'Configurações').waitFor();
+   await snapshot(page, '16-configuracoes', [page.locator('[data-account-email]')]);
+   await page.goto(origin + '/admin/auditoria');
+-  await page.getByRole('table', { name: 'Eventos recentes' }).waitFor();
++  await page.getByRole('table', { name: 'Operações da agenda' }).waitFor();
++  await page.getByLabel('Tipo de evento').selectOption('acesso');
++  await page.getByRole('button', { name: 'Filtrar', exact: true }).click();
++  await page.getByRole('table', { name: 'Acessos administrativos' }).waitFor();
+   await page.getByText('Acesso administrativo', { exact: true }).first().waitFor();
+   await snapshot(page, '24-auditoria', [page.locator('.adm-table tbody td:nth-child(3), .adm-table tbody td:nth-child(5)')]);
+ 
+diff --git a/scripts/test-agenda-dnd.mjs b/scripts/test-agenda-dnd.mjs
+index 74ea795..39712f1 100644
+--- a/scripts/test-agenda-dnd.mjs
++++ b/scripts/test-agenda-dnd.mjs
+@@ -1,10 +1,10 @@
+ import assert from 'node:assert/strict';
+ import { randomUUID } from 'node:crypto';
+ import { mkdir } from 'node:fs/promises';
+-import { origin, auth, browser, accounts, fixture, showMfa, enroll, verify } from './admin-browser-fixtures.mjs';
++import { origin, auth, browser, accounts, fixture, redact, showMfa, enroll, verify, snapshot } from './admin-browser-fixtures.mjs';
+ import { profA, profB, removeAccount } from './admin-local-fixtures.mjs';
+ import { adminAgenda, agendaRead, available, chooseDay, createPayload, dayAfter,
+-  dragHandle, exactButton as button, futureDay, gesture, positions, runCommand, services, timeline } from './agenda-browser-actions.mjs';
++  dragHandle, exactButton as button, futureDay, gesture, positions, runCommand, safeAdminMask, services, timeline } from './agenda-browser-actions.mjs';
+ 
+ const name = 'Pessoa Fictícia Gestos ' + randomUUID().slice(0, 6);
+ const dialog = (page) => page.getByRole('dialog');
+@@ -13,10 +13,18 @@ const mutable = (page, id) => timeline(page).locator('[data-id="' + id + '"]');
+ const localTime = (day, time) => new Date(day + 'T' + time + ':00-03:00').toISOString().slice(0, 19);
+ 
+ async function confirm(page, status = 200) {
++  const invalid = await dialog(page).locator('form :invalid').evaluateAll((nodes) =>
++    nodes.map((node) => node.labels?.[0]?.querySelector('span')?.textContent ?? node.tagName));
++  assert.deepEqual(invalid, [], 'Campos inválidos na proposta de arraste');
+   const response = page.waitForResponse((result) => result.url().endsWith(adminAgenda) &&
+-    result.request().method() === 'POST' && result.request().postDataJSON()?.kind === 'command');
++    result.request().method() === 'POST' && result.request().postDataJSON()?.kind === 'command', { timeout: 12000 });
+   await next(page).click();
+-  assert.equal((await response).status(), status);
++  try { assert.equal((await response).status(), status); }
++  catch (error) {
++    console.log('Diagnóstico do painel: '+ await dialog(page).getByRole('alert').allTextContents());
++    console.log('Horário na proposta: '+ await dialog(page).getByLabel('Horário inicial').inputValue().catch(()=>'indisponível'));
++    throw error;
++  }
+   if (status === 200) await dialog(page).waitFor({ state: 'hidden' });
+ }
+ 
+@@ -88,7 +96,9 @@ try {
+       await button(page, 'Limpar').click();
+       await page.getByLabel('Intervalo da grade').selectOption('30');
+     }
+-    await point(page, name, day, professional, time);
++    const preview = index === 0 && process.env.AGENDA_CAPTURE_UPDATE === '1'
++      ? () => snapshot(page,'20-arraste',safeAdminMask(page)) : undefined;
++    await gesture(page, ...await positions(page, name, day, professional, time), preview);
+     await confirm(page);
+     const current = (await agendaRead(page, day)).events.find(({ id }) => id === record.id);
+     assert.ok(current.startsAt.startsWith(localTime(day, time)));
+@@ -98,9 +108,13 @@ try {
+     await mutable(page, record.id).waitFor();
+     console.log('OK arraste de 90 minutos entre dias, horários e profissionais, ' + (index + 1) + '/10.');
+   }
++  if (process.env.AGENDA_CAPTURE_UPDATE === '1') await snapshot(page,'21-apos-dez-remarcacoes',safeAdminMask(page));
+   await chooseDay(page, first);
+   await page.getByLabel('Intervalo da grade').selectOption('60');
+   await point(page, name, first, profB, '14:00');
++  assert.equal(await dialog(page).getByLabel('Horário inicial').inputValue(),'14:00');
++  assert.equal(await dialog(page).getByLabel('Profissional').inputValue(),profB);
++  await dialog(page).getByText('Horário disponível para confirmação.').waitFor();
+   await confirm(page);
+   await timeline(page).locator('[data-professional="' + profB + '"] [data-id="' + record.id + '"]').waitFor();
+   await page.getByLabel('Intervalo da grade').selectOption('30');
+@@ -201,6 +215,9 @@ try {
+   assert.equal((Date.parse(latest.endsAt) - Date.parse(latest.startsAt)) / 60000, 45);
+   console.log('OK rolagem horizontal e arraste persistido de consulta de 45 minutos.');
+ 
++} catch (error) {
++  console.error(redact(error?.stack ?? error));
++  process.exitCode = 1;
+ } finally {
+   await browser.close();
+   for (const account of accounts.reverse()) await removeAccount(auth, account);
+diff --git a/scripts/test-agenda-pro.mjs b/scripts/test-agenda-pro.mjs
+index e81d86c..ed60c5d 100644
+--- a/scripts/test-agenda-pro.mjs
++++ b/scripts/test-agenda-pro.mjs
+@@ -1,6 +1,6 @@
+ import assert from 'node:assert/strict';
+ import { randomUUID } from 'node:crypto';
+-import { origin, production, auth, browser, accounts, observed, watch, snapshot, fixture, showMfa, enroll, verify, axe } from './admin-browser-fixtures.mjs';
++import { origin, production, auth, browser, accounts, observed, watch, snapshot, fixture, redact, showMfa, enroll, verify, axe } from './admin-browser-fixtures.mjs';
+ import { profA, profB, removeAccount } from './admin-local-fixtures.mjs';
+ import { adminAgenda, agendaRead, agendaPost, available, chooseDay, createPayload, dragHandle, exactButton, futureDay, gesture, positions, runCommand, safeAdminMask, services, timeline } from './agenda-browser-actions.mjs';
+ 
+@@ -336,6 +336,9 @@ try {
+   await capture(publicPage, '40-agendamento-producao-indisponivel', [publicPage.locator('.footer-legal')]);
+   assert.deepEqual(observed, []);
+   console.log('OK autorização, acessibilidade, site público preservado e bloqueios de produção.');
++} catch (error) {
++  console.error(redact(error?.stack ?? error));
++  process.exitCode = 1;
+ } finally {
+   await browser.close();
+   for (const account of accounts.reverse()) await removeAccount(auth, account);
+diff --git a/scripts/test-booking-db.mjs b/scripts/test-booking-db.mjs
+index 550249a..e03e218 100644
+--- a/scripts/test-booking-db.mjs
++++ b/scripts/test-booking-db.mjs
+@@ -136,7 +136,7 @@ assert.equal(query("select current_database() || ' ' || test_environment from bo
+ 
+ check('migrations, tabela privada, RLS, índices e restrição GiST', () => {
+   assert.equal(query(`select count(*) from supabase_migrations.schema_migrations where version like '20261202%';`), '3');
+-  assert.equal(query("select count(*) from pg_tables where schemaname='booking' and rowsecurity and tablename <> 'admin_agenda_commands';"), '13');
++  assert.equal(query("select count(*) from pg_tables where schemaname='booking' and rowsecurity and tablename not in ('admin_agenda_commands','admin_closed_attempts');"), '13');
+   assert.equal(query("select count(*) from pg_tables where schemaname='booking_api';"), '0');
+   assert.match(query("select pg_get_constraintdef(oid) from pg_constraint where conrelid='booking.appointments'::regclass and contype='x';"), /EXCLUDE USING gist.*occupied WITH &&/);
+   assert.equal(query("select count(*) from pg_indexes where schemaname='booking' and indexname in ('working_hours_lookup','schedule_blocks_occupied','appointments_by_date','idempotency_keys_expiration');"), '4');
+diff --git a/scripts/test-integrated-links.mjs b/scripts/test-integrated-links.mjs
+new file mode 100644
+index 0000000..4189c5a
+--- /dev/null
++++ b/scripts/test-integrated-links.mjs
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import { chromium } from 'playwright';
++
++const origin = process.env.BOOKING_TEST_URL ?? 'http://127.0.0.1:3560';
++assert.equal(new URL(origin).hostname,'127.0.0.1');
++const browser = await chromium.launch({ executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
++try {
++  const page = await browser.newPage({ reducedMotion:'reduce' });
++  for (const [path,label,slug,motive] of [
++    ['/tratamentos/clareamento-dental','Agendar avaliação','clareamento-dental','clareamento-dental'],
++    ['/tratamentos/lentes-de-contato-dental','Agendar avaliação','lentes-de-contato-dental','outros-cuidados'],
++    ['/simulador','Quero avaliar meu caso','clareamento-dental','clareamento-dental'],
++  ]) {
++    const start = await page.goto(origin+path);
++    assert.equal(start.status(),200);
++    await page.locator('main').getByRole('link',{name:label,exact:true}).first().click();
++    await page.waitForURL(origin+'/agendamento?tratamento='+slug);
++    await page.getByRole('heading',{name:'Qual é o motivo da avaliação?',exact:true}).waitFor();
++    await page.getByText('Ambiente de testes',{exact:true}).waitFor();
++    assert.equal(await page.locator('#agenda-motivo').inputValue(),motive);
++    if (slug !== motive) await page.getByText(/Motivo selecionado.*Outros cuidados/).waitFor();
++    console.log('OK '+path+' preserva o motivo na origem integrada.');
++  }
++} finally { await browser.close(); }
+diff --git a/scripts/test-integrated-reliability.mjs b/scripts/test-integrated-reliability.mjs
+new file mode 100644
+index 0000000..916f905
+--- /dev/null
++++ b/scripts/test-integrated-reliability.mjs
+@@ -0,0 +1,395 @@
++import assert from 'node:assert/strict';
++import { randomUUID } from 'node:crypto';
++import { performance } from 'node:perf_hooks';
++import { setTimeout as wait } from 'node:timers/promises';
++import { origin, production, auth, browser, accounts, observed, fixture, redact, showMfa, enroll, verify, watch, snapshot } from './admin-browser-fixtures.mjs';
++import { profA, removeAccount } from './admin-local-fixtures.mjs';
++import { adminAgenda, agendaRead, agendaPost, available, chooseDay, exactButton as button, futureDay, safeAdminMask, services, timeline } from './agenda-browser-actions.mjs';
++
++const options = { viewport: { width: 1440, height: 1030 }, reducedMotion: 'reduce', locale: 'pt-BR' };
++const route = '/agendamento?tratamento=clareamento-dental';
++const publicApi = '/api/agendamento';
++const tag = randomUUID().slice(0, 6).replace(/\d/g, (digit) => String.fromCharCode(107 + Number(digit)));
++const dialog = (page) => page.getByRole('dialog');
++const heading = (page, name) => page.getByRole('heading', { name, exact: true });
++const next = (page) => button(page, 'Continuar');
++const event = (page, id) => timeline(page).locator('[data-id="' + id + '"]');
++const ref = (id) => id.replaceAll('-', '').slice(0, 12);
++const command = (result) => result.url().endsWith(adminAgenda) &&
++  result.request().method() === 'POST' && result.request().postDataJSON()?.kind === 'command';
++
++async function capture(page, filename, extra = []) {
++  if (!filename) return;
++  await page.evaluate(() => document.fonts.ready);
++  await snapshot(page, filename, [...safeAdminMask(page), page.locator('.footer-legal'), ...extra]);
++  console.log('Captura ' + filename + ' · ' + new URL(page.url()).origin + new URL(page.url()).pathname);
++}
++
++async function publicSlots(page, day) {
++  const result = await page.request.get(origin + publicApi + '/disponibilidade?data=' + day, {
++    headers: { 'X-Booking-Service': 'clareamento-dental' },
++  });
++  assert.equal(result.status(), 200);
++  assert.match(result.headers()['cache-control'], /no-store/);
++  return result.json();
++}
++
++async function publicCalendar(page) {
++  await next(page).click();
++  await heading(page, 'Escolha a data').waitFor();
++  const calendar = page.getByRole('table', { name: /^Calendário:/ });
++  await calendar.waitFor();
++  return calendar;
++}
++
++async function nextMonth(page, calendar) {
++  const label = await calendar.getAttribute('aria-label');
++  await button(page, 'Próximo mês').click();
++  await page.waitForFunction((prior) => {
++    const now = document.querySelector('.agenda-days')?.getAttribute('aria-label');
++    return now && now !== prior;
++  }, label);
++}
++
++async function publicTimePage(page, day, today) {
++  await page.goto(origin + route);
++  const calendar = await publicCalendar(page);
++  if (day.slice(0, 7) !== today.slice(0, 7)) await nextMonth(page, calendar);
++  await calendar.locator('button[data-date="' + day + '"]').click();
++  await next(page).click();
++  await heading(page, 'Escolha o horário').waitFor();
++  await page.locator('.agenda-slot-grid button').first().waitFor();
++}
++
++async function publicRequest(page, via, name, screenshots) {
++  if (via === 'home') {
++    await page.goto(origin + '/');
++    const call = page.locator('header').getByRole('link', { name: 'Agendar avaliação', exact: true }).first();
++    await call.waitFor();
++    if (screenshots) await capture(page, '01-home-cta');
++    await call.click();
++  } else await page.goto(origin + '/contato#avaliacao');
++  await page.waitForURL('**/contato#avaliacao');
++  assert.equal(new URL(page.url()).origin, origin);
++  await page.getByLabel('Motivo do atendimento').selectOption({ label: 'Clareamento' });
++  const call = page.getByRole('link', { name: 'Escolher data e horário' });
++  await call.waitFor();
++  if (screenshots) await capture(page, '02-contato-integrado');
++  await call.click();
++  await heading(page, 'Qual é o motivo da avaliação?').waitFor();
++  assert.equal(new URL(page.url()).origin, origin);
++  assert.equal(await page.locator('#agenda-motivo').inputValue(), 'clareamento-dental');
++  await page.getByText('Ambiente de testes', { exact: true }).waitFor();
++  if (screenshots) await capture(page, '03-servico');
++  const calendar = await publicCalendar(page);
++  const dates = calendar.locator('button[data-date][aria-disabled="false"]');
++  if (!(await dates.count())) await nextMonth(page, calendar);
++  const day = await dates.first().getAttribute('data-date');
++  assert.ok(day);
++  if (screenshots) await capture(page, '04-calendario');
++  await dates.first().click();
++  await next(page).click();
++  await heading(page, 'Escolha o horário').waitFor();
++  await page.locator('.agenda-slot-grid button:not([disabled])').first().click();
++  if (screenshots) await capture(page, '05-horarios');
++  await next(page).click();
++  await button(page, 'Preencher dados fictícios').click();
++  await page.getByLabel('Nome completo').fill(name);
++  await page.getByRole('checkbox').check();
++  if (screenshots) await capture(page, '06-pre-cadastro', [page.locator('#agenda-telefone, #agenda-email')]);
++  await next(page).click();
++  await heading(page, 'Revise sua solicitação').waitFor();
++  if (screenshots) await capture(page, '07-revisao', [page.locator('.agenda-review-contact dd')]);
++  await next(page).click();
++  const saved = page.waitForResponse((response) => response.url().endsWith(publicApi + '/solicitacoes') && response.status() === 200);
++  await button(page, 'Enviar solicitação').click();
++  const receipt = await (await saved).json();
++  assert.equal(receipt.estado, 'solicitado');
++  assert.match(receipt.protocolo, /^TST-[A-F0-9]{32}$/);
++  await heading(page, 'Solicitação registrada').waitFor();
++  if (screenshots) await capture(page, '08-protocolo', [page.locator('.agenda-protocol div:first-child dd')]);
++  return { day, protocol: receipt.protocolo };
++}
++
++async function authenticate(page, role) {
++  await page.goto(origin + '/admin/login');
++  await showMfa(page, await fixture(role), true);
++  assert.equal((await page.request.get(origin + adminAgenda)).status(), 403);
++  await verify(page, (await enroll(page)).secret);
++}
++
++async function openAgenda(page, day) {
++  await page.goto(origin + '/admin/agenda');
++  await heading(page,'Agenda Pro').waitFor();
++  await chooseDay(page, day);
++}
++
++async function submit(page, label, status = 200) {
++  const responded = page.waitForResponse(command);
++  await button(dialog(page), label).click();
++  const result = await responded;
++  assert.equal(result.status(), status);
++  if (status === 200) await dialog(page).waitFor({ state: 'hidden' });
++  return result.json();
++}
++
++async function audit(page, appointment, screenshotName) {
++  await page.locator('#admin-sidebar').getByRole('link', { name: 'Auditoria', exact: true }).click();
++  await heading(page, 'Auditoria').waitFor();
++  await page.getByLabel('Operação').selectOption('confirm');
++  await page.getByLabel('Referência do evento').fill(ref(appointment));
++  await button(page, 'Filtrar').click();
++  const table = page.getByRole('table', { name: 'Operações da agenda' });
++  const row = table.getByRole('row').filter({ hasText: ref(appointment) });
++  await row.waitFor();
++  assert.equal(await row.getByRole('cell', { name: 'Confirmação', exact: true }).count(), 1);
++  assert.equal(await row.getByRole('cell', { name: 'permitido', exact: true }).count(), 1);
++  const cells = await row.getByRole('cell').allTextContents();
++  assert.equal(cells.length, 5);
++  assert.ok(cells[0] && cells[2]);
++  assert.equal(cells[4],ref(appointment));
++  await capture(page, screenshotName, [table.locator('td:nth-child(3), td:last-child'), page.locator('input[name=referencia]')]);
++}
++
++async function confirmPublic(page, inspector, request, screenshots) {
++  await openAgenda(page, request.day);
++  const data = await agendaRead(page, request.day);
++  const record = data.events.find(({ protocol }) => protocol === request.protocol);
++  assert.ok(record);
++  assert.equal(record.status, 'solicitado');
++  assert.equal(record.professionalId, profA);
++  assert.equal(record.serviceId, services.whitening);
++  assert.equal((Date.parse(record.endsAt)-Date.parse(record.startsAt))/60000,45);
++  await page.getByLabel('Buscar na agenda').fill(request.protocol);
++  await button(page, 'Buscar').click();
++  assert.equal(await timeline(page).locator('.adm-cal-event').count(), 1);
++  if (screenshots) await capture(page, '09-solicitacao-na-agenda', [page.getByLabel('Buscar na agenda')]);
++  await event(page,record.id).locator('.adm-event-open').click();
++  await dialog(page).getByText('Solicitação do site', { exact:true }).waitFor();
++  assert.equal(await dialog(page).locator('.adm-internal-id').last().textContent(),request.protocol);
++  if (screenshots) await capture(page, '10-origem-publica', [page.getByLabel('Buscar na agenda')]);
++  await button(dialog(page), 'Confirmar solicitação').click();
++  if (screenshots) await capture(page, '11-confirmacao', [page.getByLabel('Buscar na agenda')]);
++  const result = await submit(page, 'Confirmar solicitação');
++  assert.equal(result.id,record.id);
++  await event(page,record.id).and(page.locator('[data-status="confirmado"]')).waitFor();
++  if (screenshots) await capture(page, '12-confirmada', [page.getByLabel('Buscar na agenda')]);
++  await page.reload();
++  await chooseDay(page,request.day);
++  const dataAfter = await agendaRead(page,request.day);
++  assert.equal(dataAfter.events.filter(({ protocol }) => protocol === request.protocol).length,1);
++  const after = dataAfter.events.find(({ id }) => id===record.id);
++  assert.equal(after.status,'confirmado');
++  assert.equal(after.protocol,request.protocol);
++  assert.equal(after.serviceId,record.serviceId);
++  assert.equal(after.title,record.title);
++  await audit(inspector,record.id,screenshots ? '19-auditoria' : undefined);
++}
++
++async function fillAdmin(page, day, time, name) {
++  await button(page, 'Nova consulta').click();
++  const form = dialog(page);
++  await form.getByLabel('Nome do contato fictício').fill(name);
++  await form.getByLabel('Telefone fictício com DDD').fill('10000000000');
++  await form.getByLabel('Profissional').selectOption(profA);
++  await form.getByLabel(/^Serviço/).selectOption(services.whitening);
++  await form.getByLabel('Data',{exact:true}).fill(day);
++  await form.getByLabel('Horário inicial').fill(time);
++}
++
++async function updateStatus(page, action, confirmLabel) {
++  await button(dialog(page),action).click();
++  return submit(page,confirmLabel);
++}
++const shown = (slots, time) => slots.some(({ inicio }) => inicio === time);
++const publicMask = (page) => [page.locator('input[name=phone], input[name=referencia]')];
++
++try {
++  const owner = await browser.newContext(options);
++  const reception = await browser.newContext(options);
++  const publicContext = await browser.newContext(options);
++  const publicPage = await publicContext.newPage();
++  const writer = await owner.newPage();
++  const receiver = await reception.newPage();
++  for (const page of [writer,receiver]) watch(page);
++  const first = await publicRequest(publicPage,'home','Pessoa Fictícia Primeira '+tag,true);
++  const cold = await browser.newPage({ javaScriptEnabled:false });
++  await cold.goto(origin+'/admin/login');
++  assert.equal(await cold.locator('form.adm-auth-form').getAttribute('method'),'post');
++  assert.equal(await button(cold,'Entrar').isDisabled(),true);
++  await cold.close();
++  console.log('OK credenciais ficam fora da URL mesmo antes da hidratação do login.');
++
++  await authenticate(writer,'administrador');
++  await confirmPublic(writer,writer,first,true);
++  console.log('OK percurso completo pela Home, AAL2, confirmação e auditoria na interface.');
++
++  const second = await publicRequest(publicPage,'home','Pessoa Fictícia Segunda '+tag,false);
++  await authenticate(receiver,'recepcao');
++  await confirmPublic(receiver,writer,second,false);
++  assert.notEqual(first.protocol,second.protocol);
++  await receiver.goto(origin + '/admin/auditoria');
++  await heading(receiver,'Acesso negado').waitFor();
++  console.log('OK segunda identidade pela Home, confirmação pela Recepção e auditoria restrita.');
++
++  const direct = await publicRequest(publicPage,'contato','Pessoa Fictícia Contato '+tag,false);
++  await confirmPublic(writer,writer,direct,false);
++  assert.equal(new Set([first.protocol,second.protocol,direct.protocol]).size,3);
++  console.log('OK caminho adicional iniciado diretamente pelo Contato.');
++
++  const today = (await agendaRead(writer)).today;
++  // Separate the original and moved 45-minute slots by both 15-minute buffers.
++  const proposed = ['14:15','15:30','16:00'];
++  const day = await futureDay(writer,async (candidate) => {
++    const openings = await available(writer,candidate,services.whitening);
++    return proposed.every((time) => openings.includes(time));
++  });
++  await openAgenda(writer,day);
++  const sibling = await owner.newPage();
++  watch(sibling);
++  await openAgenda(sibling,day);
++  await openAgenda(receiver,day);
++  const before = await publicSlots(publicPage,day);
++  assert.ok(proposed.every((time)=>shown(before,time)));
++  const good = 'Pessoa Fictícia Administração '+tag;
++
++  await fillAdmin(writer,day,proposed[0],good);
++  const firstSeen = performance.now();
++  const created = await submit(writer,'Criar consulta');
++  const viewIn = async (page) => {
++    assert.equal(await page.evaluate(() => document.visibilityState), 'visible');
++    await event(page,created.id).waitFor({ timeout:15000 });
++    return Math.round(performance.now()-firstSeen);
++  };
++  const [firstView, otherView] = await Promise.all([viewIn(sibling), viewIn(receiver)]);
++  assert.ok(firstView <= 15000 && otherView <= 15000);
++  console.log('OK sem recarga. Outra aba em '+firstView+' ms, contexto Recepção em '+otherView+' ms.');
++  await capture(sibling,'18-sincronia-abas');
++
++  const readPattern = '**'+adminAgenda+'?*';
++  const stall = Promise.withResolvers();
++  const release = Promise.withResolvers();
++  let firstRead = true;
++  const delayRead = async (interception) => {
++    if (!firstRead) return interception.continue();
++    firstRead = false;
++    stall.resolve();
++    await release.promise;
++    await interception.abort().catch(() => {});
++  };
++  await sibling.route(readPattern,delayRead);
++  try {
++    await sibling.bringToFront();
++    await Promise.race([stall.promise,wait(9500).then(()=>assert.fail('Nenhuma leitura para testar a volta do foco.'))]);
++    await writer.bringToFront();
++    await wait(650);
++    const focused = sibling.waitForResponse((response) => response.url().includes(adminAgenda+'?') && response.status()===200, {timeout:3500});
++    await sibling.bringToFront();
++    await sibling.evaluate(() => window.dispatchEvent(new Event('focus')));
++    await focused;
++    console.log('OK evento de retorno de foco emulado substitui leitura pendente, sem aguardar o próximo ciclo.');
++  } finally {
++    release.resolve();
++    await sibling.unroute(readPattern,delayRead);
++  }
++  await event(writer,created.id).waitFor();
++  await capture(writer,'13-consulta-administrativa');
++  assert.ok(!shown(await publicSlots(publicPage,day),proposed[0]));
++  await publicTimePage(publicPage,day,today);
++  assert.equal(await button(publicPage,proposed[0]).count(),0);
++  await capture(publicPage,'14-disponibilidade-apos-criacao');
++
++  await event(writer,created.id).locator('.adm-event-open').click();
++  await button(dialog(writer),'Remarcar').click();
++  await dialog(writer).getByLabel('Horário inicial').fill(proposed[1]);
++  await submit(writer,'Confirmar remarcação');
++  assert.ok(shown(await publicSlots(publicPage,day),proposed[0]));
++  assert.ok(!shown(await publicSlots(publicPage,day),proposed[1]));
++  await writer.bringToFront();
++  await event(writer,created.id).locator('.adm-event-open').click();
++  await updateStatus(writer,'Cancelar consulta','Confirmar cancelamento');
++  assert.deepEqual(await publicSlots(publicPage,day),before);
++
++  await button(writer,'Bloquear horário').click();
++  const block = dialog(writer);
++  await block.getByLabel('Profissional').selectOption(profA);
++  await block.getByLabel('Data',{exact:true}).fill(day);
++  await block.getByLabel('Horário inicial').fill('14:00');
++  await block.getByLabel('Horário final').fill('15:15');
++  const blocked = await submit(writer,'Confirmar bloqueio');
++  await event(writer,blocked.id).waitFor();
++  await capture(writer,'15-bloqueio');
++  await publicTimePage(publicPage,day,today);
++  assert.equal(await button(publicPage,proposed[0]).count(),0);
++  await capture(publicPage,'16-disponibilidade-apos-bloqueio');
++  await event(writer,blocked.id).locator('.adm-event-open').click();
++  await updateStatus(writer,'Liberar bloqueio','Liberar bloqueio');
++  await event(writer,blocked.id).waitFor({state:'hidden'});
++  assert.deepEqual(await publicSlots(publicPage,day),before);
++  await capture(writer,'17-liberacao');
++  console.log('OK criação, remarcação, cancelamento, bloqueio e liberação refletidos no site.');
++
++  const lostName = 'Pessoa Fictícia Recuperação '+tag;
++  await fillAdmin(writer,day,proposed[0],lostName);
++  let committed;
++  let writes = 0;
++  const lostResponse = async (interception) => {
++    if (interception.request().method()!=='POST' || interception.request().postDataJSON()?.kind!=='command') return interception.continue();
++    writes++;
++    const backend = await interception.fetch();
++    assert.equal(backend.status(),200);
++    committed = await backend.json();
++    await interception.fulfill({ status:503,json:{ mensagem:'Falha simulada após a gravação.' } });
++  };
++  await writer.route('**'+adminAgenda,lostResponse);
++  await submit(writer,'Criar consulta',503);
++  await dialog(writer).getByRole('alert').waitFor();
++  await writer.unroute('**'+adminAgenda,lostResponse);
++  await button(dialog(writer),'Voltar').click();
++  await button(writer,'Verificar operação anterior').waitFor();
++  await fillAdmin(writer,day,proposed[1],'Pessoa Fictícia Tentativa Distinta '+tag);
++  await button(dialog(writer),'Criar consulta').click();
++  await dialog(writer).getByText('Verifique a operação anterior antes de iniciar outra.').waitFor();
++  const pending = await writer.evaluate(() => Object.entries(sessionStorage).filter(([key])=>key.startsWith('icon_agenda_attempt:')).map(([,value])=>JSON.parse(value)));
++  assert.equal(pending.length,1);
++  assert.deepEqual(Object.keys(pending[0]).sort(),['key','operation','startedAt']);
++  await writer.reload();
++  await chooseDay(writer,day);
++  await button(writer,'Verificar operação anterior').click();
++  await writer.getByText(/Operação recuperada/).waitFor();
++  await event(writer,committed.id).waitFor();
++  assert.equal(writes,1);
++  const recovered = await agendaRead(writer,day);
++  assert.equal(recovered.events.filter(({title})=>title===lostName).length,1);
++  assert.ok(!recovered.events.some(({title})=>title.includes('Tentativa Distinta '+tag)));
++  await capture(writer,'22-recuperacao',publicMask(writer));
++  console.log('OK resposta perdida após gravação, painel fechado e reaberto, recarga e recuperação sem segunda escrita.');
++
++  await writer.goto(origin+'/admin/documentos-clinicos');
++  await heading(writer,'Documentos Clínicos').waitFor();
++  await writer.getByText('Planejado · V15.1',{exact:true}).waitFor();
++  await capture(writer,'23-documentos-clinicos');
++  const mobile = await browser.newContext({viewport:{width:390,height:920},reducedMotion:'reduce',isMobile:true,hasTouch:true});
++  await mobile.addCookies(await owner.cookies());
++  const handheld = await mobile.newPage();
++  await openAgenda(handheld,day);
++  assert.equal(await handheld.evaluate(()=>document.documentElement.scrollWidth),390);
++  await capture(handheld,'24-agenda-mobile');
++  await mobile.close();
++
++  assert.equal((await publicPage.goto(production+'/admin/login')).status(),404);
++  await publicPage.goto(production+route);
++  await publicPage.getByText('O envio online está indisponível.',{exact:true}).waitFor();
++  assert.equal((await publicPage.request.post(production+publicApi+'/solicitacoes',{data:{}})).status(),503);
++  await capture(publicPage,'25-producao-bloqueada');
++  assert.equal((await agendaPost(writer,{kind:'recover',key:randomUUID(),operation:'create',startedAt:new Date().toISOString()},
++    {Origin:'http://localhost:9999'})).status(),403);
++  assert.deepEqual(observed,[]);
++  console.log('OK escopo, origem, Documentos Clínicos, celular emulado e produção bloqueada.');
++} catch (error) {
++  console.error(redact(error?.stack ?? error));
++  process.exitCode = 1;
++} finally {
++  await browser.close();
++  for (const account of accounts.reverse()) await removeAccount(auth,account);
++}
+diff --git a/src/app/admin/(protected)/agenda/page.tsx b/src/app/admin/(protected)/agenda/page.tsx
+index 6df9877..9a01619 100644
+--- a/src/app/admin/(protected)/agenda/page.tsx
++++ b/src/app/admin/(protected)/agenda/page.tsx
+@@ -1,3 +1,4 @@
++import { createHash } from 'node:crypto';
+ import { Agenda } from '@/components/admin/Agenda';
+ import { hojePaulista } from '@/lib/agendamento/calendar';
+ import { requireAdmin } from '@/lib/admin/session';
+@@ -5,6 +6,7 @@ import { requireAdmin } from '@/lib/admin/session';
+ export const metadata = { title: 'Agenda Pro' };
+ 
+ export default async function AgendaPage() {
+-  const { profile } = await requireAdmin('agenda.read');
+-  return <Agenda profile={profile} today={hojePaulista()}/>;
++  const { profile, user } = await requireAdmin('agenda.read');
++  const storageScope = createHash('sha256').update('icon-agenda:' + user.id).digest('hex').slice(0, 24);
++  return <Agenda storageScope={storageScope} profile={profile} today={hojePaulista()}/>;
+ }
+diff --git a/src/app/admin/(protected)/auditoria/page.tsx b/src/app/admin/(protected)/auditoria/page.tsx
+index 8594f98..07b2ece 100644
+--- a/src/app/admin/(protected)/auditoria/page.tsx
++++ b/src/app/admin/(protected)/auditoria/page.tsx
+@@ -1,34 +1,82 @@
++import Link from 'next/link';
+ import { z } from 'zod';
+-import { AdminEmpty, AdminNotice, AdminTable, AdminTitle } from '@/components/admin/Primitives';
++import { AdminButton, AdminEmpty, AdminField, AdminNotice, AdminTable, AdminTitle } from '@/components/admin/Primitives';
++import { agendaOperation } from '@/lib/admin/agenda-contract';
+ import { authClient, requireAdmin } from '@/lib/admin/session';
+ 
+ export const metadata = { title: 'Auditoria' };
+ 
+-const logSchema = z.array(z.object({
+-  id: z.string().uuid(), autor: z.string().uuid(), operacao: z.string(), resultado: z.string(),
+-  data: z.string().datetime({ offset: true }), correlacao: z.string().uuid().nullable(),
+-  agenda: z.object({ operacao: z.string(), via: z.string() }).nullable().optional(),
+-}));
++const filters = z.object({
++  tipo: z.enum(['agenda', 'acesso']).catch('agenda').default('agenda'),
++  operacao: agendaOperation.or(z.literal('')).catch('').default(''),
++  referencia: z.string().trim().toLowerCase().regex(/^(?:[a-f0-9]{8,12})?$/).default(''),
++  pagina: z.coerce.number().int().min(1).max(200).catch(1).default(1),
++});
++const history = z.object({
++  more: z.boolean(),
++  rows: z.array(z.object({
++    key: z.string(), date: z.iso.datetime({ offset: true }), action: z.string(), outcome: z.string(),
++    author: z.string(), operation: agendaOperation.nullable(), via: z.string().nullable(), reference: z.string().nullable(),
++  })),
++});
++
+ const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+-const agendaLabel: Record<string, string> = { create: 'Criação de consulta', confirm: 'Confirmação', move: 'Remarcação',
+-  cancel: 'Cancelamento de consulta', block: 'Criação de bloqueio', unblock: 'Liberação de bloqueio' };
++const labels: Record<z.infer<typeof agendaOperation>, string> = {
++  create: 'Criação de consulta', confirm: 'Confirmação', move: 'Remarcação',
++  cancel: 'Cancelamento de consulta', block: 'Criação de bloqueio', unblock: 'Liberação de bloqueio',
++};
+ 
+-export default async function AuditPage() {
++export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+   const { config, token } = await requireAdmin('admin.audit');
+-  const { data, error } = await authClient(config, token).rpc('admin_audit_recent');
+-  const logs = logSchema.safeParse(data);
++  const params = filters.safeParse(await searchParams);
++  const { tipo, operacao, referencia, pagina } = params.success ? params.data : filters.parse({});
++  const { data, error } = params.success ? await authClient(config, token).rpc('admin_audit_history', {
++    p_kind: tipo, p_operation: tipo === 'agenda' ? operacao : '',
++    p_reference: tipo === 'agenda' ? referencia : '', p_page: pagina - 1,
++  }) : { data: null, error: null };
++  const logs = history.safeParse(data);
++
++  function pageHref(number: number) {
++    const query = new URLSearchParams({ tipo, operacao, referencia, pagina: String(number) });
++    return '/admin/auditoria?' + query;
++  }
++
+   return <>
+-    <AdminTitle title="Auditoria" description="Acompanhe os eventos registrados no ambiente local."/>
++    <AdminTitle title="Auditoria" description="Consulte operações da agenda e acessos ao ambiente local."/>
+     <section className="adm-card adm-audit">
+-      {error || !logs.success ? <AdminNotice kind="error">Não foi possível carregar os registros de auditoria.</AdminNotice>
+-        : !logs.data.length ? <AdminEmpty title="Sem eventos" description="Os registros de acesso aparecerão nesta área."/>
+-          : <AdminTable caption="Eventos recentes" columns={['Data e hora', 'Operação', 'Autor', 'Resultado', 'Correlação']}
+-            rows={logs.data.map((log) => ({ id: log.id, cells: [
+-              dateLabel.format(new Date(log.data)), log.agenda
+-                ? (agendaLabel[log.agenda.operacao] ?? log.operacao) + (log.agenda.via === 'arraste' ? ' · arraste' : '')
+-                : log.operacao === 'admin.access' ? 'Acesso administrativo' : log.operacao,
+-              log.autor.slice(0, 8), log.resultado, log.correlacao?.slice(0, 8) ?? '—',
+-            ] }))}/>}
++      <form method="get" className="adm-tools adm-filter" aria-label="Filtros da auditoria">
++        <AdminField label="Tipo de evento" className="adm-compact">
++          <select name="tipo" defaultValue={tipo}><option value="agenda">Operações da agenda</option><option value="acesso">Acessos administrativos</option></select>
++        </AdminField>
++        <AdminField label="Operação" className="adm-compact">
++          <select name="operacao" defaultValue={operacao}><option value="">Todas</option>
++            {agendaOperation.options.map((value) => <option key={value} value={value}>{labels[value]}</option>)}
++          </select>
++        </AdminField>
++        <AdminField label="Referência do evento" className="adm-compact">
++          <input name="referencia" defaultValue={referencia} placeholder="8 a 12 caracteres" maxLength={12} pattern="[a-fA-F0-9]{8,12}"/>
++        </AdminField>
++        <AdminButton type="submit">Filtrar</AdminButton>
++        <Link href="/admin/auditoria" className="adm-button">Limpar filtros</Link>
++      </form>
++      {!params.success ? <AdminNotice kind="error">Confira a referência. Use de 8 a 12 caracteres hexadecimais.</AdminNotice>
++        : error || !logs.success ? <AdminNotice kind="error">Não foi possível carregar a auditoria. Tente novamente.</AdminNotice>
++          : !logs.data.rows.length ? <AdminEmpty title="Sem eventos para este filtro" description="Altere os filtros para consultar outros registros."/>
++            : <>
++              <AdminTable caption={tipo === 'agenda' ? 'Operações da agenda' : 'Acessos administrativos'}
++                columns={['Data e hora', 'Operação', 'Autor', 'Resultado', 'Referência']}
++                rows={logs.data.rows.map((log) => ({ id: log.key, cells: [
++                  dateLabel.format(new Date(log.date)), log.operation
++                    ? labels[log.operation] + (log.via === 'arraste' ? ' · arraste' : '')
++                    : log.action === 'admin.access' ? 'Acesso administrativo' : log.action,
++                  log.author, log.outcome, log.reference ?? '—',
++                ] }))}/>
++              {(pagina > 1 || logs.data.more) && <nav className="adm-audit-pagination" aria-label="Paginação da auditoria">
++                {pagina > 1 && <Link className="adm-button" href={pageHref(pagina - 1)}>Anterior</Link>}
++                <span>Página {pagina}</span>
++                {logs.data.more && pagina < 200 && <Link className="adm-button" href={pageHref(pagina + 1)}>Próxima</Link>}
++              </nav>}
++            </>}
+     </section>
+   </>;
+ }
+diff --git a/src/app/admin/admin.css b/src/app/admin/admin.css
+index 4472515..1d2be8a 100644
+--- a/src/app/admin/admin.css
++++ b/src/app/admin/admin.css
+@@ -312,3 +312,7 @@
+ .adm-agenda-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+ .adm-agenda-fields input { min-width: 0; }
+ @media (pointer: coarse) { .adm-drag-handle { min-width: 44px; } }
++
++.adm-agenda-recovery { display: grid; justify-items: start; gap: 6px; margin-block: 8px; }
++.adm-agenda-recovery .adm-notice { margin: 0; }
++.adm-audit-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+diff --git a/src/app/agendamento/page.tsx b/src/app/agendamento/page.tsx
+index 876c655..ddf9414 100644
+--- a/src/app/agendamento/page.tsx
++++ b/src/app/agendamento/page.tsx
+@@ -6,7 +6,7 @@ import { Header } from '@/components/home/Header';
+ import { Icon } from '@/components/home/Icon';
+ import { motivosGerais } from '@/content/agendamento';
+ import { clinica } from '@/content/clinica';
+-import { contatoAvaliacaoHref } from '@/content/tratamento-links';
++import { agendaHref, contatoAvaliacaoHref, formularioAgendaHref } from '@/content/tratamento-links';
+ import { tratamentos } from '@/content/tratamentos';
+ import { hojePaulista } from '@/lib/agendamento/calendar';
+ import { FalhaAgenda } from '@/lib/agendamento/protocolo-api';
+@@ -31,7 +31,7 @@ type Props = {
+   searchParams: Promise<{ tratamento?: string | string[]; cenario?: string | string[] }>;
+ };
+ 
+-function Unavailable({ mensagem }: { mensagem: string }) {
++function Unavailable({ mensagem, retry }: { mensagem: string; retry?: string }) {
+   return (
+     <section className="frame agenda-shell agenda-unavailable" aria-labelledby="agenda-flow-title">
+       <div className="agenda-shell-header">
+@@ -42,6 +42,7 @@ function Unavailable({ mensagem }: { mensagem: string }) {
+       </div>
+       <div className="agenda-finished">
+         <p>Para conversar sobre sua avaliação, consulte os canais da clínica.</p>
++        {retry && <a className="button secondary" href={retry}>Tentar novamente <Icon name="arrow" size={18}/></a>}
+         <Link href={contatoAvaliacaoHref} className="button">Ver canais de contato <Icon name="arrow" size={18}/></Link>
+       </div>
+     </section>
+@@ -75,12 +76,23 @@ async function BookingFlow({ searchParams, mode }: Props & { mode: BookingMode }
+     await limitar(mode.config, 'catalog');
+     const { hoje, limite, motivos, avisoVersao } = await consultarCatalogo(mode.config);
+     if (motivos.length === 0) return <Unavailable mensagem="Nenhum motivo está disponível na agenda de testes."/>;
+-    const motivo = tema && motivos.find(({ id, tratamento }) => id === tema || tratamento === tema)?.id || '';
++    const indicado = tema && motivos.find(({ id, tratamento }) => id === tema || tratamento === tema)?.id;
++    const semAgendaPropria = tema && !indicado ? tratamentos.find(({ slug }) => slug === tema)?.nome : undefined;
++    const outros = semAgendaPropria && motivos.find(({ id }) => id === 'outros-cuidados');
++    const motivo = indicado || (outros ? outros.id : '');
+     const { BookingTest } = await import('@/components/agendamento/BookingTest');
+-    return <BookingTest key={`${motivo}/${avisoVersao}`} hoje={hoje} limite={limite} motivos={motivos}
+-      motivoInicial={motivo} avisoVersao={avisoVersao}/>;
++    return <>
++      {semAgendaPropria && <p className="frame agenda-status-note" role="status">
++        Motivo selecionado · {semAgendaPropria}. {outros
++          ? 'Nesta agenda de testes, a avaliação usa a opção Outros cuidados.'
++          : 'Escolha um dos motivos disponíveis para a avaliação.'}
++      </p>}
++      <BookingTest key={`${tema ?? ''}/${motivo}/${avisoVersao}`} hoje={hoje} limite={limite} motivos={motivos}
++        motivoInicial={motivo} avisoVersao={avisoVersao}/>
++    </>;
+   } catch (error) {
+-    return <Unavailable mensagem={error instanceof FalhaAgenda ? error.message : new FalhaAgenda('erro_inesperado').message}/>;
++    return <Unavailable mensagem={error instanceof FalhaAgenda ? error.message : new FalhaAgenda('erro_inesperado').message}
++      retry={tema ? formularioAgendaHref(tema) : agendaHref}/>;
+   }
+ }
+ 
+diff --git a/src/app/api/admin/agenda/route.ts b/src/app/api/admin/agenda/route.ts
+index cefdff1..e99e156 100644
+--- a/src/app/api/admin/agenda/route.ts
++++ b/src/app/api/admin/agenda/route.ts
+@@ -50,6 +50,13 @@ export async function POST(request: Request) {
+     });
+     return agendaResponse(result.data, result.error);
+   }
++  if (data.kind === 'recover') {
++    if (!permits(access.profile, commandPermissions[data.operation])) return adminError(403, 'Sessão sem autorização.');
++    const result = await client.rpc('admin_agenda_recover', {
++      p_key: data.key, p_operation: data.operation, p_started_at: data.startedAt,
++    });
++    return agendaResponse(result.data, result.error);
++  }
+   if (!permits(access.profile, commandPermissions[data.command.op])) return adminError(403, 'Sessão sem autorização.');
+   const result = await client.rpc('admin_agenda_command', { p_key: data.key, p_payload: data.command });
+   return agendaResponse(result.data, result.error);
+diff --git a/src/app/contato/page.tsx b/src/app/contato/page.tsx
+index c25cb31..83656a2 100644
+--- a/src/app/contato/page.tsx
++++ b/src/app/contato/page.tsx
+@@ -7,8 +7,6 @@ import { Header } from '@/components/home/Header';
+ import { Icon } from '@/components/home/Icon';
+ import { SectionReveal } from '@/components/home/SectionReveal';
+ import { clinica } from '@/content/clinica';
+-import { agendarHref } from '@/content/tratamento-links';
+-import { agendamentoDemo } from '@/lib/agendamento/types';
+ 
+ const title = 'Contato | ' + clinica.marca;
+ const description = 'Consulte os canais de contato e as informações de atendimento da ' + clinica.marca + ' em ' + clinica.cidade + '.';
+@@ -63,7 +61,7 @@ export default function ContactPage() {
+               <p>Consulte os canais de atendimento, escolha o motivo da avaliação ou tire suas dúvidas.</p>
+             </div>
+             <div className="clinic-actions">
+-              <Link className="button" href={agendamentoDemo ? agendarHref : '#avaliacao'}><Icon name="calendar" size={19}/> Agendar avaliação</Link>
++              <Link className="button" href="#avaliacao"><Icon name="calendar" size={19}/> Agendar avaliação</Link>
+               <Link className="button secondary" href="#localizacao"><Icon name="pin" size={19}/> Localização e horários</Link>
+             </div>
+           </div>
+diff --git a/src/components/admin/Agenda.tsx b/src/components/admin/Agenda.tsx
+index 9771cbe..17becf2 100644
+--- a/src/components/admin/Agenda.tsx
++++ b/src/components/admin/Agenda.tsx
+@@ -1,16 +1,17 @@
+ 'use client';
+ 
+-import { useState, useSyncExternalStore, type FormEvent } from 'react';
++import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+ import { Icon } from '@/components/home/Icon';
+ import { dataPorExtenso, diaDaSemana, diasDoMes, inicioDoMes, mesDe, nomeDoMes, somarDias, somarMeses } from '@/lib/agendamento/calendar';
+ import type { DateKey } from '@/lib/agendamento/types';
+-import { agendaStatus, eventOnDay, formatHour, mondayOf, type Destination } from '@/lib/admin/agenda';
+-import { persistedStatuses, type AppointmentRecord, type AgendaCommand } from '@/lib/admin/agenda-contract';
++import { agendaReference, agendaStatus, eventOnDay, mondayOf, type Destination } from '@/lib/admin/agenda';
++import { persistedStatuses, type AppointmentRecord, type AgendaCommand, type AgendaRecovery } from '@/lib/admin/agenda-contract';
+ import { permits, type AdminProfile } from '@/lib/admin/permissions';
+ import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTitle, MetricGrid } from './Primitives';
+ import { AdminDrawer } from './Drawer';
+ import { AgendaTimeline } from './AgendaTimeline';
+ import { AgendaPanel, StatusTag, originalDestination, type AgendaPanelState } from './AgendaPanel';
++import { useAgendaCommand } from './useAgendaCommand';
+ import { useAgendaData } from './useAgendaData';
+ 
+ type View = 'dia' | 'semana' | 'mes';
+@@ -68,7 +69,7 @@ function MonthGrid({ dates, date, today, events, selectDay }: {
+   </div>;
+ }
+ 
+-export function Agenda({ today, profile }: { today: DateKey; profile: AdminProfile }) {
++export function Agenda({ today, profile, storageScope }: { today: DateKey; profile: AdminProfile; storageScope: string }) {
+   const mobile = useSyncExternalStore(subscribeMobile, () => matchMedia(mobileQuery).matches, () => false);
+   const preference = useSyncExternalStore(subscribeView, storedView, () => null);
+   const [selectedView, setSelectedView] = useState<View>();
+@@ -80,14 +81,14 @@ export function Agenda({ today, profile }: { today: DateKey; profile: AdminProfi
+   const [query, setQuery] = useState('');
+   const [status, setStatus] = useState('');
+   const [panel, setPanel] = useState<AgendaPanelState>();
+-  const [busy, setBusy] = useState(false);
+-  const [announcement, setAnnouncement] = useState('');
++  const [announcement, setAnnouncement] = useState<ReactNode>();
+   const week = mondayOf(focusDate);
+   const weekDays = Array.from({ length: 7 }, (_, index) => somarDias(week, index));
+   const dates = view === 'mes' ? monthDates(focusDate) : view === 'dia' ? [focusDate] : weekDays;
+   const params = new URLSearchParams({ from: dates[0], through: dates[dates.length - 1] });
+   if (professional) params.set('profissional', professional);
+-  const { data, lastData, error, refresh } = useAgendaData(params.toString());
++  const { data, lastData, error, denied, refresh } = useAgendaData(params.toString());
++  const command = useAgendaCommand(storageScope, applied, recovered);
+   const profiles = lastData?.professionals ?? [];
+   const selected = profiles.filter(({ id }) => !professional || id === professional);
+   const windows = data?.windows ?? [];
+@@ -115,11 +116,13 @@ export function Agenda({ today, profile }: { today: DateKey; profile: AdminProfi
+   }
+ 
+   function startMove(record: AppointmentRecord, target?: Destination) {
++    command.clearMessage();
+     setPanel({ kind: 'move', record, target: target ?? originalDestination(record), via: target ? 'arraste' : 'painel' });
+     setAnnouncement('');
+   }
+ 
+   function startForm(kind: 'create' | 'block', target?: Destination) {
++    command.clearMessage();
+     setPanel({ kind, target: target ?? { date: focusDate < dateNow ? dateNow : focusDate, professionalId: professional, time: '' } });
+     setAnnouncement('');
+   }
+@@ -133,6 +136,20 @@ export function Agenda({ today, profile }: { today: DateKey; profile: AdminProfi
+     refresh();
+   }
+ 
++  function recovered(result: AgendaRecovery) {
++    setPanel(undefined);
++    setAnnouncement(result.state === 'committed'
++      ? <>Operação recuperada. Referência <span className="adm-internal-id">{agendaReference(result.result.id)}</span>.</>
++      : 'A tentativa foi encerrada sem gravação. Você pode iniciar uma nova operação.');
++    refresh();
++  }
++
++  const recovery = command.waiting && !command.busy && <div className="adm-agenda-recovery">
++    <AdminNotice>Há uma operação anterior aguardando verificação.</AdminNotice>
++    <AdminButton onClick={() => void command.recover()}>Verificar operação anterior</AdminButton>
++    {!panel && command.message && <AdminNotice kind="error">{command.message}</AdminNotice>}
++  </div>;
++
+   return <div className="adm-agenda-page">
+     <AdminTitle title="Agenda Pro" description="Ambiente local de testes — dados fictícios persistidos."
+       action={permits(profile, 'agenda.create') && <AdminButton tone="primary" disabled={!writes} onClick={() => startForm('create')}>
+@@ -169,7 +186,7 @@ export function Agenda({ today, profile }: { today: DateKey; profile: AdminProfi
+             <AdminField label="Situação" className="adm-compact"><select aria-label="Situação" value={status} onChange={(event) => setStatus(event.target.value)}>
+               <option value="">Todas as situações</option>{persistedStatuses.map((item) => <option key={item} value={item}>{agendaStatus[item === 'nao-compareceu' ? 'faltou' : item].label}</option>)}
+             </select></AdminField>
+-            <AdminField label="Buscar na agenda" className="adm-compact adm-search"><AdminInput format="search" aria-label="Buscar na agenda" value={search} onChange={(event) => setSearch(event.target.value)} maxLength={80} placeholder="Buscar na agenda"/></AdminField>
++            <AdminField label="Buscar na agenda" className="adm-compact adm-search"><AdminInput format="search" aria-label="Buscar na agenda" value={search} onChange={(event) => setSearch(event.target.value)} maxLength={80} placeholder="Nome, serviço ou protocolo"/></AdminField>
+             <AdminButton type="submit">Buscar</AdminButton>
+             <AdminButton onClick={() => { setSearch(''); setQuery(''); setStatus(''); }}>Limpar</AdminButton>
+             {permits(profile, 'agenda.blocks') && <AdminButton disabled={!writes} onClick={() => startForm('block')}>Bloquear horário</AdminButton>}
+@@ -182,16 +199,17 @@ export function Agenda({ today, profile }: { today: DateKey; profile: AdminProfi
+         {data && !error && <span role="status">{count} {count === 1 ? 'evento' : 'eventos'} {view === 'mes' ? 'na grade mensal' : 'no período'}</span>}
+       </div>
+       {announcement && <AdminNotice kind="success">{announcement}</AdminNotice>}
+-      {error ? <div><AdminNotice kind="error">{error}</AdminNotice><AdminButton onClick={refresh}>Tentar novamente</AdminButton></div>
+-        : !data ? <p role="status">Carregando agenda…</p> : <>
++      {!panel && recovery}
++      {error && <div><AdminNotice kind="error">{error}</AdminNotice><AdminButton onClick={refresh}>Tentar novamente</AdminButton></div>}
++      {denied ? null : !data ? !error && <p role="status">Carregando agenda…</p> : <>
+           {count === 0 && <AdminEmpty title={query || status ? 'Nenhum resultado' : 'Agenda vazia neste período'}
+             description={query || status ? 'Tente outro termo ou limpe os filtros.' : 'Use a grade ou a navegação de datas para consultar horários.'}/>}
+           {columns.length > 0 && (view === 'mes'
+             ? <MonthGrid dates={dates} date={focusDate} today={dateNow} events={shown} selectDay={(date) => { setFocusDate(date); setSelectedView('dia'); }}/>
+             : <AgendaTimeline columns={columns} events={shown} occupied={occupied} windows={windows} step={step} today={dateNow} now={data.now}
+-              onSelect={(record) => { setPanel({ kind: 'event', record }); setAnnouncement(''); }}
+-              empty={permits(profile, 'agenda.create') ? (target) => startForm('create', target) : undefined}
+-              onMove={startMove} allowMove={permits(profile, 'agenda.reschedule')}/>)}
++              onSelect={(record) => { command.clearMessage(); setPanel({ kind: 'event', record }); setAnnouncement(''); }}
++              empty={writes && permits(profile, 'agenda.create') ? (target) => startForm('create', target) : undefined}
++              onMove={startMove} allowMove={writes && permits(profile, 'agenda.reschedule')}/>)}
+           {!columns.length && <AdminEmpty title="Nenhum profissional ativo" description="Não há recursos ativos para este escopo."/>}
+         </>}
+       <ul className="adm-calendar-legend" aria-label="Legenda de situações">
+@@ -202,10 +220,13 @@ export function Agenda({ today, profile }: { today: DateKey; profile: AdminProfi
+     </section>
+     <AdminDrawer open={!!panel} title={panel?.kind === 'event' ? panel.record.title
+       : panel?.kind === 'move' ? 'Remarcar consulta' : panel?.kind === 'create' ? 'Nova consulta'
+-        : panel?.kind === 'block' ? 'Bloquear horário' : 'Encaixes'} close={() => { if (!busy) setPanel(undefined); }}>
++        : panel?.kind === 'block' ? 'Bloquear horário' : 'Encaixes'} close={() => { if (!command.busy) setPanel(undefined); }}>
+       {panel?.kind === 'info' ? <AdminNotice>Encaixes automáticos e lista de espera estão planejados para a V13.5.</AdminNotice>
+-        : panel && lastData && <AgendaPanel key={panel.kind} panel={panel} data={lastData} profile={profile} move={startMove}
+-          saved={applied} close={() => setPanel(undefined)} reportBusy={setBusy}/>}
++        : panel && lastData && <>
++          {recovery}
++          <AgendaPanel key={panel.kind} panel={panel} data={lastData} profile={profile} move={startMove}
++            command={command} close={() => setPanel(undefined)}/>
++        </>}
+     </AdminDrawer>
+   </div>;
+ }
+diff --git a/src/components/admin/AgendaPanel.tsx b/src/components/admin/AgendaPanel.tsx
+index 5f00014..116fbae 100644
+--- a/src/components/admin/AgendaPanel.tsx
++++ b/src/components/admin/AgendaPanel.tsx
+@@ -5,11 +5,12 @@ import { Icon } from '@/components/home/Icon';
+ import { dataPorExtenso, hojePaulista } from '@/lib/agendamento/calendar';
+ import { digitosNacionais } from '@/lib/agendamento/validation';
+ import type { DateKey } from '@/lib/agendamento/types';
+-import { agendaStatus, canMove, formatHour, minutesFromTime, statusOf, timeInSaoPaulo, type Destination } from '@/lib/admin/agenda';
+-import { agendaCommand, commandPermissions, type AgendaCommand, type AppointmentRecord, type OperationalAgenda } from '@/lib/admin/agenda-contract';
++import { agendaReference, agendaStatus, canMove, formatHour, minutesFromTime, statusOf, timeInSaoPaulo, type Destination } from '@/lib/admin/agenda';
++import { agendaCommand, commandPermissions, type AppointmentRecord, type OperationalAgenda } from '@/lib/admin/agenda-contract';
+ import { permits, type AdminProfile } from '@/lib/admin/permissions';
+ import { AdminButton, AdminField, AdminNotice } from './Primitives';
+-import { agendaPost, useAgendaCommand } from './useAgendaData';
++import { agendaPost } from './useAgendaData';
++import type { AgendaCommandController } from './useAgendaCommand';
+ 
+ export type AgendaPanelState = { kind: 'create' | 'block'; target: Destination } |
+   { kind: 'event'; record: AppointmentRecord } |
+@@ -44,9 +45,9 @@ function useSlots(serviceId: string, professionalId: string, date: string, event
+   return result?.selection === selection ? result : undefined;
+ }
+ 
+-function OperationForm({ panel, data, saved, close, reportBusy }: {
++function OperationForm({ panel, data, command, close }: {
+   panel: Extract<AgendaPanelState, { kind: 'create' | 'move' | 'block' }>; data: OperationalAgenda;
+-  saved: (command: AgendaCommand) => void; close: () => void; reportBusy: (busy: boolean) => void;
++  command: AgendaCommandController; close: () => void;
+ }) {
+   const isMove = panel.kind === 'move';
+   const isBlock = panel.kind === 'block';
+@@ -56,8 +57,6 @@ function OperationForm({ panel, data, saved, close, reportBusy }: {
+   const [time, setTime] = useState(panel.target.time);
+   const [end, setEnd] = useState('');
+   const [invalid, setInvalid] = useState('');
+-  const command = useAgendaCommand(saved);
+-  useEffect(() => { reportBusy(command.busy); return () => reportBusy(false); }, [command.busy, reportBusy]);
+   const record = isMove ? panel.record : undefined;
+   const availability = useSlots(serviceId, isBlock ? '' : professionalId, date, record?.id);
+   const service = data.services.find((item) => item.id === serviceId);
+@@ -135,22 +134,20 @@ function OperationForm({ panel, data, saved, close, reportBusy }: {
+   </form>;
+ }
+ 
+-export function AgendaPanel({ panel, data, profile, move, saved, close, reportBusy }: {
++export function AgendaPanel({ panel, data, profile, move, command, close }: {
+   panel: AgendaPanelState; data: OperationalAgenda; profile: AdminProfile; move: (record: AppointmentRecord) => void;
+-  saved: (command: AgendaCommand) => void; close: () => void; reportBusy: (busy: boolean) => void;
++  command: AgendaCommandController; close: () => void;
+ }) {
+   if (panel.kind === 'info') return <AdminNotice>Encaixes automáticos e lista de espera estão planejados para a V13.5.</AdminNotice>;
+-  if (panel.kind !== 'event') return <OperationForm panel={panel} data={data} saved={saved} close={close} reportBusy={reportBusy}/>;
+-  return <AppointmentDetails record={panel.record} data={data} profile={profile} move={move} saved={saved} reportBusy={reportBusy}/>;
++  if (panel.kind !== 'event') return <OperationForm panel={panel} data={data} command={command} close={close}/>;
++  return <AppointmentDetails record={panel.record} data={data} profile={profile} move={move} command={command}/>;
+ }
+ 
+-function AppointmentDetails({ record, data, profile, move, saved, reportBusy }: {
++function AppointmentDetails({ record, data, profile, move, command }: {
+   record: AppointmentRecord; data: OperationalAgenda; profile: AdminProfile; move: (record: AppointmentRecord) => void;
+-  saved: (command: AgendaCommand) => void; reportBusy: (busy: boolean) => void;
++  command: AgendaCommandController;
+ }) {
+   const [action, setAction] = useState<'confirm' | 'cancel' | 'unblock'>();
+-  const command = useAgendaCommand(saved);
+-  useEffect(() => { reportBusy(command.busy); return () => reportBusy(false); }, [command.busy, reportBusy]);
+   const start = originalDestination(record);
+   const duration = (Date.parse(record.endsAt) - Date.parse(record.startsAt)) / 60000;
+   const block = record.kind === 'block';
+@@ -164,7 +161,7 @@ function AppointmentDetails({ record, data, profile, move, saved, reportBusy }:
+   return <>
+     <StatusTag status={statusOf(record.status)}/>
+     <dl className="adm-facts">
+-      <div><dt>Identificador</dt><dd className="adm-internal-id">{record.id}</dd></div>
++      <div><dt>Referência de auditoria</dt><dd className="adm-internal-id">{agendaReference(record.id)}</dd></div>
+       <div><dt>Data</dt><dd>{dataPorExtenso(start.date)}</dd></div>
+       <div><dt>Horário</dt><dd>{start.time} – {timeInSaoPaulo(record.endsAt)} · {duration} min</dd></div>
+       <div><dt>{block ? 'Motivo' : 'Serviço'}</dt><dd>{record.service}</dd></div>
+diff --git a/src/components/admin/AuthForms.tsx b/src/components/admin/AuthForms.tsx
+index 3c45720..305783b 100644
+--- a/src/components/admin/AuthForms.tsx
++++ b/src/components/admin/AuthForms.tsx
+@@ -1,6 +1,6 @@
+ 'use client';
+ 
+-import { useRef, useState, type FormEvent } from 'react';
++import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+ import { Icon } from '@/components/home/Icon';
+ import { AdminButton, AdminField, AdminInput, AdminNotice } from './Primitives';
+ 
+@@ -18,12 +18,15 @@ async function post(action: AuthAction, input?: object) {
+   return body;
+ }
+ 
++function subscribeReady() { return () => {}; }
++
+ function useAdminAction() {
++  const ready = useSyncExternalStore(subscribeReady, () => true, () => false);
+   const [error, setError] = useState('');
+   const [busy, setBusy] = useState(false);
+   const submitting = useRef(false);
+   async function run(action: AuthAction, values?: object, onSuccess?: (value: unknown) => void) {
+-    if (submitting.current) return;
++    if (!ready || submitting.current) return;
+     submitting.current = true;
+     setBusy(true);
+     setError('');
+@@ -43,21 +46,21 @@ function useAdminAction() {
+       setBusy(false);
+     }
+   }
+-  return { run, error, busy };
++  return { run, error, busy, ready };
+ }
+ 
+ export function LoginForm() {
+-  const { run, error, busy } = useAdminAction();
++  const { run, error, busy, ready } = useAdminAction();
+   function submit(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault();
+     const fields = new FormData(event.currentTarget);
+     void run('login', { email: fields.get('email'), password: fields.get('password') });
+   }
+-  return <form className="adm-auth-form" onSubmit={submit} aria-busy={busy}>
++  return <form className="adm-auth-form" method="post" onSubmit={submit} aria-busy={busy || !ready}>
+     <AdminField label="E-mail"><AdminInput format="email" name="email" placeholder="nome@exemplo.com" autoComplete="username" maxLength={254} required/></AdminField>
+     <AdminField label="Senha"><AdminInput format="password" name="password" autoComplete="current-password" maxLength={256} required/></AdminField>
+     {error && <AdminNotice kind="error">{error}</AdminNotice>}
+-    <AdminButton type="submit" tone="primary" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}<Icon name="arrow" size={17}/></AdminButton>
++    <AdminButton type="submit" tone="primary" disabled={busy || !ready}>{busy ? 'Entrando…' : 'Entrar'}<Icon name="arrow" size={17}/></AdminButton>
+   </form>;
+ }
+ 
+@@ -70,7 +73,7 @@ function isEnrollment(value: unknown): value is Enrollment {
+ }
+ 
+ export function MfaForm({ factors, hasPending }: { factors: { id: string; label: string }[]; hasPending: boolean }) {
+-  const { run, error, busy } = useAdminAction();
++  const { run, error, busy, ready } = useAdminAction();
+   const [setup, setSetup] = useState<Enrollment>();
+   const [factor, setFactor] = useState(factors[0]?.id ?? '');
+   const active = setup?.factor ?? factor;
+@@ -85,7 +88,7 @@ export function MfaForm({ factors, hasPending }: { factors: { id: string; label:
+       <AdminNotice>{hasPending
+         ? 'Uma configuração foi iniciada. Gere um novo código de configuração para continuar.'
+         : 'Prepare um aplicativo autenticador no seu dispositivo para configurar o segundo fator.'}</AdminNotice>
+-      <AdminButton tone="primary" disabled={busy} onClick={() => void run('enroll', {}, (value) => {
++      <AdminButton tone="primary" disabled={busy || !ready} onClick={() => void run('enroll', {}, (value) => {
+         if (!isEnrollment(value)) throw new Error('Não foi possível abrir a configuração do autenticador.');
+         setSetup(value);
+       })}>{busy ? 'Preparando…' : hasPending ? 'Reiniciar configuração' : 'Configurar autenticador'}</AdminButton>
+@@ -99,7 +102,7 @@ export function MfaForm({ factors, hasPending }: { factors: { id: string; label:
+       </div>
+       <details><summary>Usar uma chave manual</summary><code data-mfa-secret>{setup.secret}</code></details>
+     </div>}
+-    {active && <form className="adm-auth-form" onSubmit={verify} aria-busy={busy}>
++    {active && <form className="adm-auth-form" method="post" onSubmit={verify} aria-busy={busy || !ready}>
+       {factors.length > 1 && <AdminField label="Autenticador">
+         <select value={factor} onChange={(event) => setFactor(event.target.value)}>
+           {factors.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+@@ -108,16 +111,16 @@ export function MfaForm({ factors, hasPending }: { factors: { id: string; label:
+       <AdminField label="Código de autenticação">
+         <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" placeholder="000000" maxLength={6} required/>
+       </AdminField>
+-      <AdminButton type="submit" tone="primary" disabled={busy}>{busy ? 'Verificando…' : 'Verificar código'}<Icon name="check" size={18}/></AdminButton>
++      <AdminButton type="submit" tone="primary" disabled={busy || !ready}>{busy ? 'Verificando…' : 'Verificar código'}<Icon name="check" size={18}/></AdminButton>
+     </form>}
+     {error && <AdminNotice kind="error">{error}</AdminNotice>}
+   </div>;
+ }
+ 
+ export function LogoutButton() {
+-  const { run, error, busy } = useAdminAction();
++  const { run, error, busy, ready } = useAdminAction();
+   return <>
+-    <AdminButton tone="plain" disabled={busy} onClick={() => void run('logout')}>{busy ? 'Encerrando…' : 'Sair da sessão'}<Icon name="arrow" size={15}/></AdminButton>
++    <AdminButton tone="plain" disabled={busy || !ready} onClick={() => void run('logout')}>{busy ? 'Encerrando…' : 'Sair da sessão'}<Icon name="arrow" size={15}/></AdminButton>
+     {error && <AdminNotice kind="error">{error}</AdminNotice>}
+   </>;
+ }
+diff --git a/src/components/admin/Shell.tsx b/src/components/admin/Shell.tsx
+index eb54ef8..e91b2bb 100644
+--- a/src/components/admin/Shell.tsx
++++ b/src/components/admin/Shell.tsx
+@@ -105,7 +105,7 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed }
+             <span className="adm-clinic-name">ICON Smile Clinic</span>
+           </div>
+           <div className="adm-top-end">
+-            <span className="adm-badge adm-env">V13.4 · Teste local</span>
++            <span className="adm-badge adm-env">V13.4.1 · Teste local</span>
+             <AdminButton aria-label={theme === 'claro' ? 'Ativar tema escuro' : 'Ativar tema claro'}
+               onClick={toggleTheme}><Icon name={theme === 'claro' ? 'sparkle' : 'sun'} size={17}/></AdminButton>
+             <AdminButton aria-label={'Notificações, ' + unread + ' não lidas'} aria-haspopup="dialog" disabled={!ready} onClick={() => setNotifications(true)}>
+@@ -126,7 +126,7 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed }
+           </div>
+         </header>
+         <main id="admin-main" className="adm-content" tabIndex={-1}>{children}
+-          <footer className="adm-footer">V13.4 · ICON Management · Ambiente local de testes</footer>
++          <footer className="adm-footer">V13.4.1 · ICON Management · Ambiente local de testes</footer>
+         </main>
+       </div>
+       <AdminDrawer title="Menu administrativo" open={mobile} close={() => setMobile(false)}>
+diff --git a/src/components/admin/useAgendaCommand.ts b/src/components/admin/useAgendaCommand.ts
+new file mode 100644
+index 0000000..cc0146f
+--- /dev/null
++++ b/src/components/admin/useAgendaCommand.ts
+@@ -0,0 +1,90 @@
++'use client';
++
++import { useEffect, useRef, useState } from 'react';
++import { agendaRecovery, pendingAgendaAttempt, type AgendaCommand, type AgendaRecovery, type PendingAgendaAttempt } from '@/lib/admin/agenda-contract';
++import { agendaErrorMessage, agendaPost, rejectedAgendaCommand } from './useAgendaData';
++
++function storedAttempt(storageKey: string) {
++  const stored = sessionStorage.getItem(storageKey);
++  if (!stored) return undefined;
++  return pendingAgendaAttempt.parse(JSON.parse(stored));
++}
++
++export function useAgendaCommand(scope: string, saved: (command: AgendaCommand) => void, recovered: (result: AgendaRecovery) => void) {
++  const storageKey = 'icon_agenda_attempt:' + scope;
++  const [waiting, setWaiting] = useState<PendingAgendaAttempt>();
++  const [message, setMessage] = useState('');
++  const [busy, setBusy] = useState(false);
++  const pending = useRef(false);
++  const payload = useRef<{ key: string; value: string } | undefined>(undefined);
++
++  useEffect(() => {
++    try { setWaiting(storedAttempt(storageKey)); }
++    catch { setMessage('O navegador não permitiu restaurar a tentativa anterior.'); }
++  }, [storageKey]);
++
++  function forget() {
++    sessionStorage.removeItem(storageKey);
++    payload.current = undefined;
++    setWaiting(undefined);
++  }
++
++  async function send(command: AgendaCommand) {
++    if (pending.current) return;
++    pending.current = true;
++    setBusy(true);
++    setMessage('');
++    let sent = false;
++    let retry = false;
++    try {
++      const value = JSON.stringify(command);
++      const previous = storedAttempt(storageKey);
++      if (previous && (payload.current?.key !== previous.key || payload.current.value !== value)) {
++        setMessage('Verifique a operação anterior antes de iniciar outra.');
++        return;
++      }
++      retry = !!previous;
++      const attempt = previous ?? { key: crypto.randomUUID(), operation: command.op, startedAt: new Date().toISOString() };
++      sessionStorage.setItem(storageKey, JSON.stringify(attempt));
++      setWaiting(attempt);
++      payload.current = { key: attempt.key, value };
++      sent = true;
++      await agendaPost({ kind: 'command', key: attempt.key, command });
++      forget();
++      saved(command);
++    } catch (error) {
++      if (sent && !retry && rejectedAgendaCommand(error)) forget();
++      setMessage(sent
++        ? agendaErrorMessage(error, 'A resposta não chegou. Verifique a operação anterior ou repita com os mesmos dados.')
++        : 'Não foi possível salvar a referência da tentativa neste navegador.');
++    } finally {
++      pending.current = false;
++      setBusy(false);
++    }
++  }
++
++  async function recover() {
++    if (pending.current || !waiting) return;
++    pending.current = true;
++    setBusy(true);
++    setMessage('');
++    try {
++      const value = agendaRecovery.parse(await agendaPost({ kind: 'recover', ...waiting }));
++      if (value.state === 'unknown') {
++        setMessage('A janela de verificação terminou. Confira a agenda e a auditoria antes de iniciar outra operação.');
++        return;
++      }
++      forget();
++      recovered(value);
++    } catch (error) {
++      setMessage(agendaErrorMessage(error, 'Não foi possível verificar a operação agora. Tente novamente.'));
++    } finally {
++      pending.current = false;
++      setBusy(false);
++    }
++  }
++
++  return { busy, message, waiting, send, recover, clearMessage: () => setMessage('') };
++}
++
++export type AgendaCommandController = ReturnType<typeof useAgendaCommand>;
+diff --git a/src/components/admin/useAgendaData.ts b/src/components/admin/useAgendaData.ts
+index 22e3632..6bb1d01 100644
+--- a/src/components/admin/useAgendaData.ts
++++ b/src/components/admin/useAgendaData.ts
+@@ -1,84 +1,80 @@
+ 'use client';
+ 
+ import { useCallback, useEffect, useRef, useState } from 'react';
+-import { operationalAgenda, type AgendaCommand, type OperationalAgenda } from '@/lib/admin/agenda-contract';
++import { operationalAgenda, type OperationalAgenda } from '@/lib/admin/agenda-contract';
++
++class AgendaRequestError extends Error {
++  constructor(message: string, readonly status: number) {
++    super(message);
++  }
++}
++
++async function agendaResponse(response: Response) {
++  const data = await response.json();
++  if (!response.ok) throw new AgendaRequestError(data.mensagem ?? 'A agenda está indisponível.', response.status);
++  return data;
++}
+ 
+ export async function agendaPost(body: object, signal?: AbortSignal) {
++  const deadline = AbortSignal.timeout(10000);
+   const response = await fetch('/api/admin/agenda', {
+     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+-    signal, cache: 'no-store',
++    signal: signal ? AbortSignal.any([signal, deadline]) : deadline, cache: 'no-store',
+   });
+-  const data = await response.json();
+-  if (!response.ok) throw new Error(data.mensagem ?? 'A agenda está indisponível.');
+-  return data;
++  return agendaResponse(response);
+ }
+ 
++export const rejectedAgendaCommand = (error: unknown) =>
++  error instanceof AgendaRequestError && error.status >= 400 && error.status < 500 && error.status !== 408;
++export const agendaErrorMessage = (error: unknown, fallback: string) =>
++  error instanceof AgendaRequestError ? error.message : fallback;
++
+ export function useAgendaData(query: string) {
+   const [snapshot, setSnapshot] = useState<{ query: string; data: OperationalAgenda }>();
+-  const [failure, setFailure] = useState<{ query: string; message: string }>();
++  const [failure, setFailure] = useState<{ query: string; message: string; denied: boolean }>();
+   const [revision, setRevision] = useState(0);
+   const refresh = useCallback(() => setRevision((value) => value + 1), []);
++  const lastPoll = useRef(0);
+   useEffect(() => {
+-    let active = true;
+     let request: AbortController | undefined;
+-    async function load() {
+-      if (request) return;
++    async function load(immediate = false) {
++      if (request && !immediate) return;
++      request?.abort();
+       const current = new AbortController();
+       request = current;
++      lastPoll.current = Date.now();
+       try {
+-        const response = await fetch('/api/admin/agenda?' + query, { signal: current.signal, cache: 'no-store' });
+-        const value = await response.json();
+-        if (!response.ok) throw new Error(value.mensagem ?? 'A agenda está indisponível.');
+-        const data = operationalAgenda.safeParse(value);
+-        if (!data.success) throw new Error('A agenda retornou uma resposta incompleta. Tente novamente.');
+-        if (active) { setSnapshot({ query, data: data.data }); setFailure(undefined); }
++        const response = await fetch('/api/admin/agenda?' + query, {
++          signal: AbortSignal.any([current.signal, AbortSignal.timeout(5000)]), cache: 'no-store',
++        });
++        const data = operationalAgenda.safeParse(await agendaResponse(response));
++        if (!data.success) throw new AgendaRequestError('A agenda retornou uma resposta incompleta. Tente novamente.', 503);
++        if (!current.signal.aborted) { setSnapshot({ query, data: data.data }); setFailure(undefined); }
+       } catch (error) {
+-        if (active) setFailure({ query, message: error instanceof Error && !(error instanceof TypeError)
+-          ? error.message : 'Não foi possível conectar à agenda. Tente novamente.' });
++        if (!current.signal.aborted) {
++          const denied = error instanceof AgendaRequestError && [401, 403, 404].includes(error.status);
++          setFailure({ query, denied, message: agendaErrorMessage(error, 'Não foi possível atualizar a agenda. Tente novamente.') });
++          if (denied) setSnapshot(undefined);
++        }
+       } finally {
+-        request = undefined;
++        if (request === current) request = undefined;
+       }
+     }
+-    const onFocus = () => { if (!document.hidden) void load(); };
++    const onFocus = () => {
++      if (!document.hidden && Date.now() - lastPoll.current > 500) void load(true);
++    };
+     void load();
+-    const timer = window.setInterval(onFocus, 10000);
++    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 8000);
+     window.addEventListener('focus', onFocus);
+     document.addEventListener('visibilitychange', onFocus);
+     return () => {
+-      active = false;
+       request?.abort();
+       window.clearInterval(timer);
+       window.removeEventListener('focus', onFocus);
+       document.removeEventListener('visibilitychange', onFocus);
+     };
+   }, [query, revision]);
++  const issue = failure?.query === query ? failure : undefined;
+   return { data: snapshot?.query === query ? snapshot.data : undefined, lastData: snapshot?.data,
+-    error: failure?.query === query ? failure.message : undefined, refresh };
+-}
+-
+-export function useAgendaCommand(saved: (command: AgendaCommand) => void) {
+-  const [message, setMessage] = useState('');
+-  const [busy, setBusy] = useState(false);
+-  const pending = useRef(false);
+-  const attempt = useRef<{ payload: string; key: string } | undefined>(undefined);
+-  async function send(command: AgendaCommand) {
+-    if (pending.current) return;
+-    pending.current = true;
+-    setBusy(true);
+-    setMessage('');
+-    const payload = JSON.stringify(command);
+-    if (attempt.current?.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
+-    try {
+-      await agendaPost({ kind: 'command', key: attempt.current.key, command });
+-      attempt.current = undefined;
+-      saved(command);
+-    } catch (error) {
+-      setMessage(error instanceof Error && !(error instanceof TypeError)
+-        ? error.message : 'A resposta não chegou. Repita com os mesmos dados para verificar a operação.');
+-    } finally {
+-      pending.current = false;
+-      setBusy(false);
+-    }
+-  }
+-  return { busy, message, send };
++    error: issue?.message, denied: !!issue?.denied, refresh };
+ }
+diff --git a/src/components/home/BookingReason.tsx b/src/components/home/BookingReason.tsx
+index 869dc4f..a9def37 100644
+--- a/src/components/home/BookingReason.tsx
++++ b/src/components/home/BookingReason.tsx
+@@ -5,16 +5,17 @@ import { useState } from 'react';
+ import { useSearchParams } from 'next/navigation';
+ import { clinica } from '@/content/clinica';
+ import { motivoDoContato } from '@/content/agendamento';
+-import { avaliacaoHref } from '@/content/tratamento-links';
+-import { agendamentoDemo } from '@/lib/agendamento/types';
++import { formularioAgendaHref } from '@/content/tratamento-links';
+ import { Icon } from './Icon';
+ 
++type BookingEntry = 'teste' | 'demonstracao' | 'indisponivel';
++
+ const reasons = ['Avaliação geral', 'Clareamento', 'Lentes', 'Limpeza', 'Dor/urgência', 'Criança', 'Outro'];
+ 
+-export function BookingFields({ initialReason = reasons[0], initialTreatment }: { initialReason?: string; initialTreatment?: string }) {
++export function BookingFields({ initialReason = reasons[0], initialTreatment, mode }: { initialReason?: string; initialTreatment?: string; mode: BookingEntry }) {
+   const [reason, setReason] = useState(initialReason);
+   const options = reasons.includes(initialReason) ? reasons : [...reasons, initialReason];
+-  const motivoDemo = (reason === initialReason && initialTreatment) || motivoDoContato(reason);
++  const motivo = (reason === initialReason && initialTreatment) || motivoDoContato(reason);
+   const message = `Olá! Gostaria de agendar uma avaliação na ${clinica.marca}. Motivo: ${reason}.`;
+   const whatsapp = clinica.whatsapp && `https://wa.me/${clinica.whatsapp}?text=${encodeURIComponent(message)}`;
+ 
+@@ -24,9 +25,10 @@ export function BookingFields({ initialReason = reasons[0], initialTreatment }:
+       <select id="reason" value={reason} onChange={(event) => setReason(event.currentTarget.value)}>
+         {options.map((label) => <option key={label}>{label}</option>)}
+       </select>
+-      {agendamentoDemo && <Link className="button secondary" href={avaliacaoHref(motivoDemo)}>
+-        Abrir demonstração <Icon name="arrow" size={18}/>
++      {mode !== 'indisponivel' && <Link className="button secondary" href={formularioAgendaHref(motivo)}>
++        {mode === 'teste' ? 'Escolher data e horário' : 'Abrir demonstração'} <Icon name="arrow" size={18}/>
+       </Link>}
++      {mode === 'teste' && <p className="muted">Ambiente de testes. Use dados fictícios. Nenhuma consulta real é reservada.</p>}
+       {whatsapp ? <a className="button" href={whatsapp} target="_blank" rel="noreferrer">
+         Continuar pelo WhatsApp <Icon name="arrow" size={18}/>
+       </a> : <p className="muted">O agendamento pelo WhatsApp estará disponível após a confirmação do número da clínica.</p>}
+@@ -35,8 +37,8 @@ export function BookingFields({ initialReason = reasons[0], initialTreatment }:
+   );
+ }
+ 
+-export function BookingReason({ options }: { options: { slug: string; nome: string }[] }) {
++export function BookingReason({ options, mode }: { options: { slug: string; nome: string }[]; mode: BookingEntry }) {
+   const slug = useSearchParams().get('tratamento');
+   const requested = options.find((item) => item.slug === slug);
+-  return <BookingFields key={requested?.slug} initialReason={requested?.nome} initialTreatment={requested?.slug}/>;
++  return <BookingFields key={requested?.slug} initialReason={requested?.nome} initialTreatment={requested?.slug} mode={mode}/>;
+ }
+diff --git a/src/components/home/Contact.tsx b/src/components/home/Contact.tsx
+index 7e35837..aac66f1 100644
+--- a/src/components/home/Contact.tsx
++++ b/src/components/home/Contact.tsx
+@@ -1,6 +1,7 @@
+ import Link from 'next/link';
+ import { Suspense } from 'react';
+ import { clinica } from '@/content/clinica';
++import { bookingMode } from '@/lib/agendamento/server/config';
+ import { tratamentos } from '@/content/tratamentos';
+ import { BookingFields, BookingReason } from './BookingReason';
+ import { Icon } from './Icon';
+@@ -31,6 +32,7 @@ function Channels() {
+ }
+ 
+ export function Contact({ compact = false }: { compact?: boolean }) {
++  const mode = bookingMode().kind;
+   return (
+     <section id={compact ? 'contato' : 'avaliacao'} className={`section booking${compact ? '' : ' clinic-booking'}`} aria-labelledby="booking-title">
+       <div className="frame split booking-layout">
+@@ -38,8 +40,8 @@ export function Contact({ compact = false }: { compact?: boolean }) {
+           <p className="eyebrow">Agendamento</p>
+           <h2 id="booking-title">{compact ? 'Vamos cuidar do seu sorriso?' : 'Agende uma avaliação'}</h2>
+           <p>Escolha o motivo do atendimento.</p>
+-          <Suspense fallback={<BookingFields/>}>
+-            <BookingReason options={treatmentOptions}/>
++          <Suspense fallback={<BookingFields mode={mode}/>}>
++            <BookingReason options={treatmentOptions} mode={mode}/>
+           </Suspense>
+         </div>
+         {compact ? (
+diff --git a/src/components/home/Header.tsx b/src/components/home/Header.tsx
+index c05c396..71b1ba2 100644
+--- a/src/components/home/Header.tsx
++++ b/src/components/home/Header.tsx
+@@ -1,8 +1,11 @@
++import { agendaHref, contatoAvaliacaoHref } from '@/content/tratamento-links';
++import { bookingMode } from '@/lib/agendamento/server/config';
+ import { artigosPublicados } from '@/lib/blog';
+ import { HeaderNavigation } from './HeaderNavigation';
+ 
+ export { Brand } from './HeaderNavigation';
+ 
+ export function Header(props: { home?: boolean; active?: string }) {
+-  return <HeaderNavigation {...props} blogDisponivel={artigosPublicados().length > 0}/>;
++  const bookingHref = bookingMode().kind === 'demonstracao' ? agendaHref : contatoAvaliacaoHref;
++  return <HeaderNavigation {...props} bookingHref={bookingHref} blogDisponivel={artigosPublicados().length > 0}/>;
+ }
+diff --git a/src/components/home/HeaderNavigation.tsx b/src/components/home/HeaderNavigation.tsx
+index a721329..2b276d2 100644
+--- a/src/components/home/HeaderNavigation.tsx
++++ b/src/components/home/HeaderNavigation.tsx
+@@ -4,7 +4,6 @@ import Image from 'next/image';
+ import Link from 'next/link';
+ import { useRef } from 'react';
+ import { clinica } from '@/content/clinica';
+-import { agendarHref } from '@/content/tratamento-links';
+ import { Icon } from './Icon';
+ 
+ const linksInstitucionais = [
+@@ -24,10 +23,11 @@ export function Brand({ home = false }: { home?: boolean }) {
+   );
+ }
+ 
+-export function HeaderNavigation({ home = false, active, blogDisponivel }: {
++export function HeaderNavigation({ home = false, active, blogDisponivel, bookingHref }: {
+   home?: boolean;
+   active?: string;
+   blogDisponivel: boolean;
++  bookingHref: string;
+ }) {
+   const links = blogDisponivel
+     ? [...linksInstitucionais.slice(0, 3), ['Blog', '/blog'], ...linksInstitucionais.slice(3)]
+@@ -43,7 +43,7 @@ export function HeaderNavigation({ home = false, active, blogDisponivel }: {
+         <nav className="navlinks" data-blog={blogDisponivel || undefined} aria-label="Navegação principal">
+           {links.map(([label, id]) => <Link key={id} href={navHref(id)} aria-current={id === activeHref ? 'location' : undefined}>{label}</Link>)}
+         </nav>
+-        <Link className="button header-cta" href={agendarHref}><Icon name="calendar" size={20}/> Agendar avaliação</Link>
++        <Link className="button header-cta" href={bookingHref}><Icon name="calendar" size={20}/> Agendar avaliação</Link>
+         <button className="menu-button" type="button" aria-label="Abrir menu" aria-haspopup="dialog" aria-controls="mobile-navigation"
+           onClick={() => menu.current?.showModal()}><Icon name="menu"/></button>
+         <dialog id="mobile-navigation" ref={menu} className="mobile-menu" aria-label="Menu de navegação">
+@@ -57,7 +57,7 @@ export function HeaderNavigation({ home = false, active, blogDisponivel }: {
+               <Link key={id} href={navHref(id)} aria-current={id === activeHref ? 'location' : undefined} onClick={() => menu.current?.close()}>{label}</Link>
+             )}
+           </nav>
+-          <Link className="button" href={agendarHref} onClick={() => menu.current?.close()}>
++          <Link className="button" href={bookingHref} onClick={() => menu.current?.close()}>
+             <Icon name="calendar" size={20}/> Agendar avaliação
+           </Link>
+         </dialog>
+diff --git a/src/components/home/Hero.tsx b/src/components/home/Hero.tsx
+index 5fc6a4c..9c8c8d7 100644
+--- a/src/components/home/Hero.tsx
++++ b/src/components/home/Hero.tsx
+@@ -6,8 +6,6 @@ import Link from 'next/link';
+ import { useEffect, useRef, useState, type CSSProperties } from 'react';
+ import { gsap } from 'gsap';
+ import { clinica } from '@/content/clinica';
+-import { agendarHref } from '@/content/tratamento-links';
+-import { agendamentoDemo } from '@/lib/agendamento/types';
+ import { Icon } from './Icon';
+ 
+ const MolarViewport = dynamic(() => import('./MolarViewport'), { ssr: false });
+@@ -75,7 +73,7 @@ export function Hero({ experimental = false }: { experimental?: boolean }) {
+             <h1 id="hero-title">Seu sorriso mais claro e saudável, com quem explica cada passo.</h1>
+             <p className="hero-lede">Odontologia estética e preventiva em {clinica.cidade}, com atendimento sem pressa.</p>
+             <div className="hero-actions">
+-              <a className="button" href={agendamentoDemo ? agendarHref : '#contato'}><Icon name="calendar" size={21}/> Agendar avaliação</a>
++              <a className="button" href="#contato"><Icon name="calendar" size={21}/> Agendar avaliação</a>
+               <Link className="button secondary" href="/simulador"><Icon name="play" size={21}/> Simular clareamento</Link>
+             </div>
+           </div>
+diff --git a/src/content/tratamento-links.ts b/src/content/tratamento-links.ts
+index def6847..f407a1a 100644
+--- a/src/content/tratamento-links.ts
++++ b/src/content/tratamento-links.ts
+@@ -9,7 +9,11 @@ export function tratamentoHref(slug: string) {
+   return catalogoHref + '/' + slug;
+ }
+ 
++export function formularioAgendaHref(slug: string) {
++  return `${agendaHref}?${new URLSearchParams({ tratamento: slug })}`;
++}
++
+ export function avaliacaoHref(slug: string) {
+   const parametros = new URLSearchParams({ tratamento: slug });
+-  return agendamentoDemo ? `${agendaHref}?${parametros}` : `/contato?${parametros}#avaliacao`;
++  return agendamentoDemo ? formularioAgendaHref(slug) : `/contato?${parametros}#avaliacao`;
+ }
+diff --git a/src/lib/admin/agenda-contract.ts b/src/lib/admin/agenda-contract.ts
+index f0524de..d474459 100644
+--- a/src/lib/admin/agenda-contract.ts
++++ b/src/lib/admin/agenda-contract.ts
+@@ -35,8 +35,18 @@ export const commandPermissions = {
+   unblock: 'agenda.unblock',
+ } as const;
+ 
++export const agendaOperation = z.enum(['create', 'move', 'confirm', 'cancel', 'block', 'unblock']);
++export const pendingAgendaAttempt = z.strictObject({ key: uuid, operation: agendaOperation, startedAt: version });
++const receipt = z.object({ id: uuid, operation: agendaOperation, status: z.string() });
++export const agendaRecovery = z.discriminatedUnion('state', [
++  z.object({ state: z.literal('committed'), result: receipt }),
++  z.object({ state: z.literal('closed') }),
++  z.object({ state: z.literal('unknown') }),
++]);
++
+ export const agendaRequest = z.discriminatedUnion('kind', [
+   z.strictObject({ kind: z.literal('command'), key: uuid, command: agendaCommand }),
++  pendingAgendaAttempt.extend({ kind: z.literal('recover') }),
+   z.strictObject({ kind: z.literal('availability'), serviceId: uuid, professionalId: uuid, date: diaSchema, eventId: uuid.optional() }),
+ ]);
+ 
+@@ -58,3 +68,5 @@ export const operationalAgenda = z.object({
+ export type AgendaCommand = z.input<typeof agendaCommand>;
+ export type AppointmentRecord = z.output<typeof appointmentRecord>;
+ export type OperationalAgenda = z.output<typeof operationalAgenda>;
++export type PendingAgendaAttempt = z.output<typeof pendingAgendaAttempt>;
++export type AgendaRecovery = z.output<typeof agendaRecovery>;
+diff --git a/src/lib/admin/agenda-server.ts b/src/lib/admin/agenda-server.ts
+index bcbf924..b587467 100644
+--- a/src/lib/admin/agenda-server.ts
++++ b/src/lib/admin/agenda-server.ts
+@@ -19,6 +19,7 @@ const agendaErrors: Record<string, [number, string]> = {
+   BK014: [422, 'Há muitos registros neste período. Escolha um profissional ou um intervalo menor.'],
+   BK016: [409, 'O profissional está indisponível.'],
+   BK017: [409, 'O horário não atende à antecedência mínima ou ao intervalo da jornada.'],
++  BK018: [409, 'A tentativa anterior foi encerrada durante a verificação. Inicie uma nova operação se necessário.'],
+   '23P01': [409, 'Já existe uma ocupação neste período.'],
+ };
+ 
+diff --git a/src/lib/admin/agenda.ts b/src/lib/admin/agenda.ts
+index f3454ac..f947eb0 100644
+--- a/src/lib/admin/agenda.ts
++++ b/src/lib/admin/agenda.ts
+@@ -49,3 +49,5 @@ export function eventOnDay(record: AppointmentRecord, date: DateKey): VisualEven
+   return { record, date, start, end,
+     reservedStart: minuteInDay(record.reservedStart, date), reservedEnd: minuteInDay(record.reservedEnd, date) };
+ }
++
++export const agendaReference = (id: string) => id.replaceAll('-', '').slice(0, 12);
+diff --git a/src/lib/agendamento/server/database.types.ts b/src/lib/agendamento/server/database.types.ts
+index af347d6..1b9b156 100644
+--- a/src/lib/agendamento/server/database.types.ts
++++ b/src/lib/agendamento/server/database.types.ts
+@@ -24,6 +24,20 @@ isOneToOne: false
+       referencedRelation: "professionals"
+       referencedColumns: ["id"]
+     }
++                  ]
++                },"admin_closed_attempts": {
++                  Row: {
++                    "actor_id": string,"expires_at": string,"key": string
++                  }
++                  ComputedFields: never
++                  Insert: {
++                    "actor_id": string,"expires_at": string,"key": string
++                  }
++                  Update: {
++                    "actor_id"?: string,"expires_at"?: string,"key"?: string
++                  }
++                  Relationships: [
++
+                   ]
+                 },"admin_users": {
+                   Row: {
+@@ -288,6 +302,12 @@ isOneToOne: false
+             "add_block":
+ { Args: { "p_end": string,"p_kind": string,"p_professional": string,"p_start": string }; Returns: string
+                            },
++"agenda_command_v134":
++{ Args: { "p_key": string,"p_payload": Json }; Returns: Json
++                           },
++"agenda_operation_permission":
++{ Args: { "p_operation": string }; Returns: string
++                           },
+ "agenda_scope":
+ { Args: { "p_permission": string,"p_professional"?: string }; Returns: Json
+                            },
+@@ -384,6 +404,12 @@ isOneToOne: false
+ "admin_agenda_read":
+ { Args: { "p_from": string,"p_professional"?: string,"p_search"?: string,"p_status"?: string,"p_through": string }; Returns: Json
+                            },
++"admin_agenda_recover":
++{ Args: { "p_key": string,"p_operation": string,"p_started_at": string }; Returns: Json
++                           },
++"admin_audit_history":
++{ Args: { "p_kind"?: string,"p_operation"?: string,"p_page"?: number,"p_reference"?: string }; Returns: Json
++                           },
+ "admin_audit_recent":
+ { Args: Record<PropertyKey, never>; Returns: Json
+                            },
+diff --git a/supabase/migrations/20261207124401_admin_agenda_recovery_and_audit.sql b/supabase/migrations/20261207124401_admin_agenda_recovery_and_audit.sql
+new file mode 100644
+index 0000000..451adf9
+--- /dev/null
++++ b/supabase/migrations/20261207124401_admin_agenda_recovery_and_audit.sql
+@@ -0,0 +1,119 @@
++-- Recovery and writes share the V12 availability lock. A recovered missing command is sealed
++-- before the browser is allowed to start a new operation.
++create table booking.admin_closed_attempts (
++  actor_id uuid not null references auth.users(id) on delete cascade,
++  key uuid not null,
++  expires_at timestamptz not null,
++  primary key (actor_id, key)
++);
++alter table booking.admin_closed_attempts enable row level security;
++revoke all on booking.admin_closed_attempts from public, anon, authenticated, service_role;
++
++create function booking.agenda_operation_permission(p_operation text)
++returns text language sql immutable set search_path = '' as $$
++  select case p_operation when 'create' then 'agenda.create' when 'confirm' then 'agenda.confirm'
++    when 'cancel' then 'agenda.cancel' when 'move' then 'agenda.reschedule'
++    when 'block' then 'agenda.blocks' when 'unblock' then 'agenda.unblock' end;
++$$;
++revoke all on function booking.agenda_operation_permission(text) from public, anon, authenticated, service_role;
++
++alter function booking_api.admin_agenda_command(uuid,jsonb) set schema booking;
++alter function booking.admin_agenda_command(uuid,jsonb) rename to agenda_command_v134;
++revoke all on function booking.agenda_command_v134(uuid,jsonb) from public, anon, authenticated, service_role;
++
++create function booking_api.admin_agenda_command(p_key uuid, p_payload jsonb)
++returns jsonb language plpgsql security definer set search_path = '' as $$
++declare
++  permission text := booking.agenda_operation_permission(p_payload->>'op');
++begin
++  if p_key is null or permission is null then
++    raise exception using errcode='BK005', message='invalid_command';
++  end if;
++  perform booking.agenda_scope(permission);
++  perform pg_advisory_xact_lock(1212,1);
++  if exists (select 1 from booking.admin_closed_attempts a where a.actor_id=auth.uid() and a.key=p_key) then
++    raise exception using errcode='BK018', message='closed_attempt';
++  end if;
++  return booking.agenda_command_v134(p_key,p_payload);
++end;
++$$;
++
++create function booking_api.admin_agenda_recover(p_key uuid, p_operation text, p_started_at timestamptz)
++returns jsonb language plpgsql security definer set search_path = '' as $$
++declare
++  permission text := booking.agenda_operation_permission(p_operation);
++  actor uuid := auth.uid();
++  record booking.admin_agenda_commands;
++  retention interval;
++begin
++  if p_key is null or permission is null or p_started_at is null or not isfinite(p_started_at) then
++    raise exception using errcode='BK005', message='invalid_recovery';
++  end if;
++  perform booking.agenda_scope(permission);
++  perform pg_advisory_xact_lock(1212,1);
++  perform 1 from booking.admin_users u where u.user_id=actor for share;
++  perform booking.agenda_scope(permission);
++  retention := make_interval(hours => (booking.test_clinic()).idempotency_hours);
++  select * into record from booking.admin_agenda_commands a where a.actor_id=actor and a.key=p_key;
++  if found and record.expires_at > clock_timestamp() then
++    if record.result->>'operation' is distinct from p_operation then
++      raise exception using errcode='BK004', message='idempotency_conflict';
++    end if;
++    perform booking.agenda_scope(permission,record.professional_id);
++    return jsonb_build_object('state','committed','result',record.result);
++  end if;
++  if p_started_at < clock_timestamp() - retention + interval '5 minutes'
++    or p_started_at > clock_timestamp() + interval '5 minutes' then
++    return jsonb_build_object('state','unknown');
++  end if;
++  delete from booking.admin_closed_attempts a where a.actor_id=actor and a.expires_at <= clock_timestamp();
++  insert into booking.admin_closed_attempts(actor_id,key,expires_at)
++  values(actor,p_key,clock_timestamp()+retention+interval '1 day') on conflict do nothing;
++  return jsonb_build_object('state','closed');
++end;
++$$;
++
++create function booking_api.admin_audit_history(p_kind text default 'agenda', p_operation text default '',
++  p_reference text default '', p_page integer default 0)
++returns jsonb language plpgsql stable security definer set search_path = '' as $$
++declare
++  context jsonb := booking_api.admin_context();
++begin
++  if not coalesce((context->'permissoes') ? 'admin.audit',false) then
++    raise exception using errcode='42501', message='admin_access_denied';
++  end if;
++  if p_kind is null or p_kind not in ('agenda','acesso') or p_page is null or p_page not between 0 and 199
++    or length(coalesce(p_reference,''))>12 or (p_reference<>'' and p_reference !~ '^[0-9a-f]{8,12}$')
++    or (p_operation<>'' and booking.agenda_operation_permission(p_operation) is null) then
++    raise exception using errcode='BK005',message='invalid_audit_filter';
++  end if;
++  return (
++    with matches as (
++      select a.id, a.created_at, a.action, a.outcome,
++        left(replace(a.actor_id::text,'-',''),8) as author,
++        a.agenda_details->>'operacao' as operation, a.agenda_details->>'via' as interaction,
++        left(replace(a.agenda_details->>'atendimento','-',''),12) as reference
++      from booking.audit_logs a
++      where ((p_kind='agenda' and a.agenda_details is not null) or (p_kind='acesso' and a.action='admin.access'))
++        and (coalesce(p_operation,'')='' or a.agenda_details->>'operacao'=p_operation)
++        and (coalesce(p_reference,'')='' or starts_with(replace(a.agenda_details->>'atendimento','-',''),p_reference))
++      order by a.created_at desc, a.id desc
++      offset p_page*30 limit 31
++    ), page as (
++      select * from matches order by created_at desc,id desc limit 30
++    )
++    select jsonb_build_object('more',(select count(*) from matches)>30,
++      'rows',coalesce((select jsonb_agg(jsonb_build_object('key',left(replace(p.id::text,'-',''),12),
++        'date',p.created_at,'action',p.action,'operation',p.operation,'author',p.author,
++        'via',p.interaction,'reference',p.reference,'outcome',coalesce(p.outcome,'registrado'))
++          order by p.created_at desc,p.id desc) from page p),'[]'::jsonb))
++  );
++end;
++$$;
++
++revoke all on function booking_api.admin_agenda_command(uuid,jsonb),
++  booking_api.admin_agenda_recover(uuid,text,timestamptz), booking_api.admin_audit_history(text,text,text,integer)
++  from public, anon, authenticated, service_role;
++grant execute on function booking_api.admin_agenda_command(uuid,jsonb),
++  booking_api.admin_agenda_recover(uuid,text,timestamptz), booking_api.admin_audit_history(text,text,text,integer)
++  to authenticated;

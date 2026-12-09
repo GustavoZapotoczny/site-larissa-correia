@@ -1,0 +1,72 @@
+Branch inicial e atual: work
+HEAD inicial e atual: ec5d53f4716a79cc4138cb9a271f8db5151aec62
+Snapshot pré-refinamento: c64b52735428ca31b3adbb0faf3fe8e01c76a295
+Snapshot da V12: 97f8834dded379ef553bfb0d545c95a2d70d3ad2
+Entradas expandidas de status no início: 317
+
+Arquivos adicionados ou modificados (código, scripts e relatórios; evidências listadas no manifesto)
+M	docs/ADMIN-ARCHITECTURE.md
+M	docs/ADMIN-AUTH.md
+M	docs/ADMIN-LOCAL-SETUP.md
+M	docs/ADMIN-MFA.md
+M	docs/ADMIN-PERMISSIONS.md
+M	docs/ADMIN-ROUTES.md
+M	docs/ADMIN-SECURITY.md
+M	docs/ROADMAP-ICON-MANAGEMENT.md
+A	docs/V13-3-1-RELATORIO.md
+M	docs/V13-4-PREPARACAO.md
+M	package-lock.json
+M	package.json
+M	scripts/admin-local-fixtures.mjs
+A	scripts/test-admin-auth-proxy.mjs
+A	scripts/test-admin-refinement.mjs
+M	scripts/test-admin.mjs
+A	scripts/test-booking-db-isolated.mjs
+M	scripts/test-booking-db.mjs
+M	src/app/admin/(protected)/page.tsx
+M	src/app/admin/admin.css
+M	src/app/admin/login/page.tsx
+M	src/app/api/admin/session/[action]/route.ts
+M	src/components/admin/Agenda.tsx
+M	src/components/admin/AuthForms.tsx
+M	src/components/admin/Primitives.tsx
+M	src/components/admin/Shell.tsx
+A	src/lib/admin/agenda-metrics.ts
+A	src/lib/admin/logout.ts
+M	src/lib/admin/navigation.ts
+M	src/lib/admin/permissions.ts
+A	supabase/migrations/20261203000200_admin_clinical_planning.sql
+
+Estatística
+ docs/ADMIN-ARCHITECTURE.md                         |   4 +
+ docs/ADMIN-AUTH.md                                 |   4 +
+ docs/ADMIN-LOCAL-SETUP.md                          |   6 +
+ docs/ADMIN-MFA.md                                  |   4 +
+ docs/ADMIN-PERMISSIONS.md                          |   8 +-
+ docs/ADMIN-ROUTES.md                               |   1 +
+ docs/ADMIN-SECURITY.md                             |   4 +
+ docs/ROADMAP-ICON-MANAGEMENT.md                    |   4 +
+ docs/V13-3-1-RELATORIO.md                          |  65 +++++++++
+ docs/V13-4-PREPARACAO.md                           |   4 +
+ package-lock.json                                  |  39 +-----
+ package.json                                       |  14 +-
+ scripts/admin-local-fixtures.mjs                   |   4 +-
+ scripts/test-admin-auth-proxy.mjs                  |  48 +++++++
+ scripts/test-admin-refinement.mjs                  |  35 +++++
+ scripts/test-admin.mjs                             | 147 +++++++++++++++++++--
+ scripts/test-booking-db-isolated.mjs               |  54 ++++++++
+ scripts/test-booking-db.mjs                        |  31 +++--
+ src/app/admin/(protected)/page.tsx                 |  45 ++++---
+ src/app/admin/admin.css                            |  31 ++++-
+ src/app/admin/login/page.tsx                       |   3 +
+ src/app/api/admin/session/[action]/route.ts        |  12 +-
+ src/components/admin/Agenda.tsx                    | 103 +++++++++++----
+ src/components/admin/AuthForms.tsx                 |   4 +-
+ src/components/admin/Primitives.tsx                |   5 +-
+ src/components/admin/Shell.tsx                     |  27 +++-
+ src/lib/admin/agenda-metrics.ts                    |  11 ++
+ src/lib/admin/logout.ts                            |  14 ++
+ src/lib/admin/navigation.ts                        |   6 +-
+ src/lib/admin/permissions.ts                       |   2 +-
+ .../20261203000200_admin_clinical_planning.sql     |  77 +++++++++++
+ 31 files changed, 697 insertions(+), 119 deletions(-)

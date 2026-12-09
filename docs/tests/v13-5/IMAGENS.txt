@@ -1,0 +1,59 @@
+Comando: OCR e análise de metadados
+Ambiente: capturas e vídeos locais
+Término: 2026-12-07 14:17:25 -03
+Duração: 31 s
+Código: 0
+
+01-recepcao-claro.png · 1540 × 1497
+02-recepcao-escuro.png · 1540 × 1497
+03-aguardando-chegada.png · 1540 × 1605
+04-registrar-chegada.png · 1540 × 1605
+05-na-recepcao.png · 1540 × 1558
+06-tempo-de-espera.png · 1540 × 1558
+07-indicador-atraso.png · 1540 × 3297
+08-iniciar-atendimento.png · 1540 × 1558
+09-em-atendimento.png · 1540 × 1558
+10-concluir-atendimento.png · 1540 × 1558
+11-registrar-saida.png · 1540 × 1850
+12-jornada-completa.png · 1540 × 1790
+13-nao-comparecimento.png · 1540 × 3297
+14-transicao-recusada.png · 1540 × 2454
+15-conflito-simultaneo.png · 1540 × 2573
+16-recepcao-filtrada.png · 1540 × 2454
+17-central-solicitacoes.png · 1540 × 1050
+18-busca-protocolo.png · 1540 × 1050
+19-solicitacao-pendente.png · 1540 × 1050
+20-confirmacao-solicitacao.png · 1540 × 1050
+21-solicitacao-na-agenda.png · 1540 × 1301
+22-remarcacao-central.png · 1540 × 1050
+23-cancelamento-central.png · 1540 × 1050
+24-lista-de-espera.png · 1540 × 1050
+25-formulario-lista.png · 1540 × 1050
+26-entrada-persistida.png · 1540 × 1050
+27-preferencias-lista.png · 1540 × 1050
+28-horario-liberado.png · 1540 × 1050
+29-candidato-compativel.png · 1540 × 1050
+30-painel-encaixes.png · 1540 × 1301
+31-confirmacao-encaixe.png · 1540 × 1301
+32-encaixe-na-agenda.png · 1540 × 1357
+33-entrada-encaixada.png · 1540 × 1050
+34-recusa-encaixe.png · 1540 × 1301
+35-recuperacao.png · 1540 × 1050
+36-historico-lista.png · 1540 × 1050
+37-auditoria-jornada.png · 1540 × 1050
+38-auditoria-encaixe.png · 1540 × 1050
+39-dashboard.png · 1540 × 1336
+40-central-atencao.png · 1540 × 1336
+41-perfil-recepcao.png · 1540 × 1050
+42-perfil-dentista.png · 1540 × 1000
+43-financeiro-negado.png · 1540 × 1000
+44-recepcao-mobile.png · 390 × 2427
+45-solicitacoes-mobile.png · 390 × 8786
+46-lista-mobile.png · 390 × 1970
+47-agenda-preservada.png · 1920 × 1357
+48-arraste.png · 1920 × 1301
+49-documentos-planejado.png · 1540 × 1000
+50-site-publico-preservado.png · 1540 × 4423
+51-producao-bloqueada.png · 1280 × 1666
+apoio-protocolo.png · 1540 × 2230
+52 capturas e 42 quadros checados por OCR e metadados.

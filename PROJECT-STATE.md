@@ -1,0 +1,55 @@
+# ICON Management — estado do projeto
+
+Atualizado em 8 de dezembro de 2026. **V16 — ICON Treatment Plans & Budgets**, em homologação local. A base principal está na V15.1 com 15 migrations. A base isolada da V16 tem 16. A homologação pessoal permanece adiada e produção segue bloqueada.
+
+## Referências de recuperação
+
+- Último snapshot Git: `snapshot/v15-1-pre-v16`, commit `bb443dd014953b6ec4c06d153ef5a86f91aa7bf3`.
+- [Homologação V13.5](docs/V13-5-HOMOLOGACAO-TECNICA.md) · [Consolidação V13.6](docs/V13-6-RELATORIO.md) · [Entrega V14](docs/V14-RELATORIO.md) · [Entrega V15](docs/V15-RELATORIO.md) · [Entrega V15.1](docs/V15-1-RELATORIO.md) · [Entrega V16](docs/V16-RELATORIO.md).
+
+## Implementado e homologado tecnicamente
+
+- Site e painel na mesma aplicação Next.js, com agendamento público fictício e persistência local no Supabase. A disponibilidade e as reservas são compartilhadas com a Agenda Pro.
+- Agenda Pro com drag and drop, bloqueios, remarcação, cancelamento, recuperação de operações e auditoria.
+- Reception Pro com chegada, espera, atendimento, conclusão, saída, faltas e histórico. Central de Solicitações com busca por protocolo, confirmação, remarcação e cancelamento. Smart Waiting List com preferências, sugestões, encaixe e auditoria.
+- Autenticação administrativa com MFA, exigência de AAL2, RLS e permissões por perfil e escopo profissional. O acesso da conta fictícia original foi confirmado no navegador em AAL2 em 7 de dezembro. A rodada seguinte verificou o bloqueio em AAL1 e as RPCs com o contexto administrativo persistido. [Correção de acesso](docs/V13-5-ACESSO-HOMOLOGACAO.md)
+
+- A V13.6 acrescentou correção de horários de jornada com trilha de auditoria e tolerância de falta configurável no PostgreSQL. A migration foi aplicada à base principal. A concessão `reception.correct` foi verificada exclusivamente na conta fictícia autorizada.
+- A V14 acrescentou cadastro, revisão de duplicidade, perfil, histórico e seleção de paciente pela Agenda e Lista de Espera. Os contatos V12 são completados no mesmo registro. O cadastro usa RLS, AAL2, concessões granulares, escopo profissional, versionamento, idempotência e auditoria com dados minimizados.
+
+- A V15 acrescentou prontuário por paciente e profissional, vínculo com atendimentos, anamnese versionada e odontograma FDI. A evolução tem rascunhos, revisão concorrente, finalização e adendos imutáveis. A leitura e a escrita exigem concessão clínica explícita, vínculo assistencial e AAL2.
+
+- A V15.1 acrescentou receituário comum, atestado e declaração de comparecimento e horas, com histórico, revisão, finalização interna, cancelamento, substituição e PDF A4 fictício. A declaração usa a jornada efetiva. A evolução futura e o odontograma de registros finalizados receberam proteções no banco.
+
+- A V16 acrescentou catálogo clínico de procedimentos, planos vinculados à evolução, importação confirmada do odontograma e orçamentos versionados com valores exatos em centavos, aprovação total ou parcial e proposta fictícia em PDF. A aprovação comercial e a realização clínica têm permissões e registros separados.
+
+## Migrations
+
+As 15 migrations históricas tiveram os hashes conferidos. A migration pendente da V15.1 foi aplicada à base principal. A comparação verificou as 23 tabelas existentes, incluindo 507 agendamentos, 244 pacientes, contas e concessões. A 16ª migration foi aplicada na base isolada.
+
+| Identificação | Escopo |
+| --- | --- |
+| `20261202000100`, `20261202000200`, `20261202000300` | Esquema, operações e administração do agendamento V12. |
+| `20261203000100`, `20261203000200` | Fundação administrativa e planejamento clínico. |
+| `20261204172202`, `20261204173215` | Integração da Agenda Pro e identificação para auditoria. |
+| `20261207124401` | Recuperação e auditoria da Agenda. |
+| `20261207142422`, `20261207143934`, `20261207144113` | Recepção e lista de espera, filtros e marcos operacionais. |
+| `20261208130000` | Correção da jornada e tolerância de falta. |
+| `20261208150000` | Cadastro, perfil e vínculos operacionais de pacientes. |
+| `20261208170000` | Prontuário, anamnese, odontograma, permissões e auditoria clínica. |
+| `20261208180000` | Documentos, versões, controle de consulta futura e imutabilidade do odontograma finalizado. |
+| `20261208190000` | Catálogo de procedimentos, planejamento, propostas, decisões comerciais e histórico. |
+
+## Evidências e pendências
+
+- A V13.5 teve 41 cenários individuais aprovados e 19 de 21 execuções completas aprovadas em base isolada. A V13.6 consolidou os fluxos locais.
+- Na V14 passaram lint, TypeScript, build, SQL de pacientes e Recepção e o fluxo de navegador de cadastro com os dois vínculos. Os 507 agendamentos e os dados históricos dos 244 contatos foram verificados na base principal. [Resultados e ressalvas](docs/V14-RELATORIO.md)
+- Homologação pessoal, testes em aparelhos físicos e novo login AAL2 da conta original perante o proprietário permanecem pendentes.
+
+- Homologação pessoal da V15/V15.1, testes em dispositivos físicos e concessões clínicas para contas preexistentes seguem pendentes. A V15.1 requer revisão odontológica e jurídica antes de qualquer uso real. [Escopo e validação](docs/V15-1-RELATORIO.md)
+
+- Homologação pessoal da V16, dispositivos físicos e definição de concessões para contas preexistentes seguem pendentes. [Validação V16](docs/V16-RELATORIO.md)
+
+## Próxima etapa
+
+A etapa autorizada permanece a **V16**, para revisão e homologação local. O avanço para a V17 depende de autorização expressa. A V17.1 é a homologação obrigatória após a V17 e antes da V18. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)

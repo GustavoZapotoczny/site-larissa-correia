@@ -1,0 +1,8 @@
+site-dra-larissa@1.0.0 /workspace/site-larissa-correia
+├─┬ @tailwindcss/postcss@4.3.5
+│ └── postcss@8.5.34 deduped
+├─┬ next@15.5.29
+│ └── postcss@8.5.34 deduped
+├── postcss@8.5.34
+└── zod@4.6.6
+

@@ -1,0 +1,5 @@
+Comando node /tmp/icon-homol-v135/test-grade.mjs
+Passo 15 min · sem horários com sobreposição visual nesta amostra.
+OK passo 30 · alvo descoberto 32 × 37 px
+OK passo 60 · alvo descoberto 32 × 37 px
+OK axe-core: alvos da Agenda Pro com eventos de 15 minutos na grade

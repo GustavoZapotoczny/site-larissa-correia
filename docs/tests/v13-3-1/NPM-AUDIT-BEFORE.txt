@@ -1,0 +1,11 @@
+npm audit --json · código 1 devido à presença de avisos
+Resumo {"info": 0, "low": 0, "moderate": 1, "high": 2, "critical": 0, "total": 3}
+next · moderate · direta · intervalo 9.3.4-canary.0 - 16.3.0-preview.10
+  Dependência: postcss
+postcss · high · transitiva · intervalo <=8.5.22
+  PostCSS has XSS via Unescaped </style> in its CSS Stringify Output · https://github.com/advisories/GHSA-qx2v-qp2m-jg93
+  PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments · https://github.com/advisories/GHSA-6g55-p6wh-862q
+  PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset · https://github.com/advisories/GHSA-fxqj-rqcc-2cmp
+  PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure · https://github.com/advisories/GHSA-r28c-9q8g-f849
+zod · high · direta · intervalo <4.6.6
+  Zod can exhaust memory while validating oversized constrained collections · https://github.com/advisories/GHSA-mrhx-c7xc-m3w5

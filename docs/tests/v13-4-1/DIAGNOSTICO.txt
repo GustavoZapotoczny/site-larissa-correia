@@ -1,0 +1,24 @@
+200 http://127.0.0.1:3550/
+CTA antigo visível
+200 http://127.0.0.1:3550/contato
+CTA antigo visível
+200 http://127.0.0.1:3550/agendamento
+Envio online indisponível
+404 http://127.0.0.1:3550/admin/login
+503 http://127.0.0.1:3550/api/agendamento/servicos
+agenda_fechada
+200 http://127.0.0.1:3553/
+CTA antigo visível
+200 http://127.0.0.1:3553/contato
+CTA antigo visível
+200 http://127.0.0.1:3553/agendamento
+Envio online indisponível
+200 http://127.0.0.1:3553/admin/login
+503 http://127.0.0.1:3553/api/agendamento/servicos
+agenda_fechada
+admin.access:8
+agenda.blocks:2
+agenda.create:6
+agenda.reschedule:17
+agenda.status:5
+agenda.unblock:2

@@ -1,0 +1,89 @@
+ docs/ADMIN-AGENDA-API.md                           |  20 +
+ docs/ADMIN-AGENDA-ARCHITECTURE.md                  |  13 +
+ docs/ADMIN-AGENDA-CONCURRENCY.md                   |   9 +
+ docs/ADMIN-AGENDA-DND.md                           |   7 +
+ docs/ADMIN-AGENDA-RULES.md                         |   9 +
+ docs/ADMIN-AGENDA-SECURITY.md                      |   7 +
+ docs/ADMIN-ARCHITECTURE.md                         |   2 +-
+ docs/ADMIN-LOCAL-SETUP.md                          |   4 +
+ docs/ADMIN-PERMISSIONS.md                          |   6 +-
+ docs/ADMIN-ROUTES.md                               |   8 +-
+ docs/ADMIN-SECURITY.md                             |   4 +
+ docs/BOOKING-RULES.md                              |   4 +
+ docs/DATABASE-SCHEMA.md                            |   4 +
+ docs/ROADMAP-ICON-MANAGEMENT.md                    |   2 +
+ docs/V13-4-RELATORIO.md                            |  77 ++++
+ docs/V13-5-PREPARACAO.md                           |   5 +
+ docs/screenshots/v13-4/01-semanal-claro.png        | Bin 0 -> 194110 bytes
+ docs/screenshots/v13-4/02-semanal-escuro.png       | Bin 0 -> 194863 bytes
+ docs/screenshots/v13-4/03-diaria.png               | Bin 0 -> 169719 bytes
+ docs/screenshots/v13-4/04-mensal.png               | Bin 0 -> 154658 bytes
+ docs/screenshots/v13-4/05-multiprofissional.png    | Bin 0 -> 169719 bytes
+ docs/screenshots/v13-4/06-grade-15-min.png         | Bin 0 -> 177651 bytes
+ docs/screenshots/v13-4/07-grade-60-min.png         | Bin 0 -> 191134 bytes
+ docs/screenshots/v13-4/08-nova-consulta.png        | Bin 0 -> 187703 bytes
+ docs/screenshots/v13-4/09-consulta-90-min.png      | Bin 0 -> 155066 bytes
+ docs/screenshots/v13-4/10-consulta-45-min.png      | Bin 0 -> 169744 bytes
+ docs/screenshots/v13-4/11-recusa-sobreposicao.png  | Bin 0 -> 197513 bytes
+ docs/screenshots/v13-4/12-painel-atendimento.png   | Bin 0 -> 176336 bytes
+ docs/screenshots/v13-4/13-remarcacao-painel.png    | Bin 0 -> 198720 bytes
+ docs/screenshots/v13-4/14-previa-arraste.png       | Bin 0 -> 173745 bytes
+ .../v13-4/15-confirmacao-remarcacao.png            | Bin 0 -> 196437 bytes
+ .../screenshots/v13-4/16-remarcacao-persistida.png | Bin 0 -> 166356 bytes
+ docs/screenshots/v13-4/17-conflito-remarcacao.png  | Bin 0 -> 201613 bytes
+ .../18-arraste-cancelado-origem-preservada.png     | Bin 0 -> 166396 bytes
+ docs/screenshots/v13-4/19-criacao-bloqueio.png     | Bin 0 -> 178435 bytes
+ docs/screenshots/v13-4/20-bloqueio-na-agenda.png   | Bin 0 -> 177522 bytes
+ docs/screenshots/v13-4/21-liberacao-bloqueio.png   | Bin 0 -> 169679 bytes
+ docs/screenshots/v13-4/22-cancelamento.png         | Bin 0 -> 166148 bytes
+ docs/screenshots/v13-4/23-solicitacao-publica.png  | Bin 0 -> 1008831 bytes
+ .../screenshots/v13-4/24-solicitacao-na-agenda.png | Bin 0 -> 189821 bytes
+ .../v13-4/25-confirmacao-administrativa.png        | Bin 0 -> 180145 bytes
+ .../v13-4/26-disponibilidade-atualizada.png        | Bin 0 -> 1086904 bytes
+ docs/screenshots/v13-4/27-auditoria.png            | Bin 0 -> 256457 bytes
+ docs/screenshots/v13-4/28-recepcao.png             | Bin 0 -> 151453 bytes
+ docs/screenshots/v13-4/29-dentista.png             | Bin 0 -> 160775 bytes
+ docs/screenshots/v13-4/30-financeiro-negado.png    | Bin 0 -> 643704 bytes
+ docs/screenshots/v13-4/31-mobile-360.png           | Bin 0 -> 92826 bytes
+ docs/screenshots/v13-4/32-mobile-390.png           | Bin 0 -> 93600 bytes
+ docs/screenshots/v13-4/33-mobile-430.png           | Bin 0 -> 95655 bytes
+ docs/screenshots/v13-4/34-formulario-mobile.png    | Bin 0 -> 62544 bytes
+ docs/screenshots/v13-4/35-painel-mobile.png        | Bin 0 -> 63941 bytes
+ docs/screenshots/v13-4/36-documentos-clinicos.png  | Bin 0 -> 107140 bytes
+ docs/screenshots/v13-4/37-home.png                 | Bin 0 -> 2711564 bytes
+ docs/screenshots/v13-4/38-agendamento-publico.png  | Bin 0 -> 1100045 bytes
+ .../v13-4/39-admin-producao-indisponivel.png       | Bin 0 -> 275695 bytes
+ .../v13-4/40-agendamento-producao-indisponivel.png | Bin 0 -> 967746 bytes
+ docs/screenshots/v13-4/INDICE.md                   |  48 +++
+ docs/screenshots/v13-4/remarcacao-45-min.mp4       | Bin 0 -> 188814 bytes
+ package.json                                       |   5 +-
+ scripts/admin-browser-fixtures.mjs                 | 220 ++++++++++
+ scripts/admin-local-fixtures.mjs                   |   5 +-
+ scripts/agenda-browser-actions.mjs                 |  91 ++++
+ scripts/test-admin-agenda-db.mjs                   | 141 +++++++
+ scripts/test-admin-agenda-time.mjs                 |  40 ++
+ scripts/test-admin.mjs                             | 252 ++---------
+ scripts/test-agenda-dnd.mjs                        | 207 +++++++++
+ scripts/test-agenda-pro.mjs                        | 342 +++++++++++++++
+ scripts/test-booking-db-isolated.mjs               |  15 +-
+ scripts/test-booking-db.mjs                        |   2 +-
+ src/app/admin/(protected)/agenda/page.tsx          |   3 +-
+ src/app/admin/(protected)/auditoria/page.tsx       |   7 +-
+ src/app/admin/(protected)/page.tsx                 |  33 +-
+ src/app/admin/admin.css                            |  23 +-
+ src/app/api/admin/agenda/route.ts                  |  59 ++-
+ src/components/admin/Agenda.tsx                    | 229 +++++-----
+ src/components/admin/AgendaPanel.tsx               | 193 +++++++++
+ src/components/admin/AgendaTimeline.tsx            | 133 ++++++
+ src/components/admin/Shell.tsx                     |   4 +-
+ src/components/admin/useAgendaData.ts              |  84 ++++
+ src/lib/admin/agenda-contract.ts                   |  60 +++
+ src/lib/admin/agenda-metrics.ts                    |   4 +-
+ src/lib/admin/agenda-server.ts                     |  30 ++
+ src/lib/admin/agenda.ts                            |  68 ++-
+ src/lib/admin/permissions.ts                       |   1 +
+ src/lib/agendamento/server/database.types.ts       |  57 ++-
+ .../20261204172202_admin_agenda_integration.sql    | 463 +++++++++++++++++++++
+ .../20261204173215_admin_agenda_audit_binding.sql  | 196 +++++++++
+ supabase/seed.sql                                  |   8 +
+ 88 files changed, 2752 insertions(+), 452 deletions(-)

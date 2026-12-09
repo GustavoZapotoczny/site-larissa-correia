@@ -1,0 +1,52 @@
+> site-dra-larissa@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 21.7s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/35) ...
+   Generating static pages (8/35)
+   Generating static pages (17/35)
+   Generating static pages (26/35)
+ ✓ Generating static pages (35/35)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                     Size  First Load JS
+┌ ○ /                                        2.54 kB         165 kB
+├ ○ /_not-found                                137 B         103 kB
+├ ƒ /agendamento                             24.4 kB         136 kB
+├ ƒ /api/agendamento/disponibilidade           137 B         103 kB
+├ ƒ /api/agendamento/servicos                  137 B         103 kB
+├ ƒ /api/agendamento/solicitacoes              137 B         103 kB
+├ ○ /blog                                    2.99 kB         152 kB
+├ ● /blog/[slug]                               175 B         112 kB
+├ ○ /contato                                 3.67 kB         161 kB
+├ ○ /icon.svg                                    0 B            0 B
+├ ○ /molar-3d                                  206 B         145 kB
+├ ○ /simulador                               8.62 kB         120 kB
+├ ● /simulador/modelo/[asset]                  137 B         103 kB
+├   ├ /simulador/modelo/libheif-bundle.mjs
+├   ├ /simulador/modelo/heif-worker.js
+├   ├ /simulador/modelo/face_mesh.js
+├   └ [+8 more paths]
+├ ○ /sitemap.xml                               137 B         103 kB
+├ ○ /sobre                                   4.08 kB         161 kB
+├ ○ /tratamentos                             2.68 kB         151 kB
+└ ● /tratamentos/[slug]                        175 B         112 kB
+    ├ /tratamentos/clareamento-dental
+    ├ /tratamentos/implantes-dentarios
+    ├ /tratamentos/ortodontia-e-alinhadores
+    └ [+9 more paths]
++ First Load JS shared by all                 103 kB
+  ├ chunks/635-ddcceaf86e7b3fbb.js           46.4 kB
+  ├ chunks/ae406437-3846745c8b08b1d7.js      54.2 kB
+  └ other shared chunks (total)              2.12 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand

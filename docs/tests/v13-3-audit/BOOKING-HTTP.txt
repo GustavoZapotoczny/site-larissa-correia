@@ -1,0 +1,9 @@
+> site-dra-larissa@1.0.0 test:booking:http
+> node scripts/test-booking-http.mjs
+
+OK registro HTTP real em 625 ms (Next desenvolvimento + PostgreSQL local)
+OK resposta de idempotência, conflito, indisponibilidade pós-gravação e minimização HTTP
+OK parâmetros malformados, adulteração de status/duração/profissional, origem, tipo e limite de corpo incluso streaming
+Disponibilidade local aquecida (12 requisições) p50 36 ms · p95 51 ms
+OK gateway Supabase com chave publicável, JWT authenticated de teste e chave secreta local
+OK endpoints bloqueados na build de produção mesmo com flags de teste/demonstração definidas

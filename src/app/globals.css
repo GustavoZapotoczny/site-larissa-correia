@@ -250,21 +250,10 @@ button, summary { cursor: pointer; }
 .step-progress-fill { box-shadow: 0 0 8px #ffbd8f; }
 .steps p { max-width: 23ch; margin-inline: auto; }
 .steps h3 { font-size: 1.12rem; }
-.about-layout, .simulator-layout { align-items: center; }
-.portrait-arch {
-  width: min(100%, 350px);
-  margin-inline: auto;
-  min-height: 363px;
-  display: grid;
-  place-content: center;
-  gap: 1rem;
-  text-align: center;
-  border: 1px solid #e8d9ca;
-  border-radius: 48% 48% 22px 22px / 43% 43% 22px 22px;
-  box-shadow: inset 0 0 0 8px #fff8, 0 20px 48px -34px #625244a0;
-}
-.about-credentials { padding-left: 17px; border-left: 1px solid #b4a592; }
-.about-copy > .button { margin-top: 20px; }
+.simulator-layout { align-items: center; }
+
+
+
 .simulator-layout > div:first-child { max-width: 510px; }
 .simulator-layout .button { margin-top: 23px; }
 .simulator-visual { display: grid; place-items: center; position: relative; isolation: isolate; }
@@ -337,8 +326,8 @@ button, summary { cursor: pointer; }
   .treatment-card strong { font-size: .93rem; overflow-wrap: anywhere; }
   .step-progress { width: 2px; height: auto; }
   .steps p { max-width: none; margin-inline: 0; }
-  .about-layout { grid-template-columns: 1fr; }
-  .portrait-arch { grid-row: 2; min-height: 250px; width: min(100%, 258px); }
+
+
   .simulator-visual { min-height: 265px; }
   .footer-grid { gap: 24px 13px; }
   .footer-grid > :first-child { grid-column: 1 / -1; }
@@ -348,7 +337,7 @@ button, summary { cursor: pointer; }
   .faq-items details::details-content { transition: none; }
 }
 
-/* ICON Smile Studio */
+/* ICON Smile Clinic */
 :root { --header-height: 88px; }
 body { background: var(--porcelana); }
 h1, h2, h3 { font-weight: 550; letter-spacing: -.038em; }
@@ -412,12 +401,11 @@ h2 { font-size: clamp(2.35rem, 4vw, 3.9rem); line-height: .92; color: var(--cast
 .simulator-layout .simulator-actions .button { margin: 0; }
 .simulator-actions span { padding: 6px 11px; font-size: .85rem; color: #593c19; background: #eddbc0; border-radius: 20px; }
 
-.about { background: radial-gradient(ellipse at 77% 64%, #ead9c1, transparent 62%), var(--porcelana); }
-.about-layout { grid-template-columns: 1fr 1fr; }
-.portrait-arch { grid-column: 2; grid-row: 1; color: #795525; border-color: #dec5a1; background: radial-gradient(ellipse at 55% 35%, #fffdf7, #eee0c9 62%, #dac09d); }
-.portrait-arch svg { margin-inline: auto; stroke-width: 1; }
-.about-copy { grid-column: 1; grid-row: 1; }
-.about-credentials { border-color: #9a815b; }
+
+
+
+
+
 .faq-items details { background: #fffdf8; border-color: #e2d5c2; }
 .faq-items summary { color: var(--castanho); }
 .faq-toggle { color: #6d4a20; background: #efe3d0; }
@@ -451,11 +439,11 @@ h2 { font-size: clamp(2.35rem, 4vw, 3.9rem); line-height: .92; color: var(--cast
   .hero-visual { --tooth-center: 50%; --tooth-height: clamp(182px, 48vw, 210px); }
   .light-orbit { left: 11%; width: 79%; }
   .shade-control { left: auto; bottom: auto; }
-  .simulator-layout, .about-layout { grid-template-columns: 1fr; gap: 0; }
+  .simulator-layout { grid-template-columns: 1fr; gap: 0; }
   .simulator-layout > div:first-child { grid-column: 1; grid-row: 1; padding-block: 35px 18px; }
   .simulator-visual { grid-row: 2; min-height: 234px; margin-bottom: 23px; border-radius: 17px; }
-  .about-layout { gap: 27px; }
-  .portrait-arch { grid-column: 1; grid-row: 2; }
+
+
   .footer .brand { width: 153px; }
 }
 

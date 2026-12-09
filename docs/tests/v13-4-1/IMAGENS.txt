@@ -1,0 +1,30 @@
+Nome, duração e código de saída
+IMAGENS	11 s	0
+
+01-home-cta.png · 1440 × 4305 · metadados e OCR verificados
+02-contato-integrado.png · 1440 × 2639 · metadados e OCR verificados
+03-servico.png · 1440 × 2378 · metadados e OCR verificados
+04-calendario.png · 1440 × 2470 · metadados e OCR verificados
+05-horarios.png · 1440 × 2378 · metadados e OCR verificados
+06-pre-cadastro.png · 1440 × 2580 · metadados e OCR verificados
+07-revisao.png · 1440 × 2563 · metadados e OCR verificados
+08-protocolo.png · 1440 × 2190 · metadados e OCR verificados
+09-solicitacao-na-agenda.png · 1440 × 1301 · metadados e OCR verificados
+10-origem-publica.png · 1440 × 1301 · metadados e OCR verificados
+11-confirmacao.png · 1440 × 1301 · metadados e OCR verificados
+12-confirmada.png · 1440 × 1357 · metadados e OCR verificados
+13-consulta-administrativa.png · 1440 × 1357 · metadados e OCR verificados
+14-disponibilidade-apos-criacao.png · 1440 × 2378 · metadados e OCR verificados
+15-bloqueio.png · 1440 × 1357 · metadados e OCR verificados
+16-disponibilidade-apos-bloqueio.png · 1440 × 2378 · metadados e OCR verificados
+17-liberacao.png · 1440 × 1357 · metadados e OCR verificados
+18-sincronia-abas.png · 1440 × 1301 · metadados e OCR verificados
+19-auditoria.png · 1440 × 1030 · metadados e OCR verificados
+20-arraste.png · 1920 × 1301 · metadados e OCR verificados
+21-apos-dez-remarcacoes.png · 1920 × 1357 · metadados e OCR verificados
+22-recuperacao.png · 1440 × 1357 · metadados e OCR verificados
+23-documentos-clinicos.png · 1440 × 1030 · metadados e OCR verificados
+24-agenda-mobile.png · 390 × 1396 · metadados e OCR verificados
+25-producao-bloqueada.png · 1440 × 1767 · metadados e OCR verificados
+35 quadros dos vídeos conferidos por OCR.
+Evidências fictícias. Escopo visual sem telas de MFA, QR Codes ou credenciais.

@@ -1,0 +1,3 @@
+OK 44 chunks públicos sem chave moderna ou legada, variáveis privilegiadas ou SDK Supabase.
+Chunks JS diretos da Home antes/depois: 11 11
+OK produção sem formulário no HTML e sem adaptador demonstrativo nos scripts referenciados.

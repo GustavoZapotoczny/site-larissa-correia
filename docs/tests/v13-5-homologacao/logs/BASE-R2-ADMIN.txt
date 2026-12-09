@@ -1,0 +1,23 @@
+Comando npm run test:admin
+
+> site-dra-larissa@1.0.0 test:admin
+> node scripts/test-admin.mjs
+
+OK axe-core: login desktop
+OK login válido/inválido, CSRF, inativos, sem perfil, redirecionamento local, AAL1, matrícula reiniciada e AAL2 com auditoria real
+OK axe-core: visão executiva clara
+OK axe-core: visão executiva escura
+OK axe-core: Agenda Pro semanal
+OK temas persistentes, notificações, foco/Escape, menu persistente e Agenda Pro com visualizações, proporções, busca e intervalos
+OK quatro perfis reais; controles por rota, API, profissional e papel; user_metadata não elevou permissões
+OK largura 360 px, movimento reduzido, grade em 583 px
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at file:///workspace/site-larissa-correia/scripts/test-admin.mjs:306:14
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

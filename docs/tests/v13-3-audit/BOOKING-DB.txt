@@ -1,0 +1,31 @@
+> site-dra-larissa@1.0.0 test:booking:db
+> node scripts/test-booking-db.mjs
+
+OK migrations, tabela privada, RLS, índices e restrição GiST
+OK grants de anon e authenticated e políticas RLS efetivas
+OK fuso de São Paulo, antecedência, horizonte, pausa, feriado, bloqueio, duração e preparo
+OK dados mínimos, FKs e rollback depois do contato, pedido e evento
+OK 20 conexões PostgreSQL simultâneas na barreira → 1 gravação, 19 conflitos, 0 órfãos (1406 ms com barreira)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: ERROR:  BK003
+
+3 !== 0
+
+    at query (file:///workspace/site-larissa-correia/scripts/test-booking-db.mjs:24:10)
+    at asService (file:///workspace/site-larissa-correia/scripts/test-booking-db.mjs:101:10)
+    at file:///workspace/site-larissa-correia/scripts/test-booking-db.mjs:215:27
+    at check (file:///workspace/site-larissa-correia/scripts/test-booking-db.mjs:36:3)
+    at file:///workspace/site-larissa-correia/scripts/test-booking-db.mjs:213:1
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

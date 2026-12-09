@@ -1,0 +1,30 @@
+OK migrations, tabela privada, RLS, índices e restrição GiST
+OK grants de anon e authenticated e políticas RLS efetivas
+OK fuso de São Paulo, antecedência, horizonte, pausa, feriado, bloqueio, duração e preparo
+OK dados mínimos, FKs e rollback depois do contato, pedido e evento
+OK 20 conexões PostgreSQL simultâneas na barreira → 1 gravação, 19 conflitos, 0 órfãos (860 ms com barreira)
+OK sobreposição parcial, horários contíguos e telefone compartilhado
+OK 20 reenvios concorrentes + repetição sequencial após resposta descartada → um protocolo e uma gravação; corpo alterado rejeitado
+OK intervalo de preparo e finalização ocupa capacidade
+OK 3 conexões disputaram horário com dois profissionais compatíveis → 2 recursos distintos e 1 conflito
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'4' !== '3'
+
+    at file:///workspace/site-larissa-correia/scripts/test-booking-db.mjs:264:10
+    at check (file:///workspace/site-larissa-correia/scripts/test-booking-db.mjs:36:3)
+    at file:///workspace/site-larissa-correia/scripts/test-booking-db.mjs:247:1
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '4',
+  expected: '3',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

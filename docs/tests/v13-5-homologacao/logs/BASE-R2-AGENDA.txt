@@ -1,0 +1,48 @@
+Comando npm run test:admin:agenda
+
+> site-dra-larissa@1.0.0 test:admin:agenda
+> node scripts/test-agenda-pro.mjs
+
+OK criação na interface, proporções 90:45, sobreposição recusada e remarcação pelo painel.
+OK gesto de arraste persistido 1/10 com referência estável.
+OK gesto de arraste persistido 2/10 com referência estável.
+OK gesto de arraste persistido 3/10 com referência estável.
+OK gesto de arraste persistido 4/10 com referência estável.
+OK gesto de arraste persistido 5/10 com referência estável.
+OK gesto de arraste persistido 6/10 com referência estável.
+OK gesto de arraste persistido 7/10 com referência estável.
+OK gesto de arraste persistido 8/10 com referência estável.
+OK gesto de arraste persistido 9/10 com referência estável.
+OK gesto de arraste persistido 10/10 com referência estável.
+OK prévia de destino ocupado e recusa da remarcação por arraste.
+OK recarga, atualização entre sessões, cancelamento do arraste, disputa posterior ao painel e preservação da origem.
+OK bloqueio e liberação alteram disponibilidade pública. Cancelamento mantém histórico.
+OK fluxo público, vínculo pelo protocolo, confirmação administrativa e vaga retirada da oferta.
+OK largura 360, sem exceder a viewport.
+OK axe-core: Agenda Pro a 390 px
+OK largura 390, sem exceder a viewport.
+OK largura 430, sem exceder a viewport.
+OK largura 768, sem exceder a viewport.
+OK largura 1280, sem exceder a viewport.
+AssertionError [ERR_ASSERTION]: Agenda Pro a 1440 px
++ actual - expected
+
++ [
++   {
++     id: 'target-size',
++     targets: [
++       [
++         '.adm-cal-track[data-date="2026-12-08"]:nth-child(15) > .adm-cal-cell[data-break="false"]:nth-child(33) > button[type="button"]'
++       ]
++     ]
++   }
++ ]
+- []
+
+    at axe (file:///workspace/site-larissa-correia/scripts/admin-browser-fixtures.mjs:219:10)
+    at async file:///workspace/site-larissa-correia/scripts/test-agenda-pro.mjs:326:25
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -25,7 +25,7 @@ export type Tratamento = {
   faq: readonly [Pergunta, Pergunta];
 };
 
-export const notaRevisao = 'Conteúdo informativo sujeito à revisão da Dra. Larissa Andrade. Confirme a disponibilidade do procedimento com a clínica.';
+export const notaRevisao = 'Conteúdo informativo sujeito à revisão da responsável técnica. Confirme a disponibilidade do procedimento com a clínica.';
 export const tratamentos: readonly Tratamento[] = [
   {
     slug: 'clareamento-dental', nome: 'Clareamento dental', categoria: 'estetica',

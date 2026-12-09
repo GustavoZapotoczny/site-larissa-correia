@@ -1,0 +1,7 @@
+Comando: node scripts/test-agenda-stacking.mjs
+Ambiente: Chromium, cancelamento e reserva sobrepostos
+Término: 2026-12-07 14:20:24 -03
+Duração: 16 s
+Código: 0
+
+OK clique abre reserva ativa sobreposta ao cancelamento. Filtro mantém a consulta ao histórico pelo mouse e teclado.

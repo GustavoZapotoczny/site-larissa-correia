@@ -1,0 +1,14 @@
+> site-dra-larissa@1.0.0 test:admin
+> node scripts/test-admin.mjs
+
+OK axe-core: login desktop
+OK login válido/inválido, CSRF, inativos, sem perfil, redirecionamento local, AAL1, matrícula reiniciada e AAL2 com auditoria real
+OK axe-core: visão executiva clara
+OK axe-core: visão executiva escura
+OK axe-core: Agenda Pro semanal
+OK temas persistentes, notificações, foco/Escape, menu persistente e Agenda Pro com visualizações, proporções, busca e intervalos
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: 'Notificações' }).getByText('Nenhuma notificação', { exact: true }) to be visible
+
+    at /workspace/site-larissa-correia/scripts/test-admin.mjs:335:76

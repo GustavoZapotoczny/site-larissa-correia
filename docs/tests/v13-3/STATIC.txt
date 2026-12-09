@@ -1,0 +1,3 @@
+Execução após o ajuste responsivo.
+OK npm run lint (status 0)
+OK npx tsc --noEmit (status 0)

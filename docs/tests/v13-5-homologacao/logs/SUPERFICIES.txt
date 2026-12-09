@@ -1,0 +1,30 @@
+Comando npm run test:admin:reception-surfaces
+
+> site-dra-larissa@1.0.0 test:admin:reception-surfaces
+> node scripts/test-reception-surfaces.mjs
+
+Captura 07-indicador-atraso · /admin/recepcao
+Captura 13-nao-comparecimento · /admin/recepcao
+Captura 15-conflito-simultaneo · /admin/recepcao
+Captura 16-recepcao-filtrada · /admin/recepcao
+Captura 14-transicao-recusada · /admin/recepcao
+Captura 39-dashboard · /admin
+Captura 40-central-atencao · /admin
+Captura 49-documentos-planejado · /admin/documentos-clinicos
+Captura 42-perfil-dentista · /admin/recepcao
+Captura 43-financeiro-negado · /admin/acesso-negado
+OK axe-core: reception 390 px
+Captura 44-recepcao-mobile · /admin/recepcao
+OK axe-core: reception 1440 px
+OK axe-core: requests 390 px
+Captura 45-solicitacoes-mobile · /admin/solicitacoes
+OK axe-core: requests 1440 px
+OK axe-core: waiting 390 px
+Captura 46-lista-mobile · /admin/lista-de-espera
+OK axe-core: waiting 1440 px
+OK falta, atraso, recusa de transição, capacidade do profissional, outra aba, perfis, teclado e sete larguras por módulo.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

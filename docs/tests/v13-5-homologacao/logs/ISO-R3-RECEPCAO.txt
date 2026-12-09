@@ -1,0 +1,34 @@
+Comando npm run test:admin:reception
+
+> site-dra-larissa@1.0.0 test:admin:reception
+> node scripts/test-reception-browser.mjs
+
+Captura 01-recepcao-claro · /admin/recepcao
+Captura 02-recepcao-escuro · /admin/recepcao
+Captura 41-perfil-recepcao · /admin/recepcao
+OK login AAL2, proteção antes da hidratação, acesso anônimo negado e temas.
+Captura 50-site-publico-preservado · /
+Captura apoio-protocolo · /agendamento
+Captura 17-central-solicitacoes · /admin/solicitacoes
+Captura 18-busca-protocolo · /admin/solicitacoes
+Captura 19-solicitacao-pendente · /admin/solicitacoes
+Captura 20-confirmacao-solicitacao · /admin/solicitacoes
+Captura 21-solicitacao-na-agenda · /admin/agenda
+Captura 03-aguardando-chegada · /admin/recepcao
+Captura 04-registrar-chegada · /admin/recepcao
+Recepção atualizada na sessão independente em 8446 ms.
+Captura 05-na-recepcao · /admin/recepcao
+Captura 06-tempo-de-espera · /admin/recepcao
+Captura 08-iniciar-atendimento · /admin/recepcao
+Captura 09-em-atendimento · /admin/recepcao
+Captura 10-concluir-atendimento · /admin/recepcao
+Captura 11-registrar-saida · /admin/recepcao
+Captura 12-jornada-completa · /admin/recepcao
+Captura 37-auditoria-jornada · /admin/auditoria
+OK jornada completa e persistida com perfil Administrador.
+OK jornada completa e persistida com perfil Recepção.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

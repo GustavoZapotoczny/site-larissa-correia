@@ -1,0 +1,27 @@
+
+> site-dra-larissa@1.0.0 test:admin:integrated
+> node scripts/test-integrated-reliability.mjs
+
+Captura 01-home-cta · http://127.0.0.1:3560/
+Captura 02-contato-integrado · http://127.0.0.1:3560/contato
+Captura 03-servico · http://127.0.0.1:3560/agendamento
+Captura 04-calendario · http://127.0.0.1:3560/agendamento
+Captura 05-horarios · http://127.0.0.1:3560/agendamento
+Captura 06-pre-cadastro · http://127.0.0.1:3560/agendamento
+Captura 07-revisao · http://127.0.0.1:3560/agendamento
+Captura 08-protocolo · http://127.0.0.1:3560/agendamento
+OK credenciais ficam fora da URL mesmo antes da hidratação do login.
+Captura 09-solicitacao-na-agenda · http://127.0.0.1:3560/admin/agenda
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'da647a0f349e'
+- '[protocolo fictício suprimido]'
+
+    at confirmPublic (file:///workspace/site-larissa-correia/scripts/test-integrated-reliability.mjs:170:10)
+    at async file:///workspace/site-larissa-correia/scripts/test-integrated-reliability.mjs:225:3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

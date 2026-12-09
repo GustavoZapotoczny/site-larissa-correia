@@ -1,0 +1,26 @@
+Execuções locais da V13.3.1 Etapa A
+Verificação	Tempo	Código
+
+LINT	11 s	0
+TS	8 s	0
+BUILD	47 s	0
+BUILD-V12	47 s	0
+ADMIN-CONFIG	3 s	0
+ADMIN	135 s	1
+ADMIN-RETEST	89 s	0
+BOOKING-CONFIG	3 s	0
+BOOKING-DB	17 s	1
+BOOKING-HTTP	5 s	0
+BOOKING-BROWSER	99 s	0
+DB-CATALOGO	0 s	0
+BUNDLES	1 s	0
+MIGRATIONS	<2 s	0
+PUBLIC	26 s	0
+VISUAL-FINAL	31 s	0
+AUTH-ESCOPO	8 s	0
+NPM-AUDIT	6 s	1
+
+ADMIN: timeout inicial. ADMIN-RETEST: conclusão sem alterações na aplicação.
+BOOKING-DB: falha BK003 no caso contíguo. As linhas anteriores no log registram as asserções executadas.
+VISUAL-FINAL: coleta suplementar concluída após corrigir o coletor ao encontrar página inexistente com resposta em streaming.
+AUTH-ESCOPO: ajuste exclusivo em conta de teste e sua posterior remoção.

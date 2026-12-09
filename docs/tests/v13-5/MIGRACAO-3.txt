@@ -1,0 +1,4 @@
+Warning: --local isn't needed (local is the default) and will be removed in v4
+Target: local stack (127.0.0.1:54322)
+Applying migration 20261207144113_reception_milestones_and_waiting_receipts.sql...
+{"applied":["/workspace/site-larissa-correia/supabase/migrations/20261207144113_reception_milestones_and_waiting_receipts.sql"],"message":"Migrations applied","target":{"kind":"local","host":"127.0.0.1","port":54322}}

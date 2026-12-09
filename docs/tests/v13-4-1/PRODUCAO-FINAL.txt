@@ -1,0 +1,5 @@
+Nome, duração e código de saída
+PRODUCAO-FINAL	3 s	0
+
+curl: (7) Failed to connect to 127.0.0.1 port 3563 after 1 ms: Could not connect to server
+Build final com flags de teste ativas · Contato 200 · login 404 · API administrativa 404 · envio público 503

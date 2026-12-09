@@ -1,0 +1,21 @@
+Comando: npm run test:booking:db -- --reception
+Ambiente: disputas de encaixe, desvinculação e cancelamento concorrente
+Término: 2026-12-07 14:22:31 -03
+Duração: 27 s
+Código: 0
+
+
+> site-dra-larissa@1.0.0 test:booking:db
+> node scripts/test-booking-db-isolated.mjs --reception
+
+Base isolada com seed original.
+OK jornada persistente, horário de servidor, saída excepcional, faltas, autorização, concorrência, rejeição de edição implícita e auditoria.
+OK lista, preferências, ordem, duração e preparo, atomicidade, histórico, recuperação e 20 conexões concorrentes.
+OK conflito encaixe × site, encaixe simultâneo da mesma entrada e alteração de preferências com versão antiga.
+Volume isolado de 1.000 entradas adicionais. Dez leituras paginadas via docker exec + psql. Mediana 98 ms e máxima 406 ms. Inclui o custo do processo local.
+OK encaixe × consulta administrativa, encerramento concorrente, profissional desativado e tentativa de cancelar durante início.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

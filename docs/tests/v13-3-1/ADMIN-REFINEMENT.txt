@@ -1,0 +1,13 @@
+> site-dra-larissa@1.0.0 test:admin:refinement
+> node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-admin-refinement.mjs
+
+✔ indicadores excluem bloqueios, cancelamentos e faltas e mantêm solicitações da janela (1.417829ms)
+✔ logout só confirma revogação com confirmação de Auth (0.39287ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.612946

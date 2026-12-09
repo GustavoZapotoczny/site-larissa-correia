@@ -1,0 +1,26 @@
+Comando: npm run test:booking:db -- --reception --with-history
+Ambiente: PostgreSQL descartável com solicitação preexistente e volume sintético
+Término: 2026-12-07 14:09:19 -03
+Duração: 59 s
+Código: 0
+
+
+> site-dra-larissa@1.0.0 test:booking:db
+> node scripts/test-booking-db-isolated.mjs --reception --with-history
+
+  ?column?  
+------------
+ solicitado
+(1 row)
+
+Migrations administrativas aplicadas sobre solicitações históricas, com preenchimento dos IDs lógicos.
+Base isolada com ocupação sintética preexistente.
+OK jornada persistente, horário de servidor, saída excepcional, faltas, autorização, concorrência, rejeição de edição implícita e auditoria.
+OK lista, preferências, ordem, duração e preparo, atomicidade, histórico, recuperação e 20 conexões concorrentes.
+OK conflito encaixe × site, encaixe simultâneo da mesma entrada e alteração de preferências com versão antiga.
+Volume isolado de 1.000 entradas adicionais. Dez leituras paginadas via docker exec + psql. Mediana 379 ms e máxima 632 ms. Inclui o custo do processo local.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

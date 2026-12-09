@@ -1,0 +1,26 @@
+
+> site-dra-larissa@1.0.0 test:booking:browser
+> node scripts/test-booking-browser.mjs
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "http://127.0.0.1:3560/agendamento?tratamento=clareamento-dental", waiting until "load"
+
+    at open (/tmp/icon-v135/public-tests/scripts/test-booking-browser.mjs:62:28)
+    at /tmp/icon-v135/public-tests/scripts/test-booking-browser.mjs:102:9 {
+  log: [
+    '  - navigating to "http://127.0.0.1:3560/agendamento?tratamento=clareamento-dental", waiting until "load"'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

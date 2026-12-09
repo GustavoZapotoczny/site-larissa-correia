@@ -1,0 +1,8 @@
+Comando node /tmp/icon-homol-v135/test-foco.mjs
+OK retorno de foco 1/6 sintético · 103 ms. 5253ms GET emissão → 5253ms primeiro GET retido antes do servidor → 5950ms alternância solicitada → 5964ms foco emulado → 5964ms GET cancelado → 5964ms GET emissão → 6052ms GET status 200
+FALHA nativo 1603ms GET emissão → 1603ms primeiro GET retido antes do servidor → 2283ms alternância solicitada → 6522ms GET cancelado · page.waitForResponse: Timeout 6500ms exceeded while waiting for event "response"
+OK retorno de foco 3/6 sintético · 91 ms. 1564ms GET emissão → 1564ms primeiro GET retido antes do servidor → 2221ms alternância solicitada → 2249ms foco emulado → 2251ms GET cancelado → 2252ms GET emissão → 2311ms GET status 200
+FALHA nativo 1680ms GET emissão → 1680ms primeiro GET retido antes do servidor → 2377ms alternância solicitada → 6546ms GET cancelado · page.waitForResponse: Timeout 6500ms exceeded while waiting for event "response"
+OK retorno de foco 5/6 sintético · 211 ms. 3352ms GET emissão → 3352ms primeiro GET retido antes do servidor → 4048ms alternância solicitada → 4119ms foco emulado → 4135ms GET cancelado → 4135ms GET emissão → 4256ms GET status 200
+FALHA nativo 2187ms GET emissão → 2187ms primeiro GET retido antes do servidor → 2883ms alternância solicitada → 7050ms GET cancelado · page.waitForResponse: Timeout 6500ms exceeded while waiting for event "response"
+Prazos observados (ms) · 103, 91, 211

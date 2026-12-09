@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 const paths: Record<string, ReactNode> = {
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></>,
+  clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></>,
   play: <><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></>,
   arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>,
   tooth: <path d="M12 4C8 1 3 3 3 8c0 4 2 5 3 10 .6 3 2.2 4 3 1l1.1-4.3c.7-2.3 3.1-2.3 3.8 0L15 19c.8 3 2.4 2 3-1 1-5 3-6 3-10 0-5-5-7-9-4Zm0 0c.7.5 1.5.8 2.5.9"/>,
@@ -11,7 +13,12 @@ const paths: Record<string, ReactNode> = {
   plan: <><rect x="6" y="4" width="14" height="17" rx="2"/><path d="M10 4V2h6v2M10 10h6m-6 4h6m-6 4h4"/></>,
   check: <><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></>,
   menu: <path d="M4 6h16M4 12h16M4 18h16"/>,
-  profile: <path d="M4 21c.4-3.4 1.5-5.6 4.4-6.3m11.6 6.3c-.4-3.4-1.5-5.6-4.4-6.3m-7.2 0c.6-.3.9-.7 1-1.4-1-.8-1.6-2.1-1.6-3.7V7.3a4.2 4.2 0 0 1 8.4 0v2.3c0 1.6-.6 2.9-1.6 3.7.1.7.4 1.1 1 1.4m-7.2 0 3.6 6.3 3.6-6.3"/>,
+  phone: <path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2-2-5Z"/>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
+  instagram: <><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></>,
+  pin: <><path d="M20 10c0 5.4-8 11-8 11S4 15.4 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></>,
+  chevron: <path d="m9 5 7 7-7 7"/>,
+  search: <><circle cx="10.9" cy="10.9" r="6.5"/><path d="m16 16 4 4"/></>,
   photo: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m4 17 5-5 4 4 3-3 5 5"/><circle cx="8" cy="8" r="1"/></>,
   upload: <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/>,
   trash: <><path d="M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14m-8 4v6m4-6v6"/></>,

@@ -1,0 +1,21 @@
+Comando: npm run test:booking:http
+Ambiente: desenvolvimento e produção local
+Término: 2026-12-07 11:42:23 -03
+Duração: 26 s
+Código: 0
+
+
+> site-dra-larissa@1.0.0 test:booking:http
+> node scripts/test-booking-http.mjs
+
+OK registro HTTP real em 2965 ms (Next desenvolvimento + PostgreSQL local)
+OK resposta de idempotência, conflito, indisponibilidade pós-gravação e minimização HTTP
+OK parâmetros malformados, adulteração de status/duração/profissional, origem, tipo e limite de corpo incluso streaming
+Disponibilidade local aquecida (12 requisições) p50 152 ms · p95 347 ms
+OK gateway Supabase com chave publicável, JWT authenticated de teste e chave secreta local
+OK endpoints bloqueados na build de produção mesmo com flags de teste/demonstração definidas
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

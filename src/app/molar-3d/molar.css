@@ -1,0 +1,24 @@
+.molar-study {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linha);
+  background: var(--porcelana);
+  color: var(--tinta);
+  font-size: .9rem;
+}
+.molar-study .frame { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 15px; }
+.molar-study a { margin-left: auto; padding-block: 10px; text-decoration: underline; color: var(--dourado-texto); }
+.molar-slot.tooth-display { z-index: 1; filter: none; }
+.molar-viewport { width: 100%; height: 100%; pointer-events: none; }
+.molar-viewport[data-state='ready'] { pointer-events: auto; cursor: grab; touch-action: pan-y; }
+.molar-viewport[data-state='ready']:active { cursor: grabbing; }
+.molar-viewport > div { touch-action: pan-y !important; }
+.molar-still-hidden { opacity: 0; }
+.molar-fallback-message {
+  display: none; position: absolute; inset: auto 0 0; z-index: 3;
+  margin-inline: auto; width: fit-content; max-width: 90%;
+  padding: 3px 8px; border-radius: 6px; background: var(--porcelana);
+  color: var(--tinta); font-size: .75rem;
+}
+.molar-slot:has(.molar-viewport[data-state='unavailable']) .molar-fallback-message,
+.molar-slot:has(.molar-viewport[data-state='static']) .molar-fallback-message { display: block; }
+@media (max-width: 700px) { .molar-study a { margin-left: 0; } }

@@ -1,0 +1,14 @@
+Nome, duração e código de saída
+SQL-LINT	1 s	0
+
+Target: local stack (127.0.0.1:54322)
+Linting schema: booking
+Linting schema: booking_api
+
+No schema errors found
+{"results":[],"message":"db lint","target":{"kind":"local","host":"127.0.0.1","port":54322}}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

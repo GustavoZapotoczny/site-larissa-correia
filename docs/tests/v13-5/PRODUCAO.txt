@@ -1,0 +1,15 @@
+Comando: Build com flags de teste e verificação HTTP
+Ambiente: produção local isolada
+Término: 2026-12-07 14:20:05 -03
+Duração: 2 s
+Código: 0
+
+404 /admin/login
+404 /admin/agenda
+404 /admin/recepcao
+404 /admin/solicitacoes
+404 /admin/lista-de-espera
+404 /api/admin/agenda
+404 /api/admin/operacoes
+503 /api/agendamento/solicitacoes
+200 /agendamento mostra indisponibilidade com flags de teste ativas

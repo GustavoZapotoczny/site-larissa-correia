@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { clinica } from '@/content/clinica';
+import { agendarHref } from '@/content/tratamento-links';
+import { artigosPublicados } from '@/lib/blog';
 import { Brand } from './Header';
 
 export function Footer({ home = false }: { home?: boolean }) {
+  const { nomeLegal, cro, profissao, responsavel } = clinica.registro;
   return (
     <footer className="footer">
       <div className="frame">
@@ -13,23 +16,29 @@ export function Footer({ home = false }: { home?: boolean }) {
           </div>
           <nav aria-label="Navegação do rodapé">
             <h2>Explore</h2>
-            <a href={home ? '#sobre' : '/#sobre'}>Sobre a doutora</a>
+            <a href={home ? '#inicio' : '/#inicio'}>Início</a>
+            <Link href="/sobre">Sobre a ICON</Link>
             <Link href="/simulador">Simulador</Link>
-            <a href={home ? '#duvidas' : '/#duvidas'}>Perguntas frequentes</a>
+            {artigosPublicados().length > 0 && <Link href="/blog">Blog</Link>}
+            <Link href="/contato#duvidas">Dúvidas</Link>
           </nav>
           <nav aria-label="Tratamentos no rodapé">
-            <h2>Tratamentos</h2>
-            <Link href="/tratamentos">Catálogo de tratamentos</Link>
-            <a href={home ? '#contato' : '/#contato'}>Consultar disponibilidade</a>
+            <h2>Cuidados</h2>
+            <Link href="/tratamentos">Tratamentos</Link>
+            <Link href={agendarHref}>Consultar disponibilidade</Link>
           </nav>
           <div>
-            <h2>Contato</h2>
+            <h2>Atendimento</h2>
             <p>{clinica.cidade}</p>
-            <a href={home ? '#contato' : '/#contato'}>Informações da clínica</a>
+            <Link href="/contato">Contato</Link>
           </div>
         </div>
         <div className="footer-legal">
-          <div><strong>Responsável técnica</strong><p>{clinica.nomeCompleto} · {clinica.cro}</p></div>
+          <div>
+            <strong>Identificação profissional</strong>
+            <p>{nomeLegal || 'Identificação legal a confirmar'} · {cro || 'Inscrição da clínica no CRO a confirmar'}</p>
+            <p>Responsável técnica: {responsavel.nome} · {profissao} · {responsavel.cro || 'CRO-SP a informar'}</p>
+          </div>
           <small>Site por Zapotech</small>
         </div>
       </div>

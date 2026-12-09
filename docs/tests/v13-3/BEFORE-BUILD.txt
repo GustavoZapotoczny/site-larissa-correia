@@ -1,0 +1,59 @@
+
+> site-dra-larissa@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 15.0s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/35) ...
+   Generating static pages (8/35)
+   Generating static pages (17/35)
+   Generating static pages (26/35)
+ ✓ Generating static pages (35/35)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                     Size  First Load JS
+┌ ○ /                                        2.54 kB         165 kB
+├ ○ /_not-found                                139 B         103 kB
+├ ƒ /agendamento                             24.4 kB         136 kB
+├ ƒ /api/agendamento/disponibilidade           139 B         103 kB
+├ ƒ /api/agendamento/servicos                  139 B         103 kB
+├ ƒ /api/agendamento/solicitacoes              139 B         103 kB
+├ ○ /blog                                    2.99 kB         152 kB
+├ ● /blog/[slug]                               176 B         112 kB
+├ ○ /contato                                 3.69 kB         161 kB
+├ ○ /icon.svg                                    0 B            0 B
+├ ○ /molar-3d                                  209 B         145 kB
+├ ○ /simulador                               8.66 kB         120 kB
+├ ● /simulador/modelo/[asset]                  139 B         103 kB
+├   ├ /simulador/modelo/libheif-bundle.mjs
+├   ├ /simulador/modelo/heif-worker.js
+├   ├ /simulador/modelo/face_mesh.js
+├   └ [+8 more paths]
+├ ○ /sitemap.xml                               139 B         103 kB
+├ ○ /sobre                                   4.09 kB         161 kB
+├ ○ /tratamentos                             2.69 kB         152 kB
+└ ● /tratamentos/[slug]                        176 B         112 kB
+    ├ /tratamentos/clareamento-dental
+    ├ /tratamentos/implantes-dentarios
+    ├ /tratamentos/ortodontia-e-alinhadores
+    └ [+9 more paths]
++ First Load JS shared by all                 103 kB
+  ├ chunks/266-05bceb3dbe92fc74.js           46.5 kB
+  ├ chunks/a95bbedd-2c796c8446d8ab39.js      54.2 kB
+  └ other shared chunks (total)              2.12 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

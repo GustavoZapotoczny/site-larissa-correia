@@ -1,0 +1,13 @@
+Comando npm run test:admin:dnd
+
+> site-dra-larissa@1.0.0 test:admin:dnd
+> node scripts/test-agenda-dnd.mjs
+
+Error: Sem vaga na janela de testes.
+    at futureDay (file:///workspace/site-larissa-correia/scripts/agenda-browser-actions.mjs:73:9)
+    at async file:///workspace/site-larissa-correia/scripts/test-agenda-dnd.mjs:72:17
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

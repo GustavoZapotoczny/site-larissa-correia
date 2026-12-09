@@ -1,0 +1,1 @@
+{"path":"/workspace/site-larissa-correia/supabase/migrations/20261207142422_admin_reception_and_waiting_list.sql","message":"Migration created"}

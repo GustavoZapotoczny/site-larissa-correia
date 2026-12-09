@@ -1,0 +1,4 @@
+Comando node /tmp/icon-homol-v135/test-motivo-hidratacao.mjs
+ANTES DA HIDRATAÇÃO: seletor aceitava Outro, href /agendamento?tratamento=avaliacao-geral
+page.waitForFunction: Timeout 12000ms exceeded.
+    at /tmp/icon-homol-v135/test-motivo-hidratacao.mjs:31:14

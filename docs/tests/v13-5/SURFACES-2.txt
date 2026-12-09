@@ -1,0 +1,18 @@
+
+> site-dra-larissa@1.0.0 test:admin:reception-surfaces
+> node scripts/test-reception-surfaces.mjs
+
+locator.waitFor: Error: strict mode violation: locator('.adm-ops-record').filter({ has: getByRole('heading', { name: 'Pessoa Fictícia Operação ereaffb 0000', exact: true }) }) resolved to 2 elements:
+    1) <article class="adm-card adm-ops-record">…</article> aka getByText('00:00ConfirmadoPessoa Fictí').first()
+    2) <article class="adm-card adm-ops-record">…</article> aka getByText('00:00ConfirmadoPessoa Fictí').nth(1)
+
+Call log:
+  - waiting for locator('.adm-ops-record').filter({ has: getByRole('heading', { name: 'Pessoa Fictícia Operação ereaffb 0000', exact: true }) }) to be visible
+
+    at details (/workspace/site-larissa-correia/scripts/test-reception-surfaces.mjs:37:57)
+    at /workspace/site-larissa-correia/scripts/test-reception-surfaces.mjs:71:9
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

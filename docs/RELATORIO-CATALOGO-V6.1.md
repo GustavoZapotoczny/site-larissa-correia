@@ -1,4 +1,4 @@
-# ICON Smile Studio — Catálogo V6.1
+# ICON Smile Clinic — Catálogo V6.1
 
 ## Alterações
 

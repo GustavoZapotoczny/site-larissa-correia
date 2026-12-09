@@ -1,0 +1,16 @@
+Nome, duração e código de saída
+TIPOS	1 s	0
+
+
+> site-dra-larissa@1.0.0 booking:types
+> node scripts/generate-booking-types.mjs
+
+Target: local stack (127.0.0.1:54322)
+Connecting to 127.0.0.1 54322
+Generated TypeScript is unformatted. Format it with:
+  npx oxfmt <generated-file.ts>
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

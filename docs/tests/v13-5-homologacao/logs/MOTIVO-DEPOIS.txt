@@ -1,0 +1,3 @@
+Comando node /tmp/icon-homol-v135/test-motivo-hidratacao.mjs
+ANTES DA HIDRATAÇÃO: seletor aguarda a inicialização do aplicativo.
+DEPOIS DA HIDRATAÇÃO: seletor e link preservam Outros cuidados.

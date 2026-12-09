@@ -1,0 +1,9 @@
+404 /admin/login
+404 /admin/agenda
+404 /admin/recepcao
+404 /admin/solicitacoes
+404 /admin/lista-de-espera
+404 /api/admin/agenda
+404 /api/admin/operacoes
+503 /api/agendamento/solicitacoes
+200 /agendamento mostra indisponibilidade com flags de teste ativas

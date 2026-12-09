@@ -1,50 +1,58 @@
-'use client';
-
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Suspense } from 'react';
 import { clinica } from '@/content/clinica';
+import { bookingMode } from '@/lib/agendamento/server/config';
+import { tratamentos } from '@/content/tratamentos';
+import { BookingFields, BookingReason } from './BookingReason';
 import { Icon } from './Icon';
 
-const reasons = ['Avaliação geral', 'Clareamento', 'Lentes', 'Limpeza', 'Dor/urgência', 'Criança', 'Outro'];
+const treatmentOptions = tratamentos.map(({ slug, nome }) => ({ slug, nome }));
 
-export function Contact({ treatmentOptions }: { treatmentOptions: { slug: string; nome: string }[] }) {
-  const [reason, setReason] = useState(reasons[0]);
-  const [requested, setRequested] = useState<string>();
-  useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get('tratamento');
-    const selected = treatmentOptions.find((item) => item.slug === slug);
-    if (selected) {
-      setRequested(selected.nome);
-      setReason(selected.nome);
-    }
-  }, [treatmentOptions]);
-
-  const whatsapp = clinica.whatsapp && 'https://wa.me/' + clinica.whatsapp +
-    '?text=' + encodeURIComponent('Olá! Gostaria de agendar uma avaliação. Motivo: ' + reason + '.');
+function Channels() {
+  const channels = [
+    { label: 'WhatsApp', icon: 'chat', value: clinica.whatsapp, href: `https://wa.me/${clinica.whatsapp}`, external: true },
+    { label: 'Telefone', icon: 'phone', value: clinica.telefone, href: `tel:${clinica.telefone.replace(/[^+\d]/g, '')}` },
+    { label: 'E-mail', icon: 'mail', value: clinica.email, href: `mailto:${clinica.email}` },
+    { label: 'Instagram', icon: 'instagram', value: clinica.instagram ? 'Acessar perfil' : '', href: clinica.instagram, external: true },
+  ];
 
   return (
-    <section id="contato" className="section booking" aria-labelledby="booking-title">
-      <div className="frame split booking-layout" data-reveal>
+    <div className="contact-panel clinic-channels">
+      <h3>Canais de contato</h3>
+      <dl>
+        {channels.map(({ label, icon, value, href, external }) => (
+          <div key={label}>
+            <dt><span className="clinic-channel-icon"><Icon name={icon} size={21}/></span>{label}</dt>
+            <dd>{value ? <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>{value}</a> : 'A confirmar'}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function Contact({ compact = false }: { compact?: boolean }) {
+  const mode = bookingMode().kind;
+  return (
+    <section id={compact ? 'contato' : 'avaliacao'} className={`section booking${compact ? '' : ' clinic-booking'}`} aria-labelledby="booking-title">
+      <div className="frame split booking-layout">
         <div>
-          <p className="eyebrow">Agende sua avaliação</p>
-          <h2 id="booking-title">Vamos cuidar do seu sorriso?</h2>
-          <p>Comece pelo motivo da sua avaliação.</p>
-          <label className="reason-label" htmlFor="reason">Como podemos ajudar?</label>
-          <select id="reason" value={reason} onChange={(event) => setReason(event.currentTarget.value)}>
-            {(requested ? [...reasons, requested] : reasons).map((label) => <option key={label}>{label}</option>)}
-          </select>
-          {whatsapp ? <a className="button" href={whatsapp} target="_blank" rel="noreferrer">
-            Continuar pelo WhatsApp <Icon name="arrow" size={18}/>
-          </a> : <p className="muted">O contato pelo WhatsApp será disponibilizado após a confirmação do número da clínica.</p>}
+          <p className="eyebrow">Agendamento</p>
+          <h2 id="booking-title">{compact ? 'Vamos cuidar do seu sorriso?' : 'Agende uma avaliação'}</h2>
+          <p>Escolha o motivo do atendimento.</p>
+          <Suspense fallback={<BookingFields mode={mode} pending/>}>
+            <BookingReason options={treatmentOptions} mode={mode}/>
+          </Suspense>
         </div>
-        <aside className="contact-panel">
-          <span className="contact-icon"><Icon name="calendar" size={23}/></span>
-          <h3>Informações da clínica</h3>
-          <p>{clinica.endereco}</p>
-          <p>{clinica.horarios}</p>
-          <p>Telefone: {clinica.telefone.toLowerCase()}</p>
-        </aside>
+        {compact ? (
+          <aside className="contact-panel">
+            <span className="contact-icon"><Icon name="pin" size={23}/></span>
+            <h3>{clinica.marca}</h3>
+            <p>{clinica.endereco || clinica.cidade}</p>
+            <Link className="button secondary" href="/contato">Ver canais de contato <Icon name="arrow" size={18}/></Link>
+          </aside>
+        ) : <Channels/>}
       </div>
-      {whatsapp && <a className="button floating" href={whatsapp} target="_blank" rel="noreferrer">WhatsApp <Icon name="arrow" size={18}/></a>}
     </section>
   );
 }

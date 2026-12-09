@@ -1,0 +1,2 @@
+Comando node /tmp/icon-homol-v135/test-owner-aal1.mjs
+OK conta original autenticada com senha. AAL1 redireciona os três módulos ao MFA e veda contexto e APIs.

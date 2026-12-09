@@ -1,0 +1,30 @@
+Comando npm run test:admin:dnd
+
+> site-dra-larissa@1.0.0 test:admin:dnd
+> node scripts/test-agenda-dnd.mjs
+
+OK arraste de 90 minutos entre dias, horários e profissionais, 1/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 2/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 3/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 4/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 5/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 6/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 7/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 8/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 9/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 10/10.
+OK grade de 60 minutos, deslocamento vertical, pausa, fora da jornada e bloqueio em destinos reais.
+OK perda de rede sem gravação, perda da resposta após a gravação e tentativa idempotente.
+OK Escape e abertura pelo teclado preservam o original.
+OK arraste por toque no Chromium emulado, com cancelamento e origem preservada.
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('region', { name: 'Calendário mensal da agenda' }).getByRole('button', { name: /^15 de janeiro de 2027(?:,|$)/ })
+
+    at chooseDay (/workspace/site-larissa-correia/scripts/agenda-browser-actions.mjs:56:16)
+    at async file:///workspace/site-larissa-correia/scripts/test-agenda-dnd.mjs:203:3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

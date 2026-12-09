@@ -1,0 +1,6 @@
+Nome, duração e código de saída
+PERFORMANCE-ADMIN	21 s	0
+
+Agenda semanal autorizada · n=12 · p50 90 ms · p95 190 ms
+Busca de horários por serviço e profissional · n=12 · p50 77 ms · p95 763 ms
+Medições HTTP aquecidas de desenvolvimento em loopback. Execução durante as suítes de regressão locais.

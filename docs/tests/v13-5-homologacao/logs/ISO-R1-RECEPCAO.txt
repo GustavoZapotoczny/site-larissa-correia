@@ -1,0 +1,24 @@
+Comando npm run test:admin:reception
+
+> site-dra-larissa@1.0.0 test:admin:reception
+> node scripts/test-reception-browser.mjs
+
+Captura 01-recepcao-claro · /admin/recepcao
+Captura 02-recepcao-escuro · /admin/recepcao
+Captura 41-perfil-recepcao · /admin/recepcao
+OK login AAL2, proteção antes da hidratação, acesso anônimo negado e temas.
+Captura 50-site-publico-preservado · /
+locator.inputValue: Error: strict mode violation: getByLabel('Motivo da avaliação') resolved to 2 elements:
+    1) <form novalidate="" autocomplete="off" class="agenda-form" aria-labelledby="agenda-stage-title">…</form> aka getByRole('form', { name: 'Qual é o motivo da avaliação?' })
+    2) <select id="agenda-motivo" aria-required="true" aria-invalid="false" aria-describedby="agenda-reason-note">…</select> aka getByLabel('Motivo da avaliação', { exact: true })
+
+Call log:
+  - waiting for getByLabel('Motivo da avaliação')
+
+    at publicRequest (/tmp/icon-homol-v135/isolada/scripts/test-reception-browser.mjs:68:61)
+    at async file:///tmp/icon-homol-v135/isolada/scripts/test-reception-browser.mjs:144:30
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

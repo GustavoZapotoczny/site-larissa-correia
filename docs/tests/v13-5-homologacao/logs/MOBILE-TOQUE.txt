@@ -1,0 +1,8 @@
+Comando node /tmp/icon-homol-v135/test-mobile.mjs
+OK 41 Recepção com troca de coluna por toque · 3075 ms
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(await page.evaluate(() => matchMedia('(pointer: coarse)').matches && document.documentElement.scrollWidth <= 390))
+
+    at go (file:///tmp/icon-homol-v135/test-mobile.mjs:30:12)
+    at async file:///tmp/icon-homol-v135/test-mobile.mjs:40:20

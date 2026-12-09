@@ -1,0 +1,49 @@
+--- a/scripts/admin-local-fixtures.mjs
++++ b/scripts/admin-local-fixtures.mjs (cópia isolada)
+@@ -3,7 +3,7 @@
+ import { randomBytes } from 'node:crypto';
+ import { createClient } from '@supabase/supabase-js';
+ 
+-export const container = 'supabase_db_icon-smile-clinic-v12';
++export const container = 'supabase_db_icon-v135-homologacao';
+ export const profA = '10000000-0000-4000-8000-000000000001';
+ export const profB = '10000000-0000-4000-8000-000000000002';
+ const foundations = ['admin.access', 'admin.settings'];
+@@ -30,7 +30,7 @@
+   if (!status) throw new Error('Informe SUPABASE_STATUS_ENV com o arquivo privado de status do Supabase local.');
+   process.loadEnvFile(status);
+   const { API_URL, DB_URL, SECRET_KEY, PUBLISHABLE_KEY } = process.env;
+-  assert.equal(new URL(API_URL).origin, 'http://127.0.0.1:54321');
++  assert.equal(new URL(API_URL).origin, 'http://127.0.0.1:54581');
+   assert.equal(new URL(DB_URL).hostname, '127.0.0.1');
+   assert.equal(sql('select current_database() || \' \' || test_environment from booking.clinic_settings;'), 'postgres true');
+   assert.ok(SECRET_KEY?.startsWith('sb_secret_') && PUBLISHABLE_KEY?.startsWith('sb_publishable_'), 'Chaves locais indisponíveis.');
+--- a/scripts/test-reception-browser.mjs
++++ b/scripts/test-reception-browser.mjs (cópia isolada)
+@@ -62,8 +62,14 @@
+   await page.goto(origin+'/');
+   await capture(page,includeScreens && '50-site-publico-preservado');
+   await page.locator('header').getByRole('link',{name:'Agendar avaliação',exact:true}).first().click();
+-  await page.getByLabel('Motivo do atendimento').selectOption({label:'Outro'});
+-  await page.getByRole('link',{name:'Escolher data e horário',exact:true}).click();
++  await page.waitForURL((url)=>url.pathname==='/contato');
++  await page.waitForLoadState('networkidle');
++  await page.getByLabel('Motivo do atendimento',{exact:true}).selectOption({label:'Outro'});
++  await page.getByRole('link',{name:'Escolher data e horário',exact:true})
++    .and(page.locator('a[href$="tratamento=outros-cuidados"]')).click();
++  await page.waitForURL((url)=>url.searchParams.get('tratamento')==='outros-cuidados');
++  assert.equal(await page.getByLabel('Motivo da avaliação',{exact:true}).inputValue(),'outros-cuidados');
++  await page.waitForLoadState('networkidle');
+   await button(page,'Continuar').click();
+   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',dateStyle:'short'}).format(new Date());
+   await page.locator('button[data-date="'+today+'"][aria-disabled="false"]').click({timeout:8000});
+@@ -137,7 +143,8 @@
+     for(const [index,admin] of [[0,writer],[1,receiver]]){
+       const proof=index===0;
+       const name='Pessoa Fictícia Jornada '+(proof ? 'Primeira ' : 'Segunda ')+unique;
+-      const {protocol,today}=await publicRequest(publicPage,name,proof);
++      const visitor=index===0 ? publicPage : await publicContext.newPage();
++      const {protocol,today}=await publicRequest(visitor,name,proof);
+       await open(admin,'requests');
+       await capture(admin,proof && '17-central-solicitacoes');
+       await findRequest(admin,protocol);

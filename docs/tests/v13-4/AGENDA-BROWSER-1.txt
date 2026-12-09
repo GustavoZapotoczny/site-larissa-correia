@@ -1,0 +1,36 @@
+Nome, duração e código de saída
+AGENDA-BROWSER-1	254 s	0
+
+
+> site-dra-larissa@1.0.0 test:admin:agenda
+> node scripts/test-agenda-pro.mjs
+
+OK criação na interface, proporções 90:45, sobreposição recusada e remarcação pelo painel.
+OK gesto de arraste persistido 1/10 com referência estável.
+OK gesto de arraste persistido 2/10 com referência estável.
+OK gesto de arraste persistido 3/10 com referência estável.
+OK gesto de arraste persistido 4/10 com referência estável.
+OK gesto de arraste persistido 5/10 com referência estável.
+OK gesto de arraste persistido 6/10 com referência estável.
+OK gesto de arraste persistido 7/10 com referência estável.
+OK gesto de arraste persistido 8/10 com referência estável.
+OK gesto de arraste persistido 9/10 com referência estável.
+OK gesto de arraste persistido 10/10 com referência estável.
+OK recarga, atualização entre sessões, cancelamento do arraste, disputa posterior ao painel e preservação da origem.
+OK bloqueio e liberação alteram disponibilidade pública. Cancelamento mantém histórico.
+OK fluxo público, vínculo pelo protocolo, confirmação administrativa e vaga retirada da oferta.
+OK largura 360, sem exceder a viewport.
+OK axe-core: Agenda Pro a 390 px
+OK largura 390, sem exceder a viewport.
+OK largura 430, sem exceder a viewport.
+OK largura 768, sem exceder a viewport.
+OK largura 1280, sem exceder a viewport.
+OK axe-core: Agenda Pro a 1440 px
+OK largura 1440, sem exceder a viewport.
+OK largura 1920, sem exceder a viewport.
+OK autorização, acessibilidade, site público preservado e bloqueios de produção.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

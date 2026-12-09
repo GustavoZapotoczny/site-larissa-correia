@@ -1,0 +1,14 @@
+
+> site-dra-larissa@1.0.0 test:admin:waiting
+> node scripts/test-waiting-browser.mjs
+
+page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "http://127.0.0.1:3560/admin/login", waiting until "load"
+
+    at /workspace/site-larissa-correia/scripts/test-waiting-browser.mjs:70:14
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

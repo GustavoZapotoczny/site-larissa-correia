@@ -1,0 +1,21 @@
+                                     QUERY PLAN
+------------------------------------------------------------------------------------
+ Aggregate (actual time=8.376..8.377 rows=1 loops=1)
+   Buffers: shared hit=2741
+   ->  Function Scan on available_slots (actual time=8.326..8.357 rows=420 loops=1)
+         Buffers: shared hit=2741
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.058 ms
+ Execution Time: 8.506 ms
+(8 rows)
+
+                                                                                                              QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Only Scan using appointments_professional_id_occupied_excl on appointments (actual time=0.016..0.018 rows=10 loops=1)
+   Index Cond: ((professional_id = '10000000-0000-4000-8000-000000000001'::uuid) AND (occupied && tstzrange((CURRENT_DATE)::timestamp with time zone, ((CURRENT_DATE)::timestamp with time zone + '30 days'::interval), '[)'::text)))
+   Heap Fetches: 14
+   Buffers: shared hit=2
+ Planning Time: 0.072 ms
+ Execution Time: 0.035 ms
+(6 rows)

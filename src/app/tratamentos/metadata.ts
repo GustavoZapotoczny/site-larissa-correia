@@ -3,7 +3,8 @@ import { clinica } from '@/content/clinica';
 
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
-export function treatmentMetadata(title: string, description: string, pathname: string, image: string, alt: string): Metadata {
+export function treatmentMetadata(pageTitle: string, description: string, pathname: string, image: string, alt: string): Metadata {
+  const title = pageTitle + ' | ' + clinica.marca;
   return {
     title,
     description,

@@ -1,0 +1,12 @@
+OK · mesma conta de homologação, sessão AAL2 existente, Administrador sem vínculo restritivo
+OK · Agenda Pro autorizada
+OK · solicitação pública localizada pelo protocolo
+OK · confirmação transacional autorizada na Central de Solicitações
+OK · recepção autoriza registrar chegada
+OK · recepção autoriza iniciar atendimento
+OK · recepção autoriza concluir atendimento
+OK · recepção autoriza registrar saída
+OK · lista autoriza cadastrar entrada e consultar persistência
+OK · lista autoriza confirmar encaixe com consulta associada
+OK · auditoria encontra as quatro operações do autor
+OK · auditoria encontra o encaixe da mesma conta

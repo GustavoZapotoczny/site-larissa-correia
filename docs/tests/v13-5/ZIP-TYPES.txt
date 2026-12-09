@@ -1,0 +1,11 @@
+Comando: npx tsc --noEmit --incremental false
+Ambiente: fontes sanitizadas extraídas do ZIP
+Término: 2026-12-07 14:17:48 -03
+Duração: 6 s
+Código: 0
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

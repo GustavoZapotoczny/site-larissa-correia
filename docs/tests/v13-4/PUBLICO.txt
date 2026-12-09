@@ -1,0 +1,27 @@
+Nome, duração e código de saída
+PUBLICO	126 s	0
+
+
+> site-dra-larissa@1.0.0 test:booking:browser
+> node scripts/test-booking-browser.mjs
+
+OK seis etapas, tema pré-selecionado e escolha de horário atualizada após conflito real com outra solicitação
+OK clique duplo bloqueado, recuperação do mesmo protocolo após perda da resposta e recibo sem contato
+Teste opcional de interrupção do PostgREST não executado.
+OK teclado no calendário, Escape, devolução de foco e encerramento do formulário
+OK agenda a 360 px com movimento reduzido e sem rolagem horizontal
+OK agenda a 390 px com movimento reduzido e sem rolagem horizontal
+OK agenda a 430 px com movimento reduzido e sem rolagem horizontal
+OK agenda a 768 px com movimento reduzido e sem rolagem horizontal
+OK agenda a 1280 px com movimento reduzido e sem rolagem horizontal
+OK agenda a 1440 px com movimento reduzido e sem rolagem horizontal
+OK agenda a 1920 px com movimento reduzido e sem rolagem horizontal
+OK regressão de carregamento da Home, catálogo, simulador, blog, Sobre, Contato e molar experimental
+OK modo de demonstração V11 separado, com calendário local e sem POST
+OK produção sem formulário e com caminho de contato
+OK nenhum erro inesperado de página ou console no Chromium emulado
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

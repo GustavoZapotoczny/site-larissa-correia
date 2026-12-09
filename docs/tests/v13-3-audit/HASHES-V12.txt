@@ -1,0 +1,10 @@
+supabase/migrations/20261202000100_booking_schema.sql
+  Snapshot SHA-256: 63dc202485c9be7c3c6ffb87082ecd4eb40b7d2baf6af39f637a45ad2a541a97
+  Atual SHA-256:    63dc202485c9be7c3c6ffb87082ecd4eb40b7d2baf6af39f637a45ad2a541a97
+supabase/migrations/20261202000200_booking_operations.sql
+  Snapshot SHA-256: b931d87f7d4f8c34989def0924a42bf3a42f2a58d8eca6486223ff41355c36b9
+  Atual SHA-256:    b931d87f7d4f8c34989def0924a42bf3a42f2a58d8eca6486223ff41355c36b9
+supabase/migrations/20261202000300_booking_administration.sql
+  Snapshot SHA-256: deb24f22faec98d11a8c23cad58fad8f279b649c25ccead11a132e3df3ddfa24
+  Atual SHA-256:    deb24f22faec98d11a8c23cad58fad8f279b649c25ccead11a132e3df3ddfa24
+Código público, rotas, conteúdo e ativos comparados: idênticos ao snapshot.

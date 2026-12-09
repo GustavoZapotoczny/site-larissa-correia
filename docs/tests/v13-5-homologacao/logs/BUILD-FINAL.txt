@@ -1,0 +1,76 @@
+Comando bash -c cd\ /tmp/icon-homol-v135/production-check\ \&\&\ NEXT_TELEMETRY_DISABLED=1\ npm\ run\ build
+
+> site-dra-larissa@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 8.5s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/35) ...
+   Generating static pages (8/35) 
+   Generating static pages (17/35) 
+   Generating static pages (26/35) 
+ ✓ Generating static pages (35/35)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                     Size  First Load JS
+┌ ○ /                                        2.88 kB         165 kB
+├ ○ /_not-found                                158 B         103 kB
+├ ƒ /admin                                     182 B         148 kB
+├ ƒ /admin/[...module]                         168 B         106 kB
+├ ƒ /admin/acesso-negado                       178 B         110 kB
+├ ƒ /admin/agenda                             7.2 kB         155 kB
+├ ƒ /admin/auditoria                           168 B         106 kB
+├ ƒ /admin/configuracoes                       183 B         142 kB
+├ ƒ /admin/indisponivel                        168 B         106 kB
+├ ƒ /admin/lista-de-espera                   5.03 kB         149 kB
+├ ƒ /admin/login                               177 B         110 kB
+├ ƒ /admin/mfa                                 166 B         110 kB
+├ ƒ /admin/recepcao                          2.79 kB         151 kB
+├ ƒ /admin/solicitacoes                      2.71 kB         151 kB
+├ ƒ /agendamento                             11.7 kB         151 kB
+├ ƒ /api/admin/agenda                          158 B         103 kB
+├ ƒ /api/admin/context                         158 B         103 kB
+├ ƒ /api/admin/operacoes                       158 B         103 kB
+├ ƒ /api/admin/session/[action]                158 B         103 kB
+├ ƒ /api/agendamento/disponibilidade           158 B         103 kB
+├ ƒ /api/agendamento/servicos                  158 B         103 kB
+├ ƒ /api/agendamento/solicitacoes              158 B         103 kB
+├ ○ /blog                                       3 kB         152 kB
+├ ● /blog/[slug]                               180 B         112 kB
+├ ○ /contato                                 3.87 kB         161 kB
+├ ○ /icon.svg                                    0 B            0 B
+├ ○ /molar-3d                                  213 B         145 kB
+├ ○ /simulador                               8.63 kB         120 kB
+├ ● /simulador/modelo/[asset]                  158 B         103 kB
+├   ├ /simulador/modelo/libheif-bundle.mjs
+├   ├ /simulador/modelo/heif-worker.js
+├   ├ /simulador/modelo/face_mesh.js
+├   └ [+8 more paths]
+├ ○ /sitemap.xml                               158 B         103 kB
+├ ○ /sobre                                   3.94 kB         161 kB
+├ ○ /tratamentos                             2.68 kB         151 kB
+└ ● /tratamentos/[slug]                        180 B         112 kB
+    ├ /tratamentos/clareamento-dental
+    ├ /tratamentos/implantes-dentarios
+    ├ /tratamentos/ortodontia-e-alinhadores
+    └ [+9 more paths]
++ First Load JS shared by all                 103 kB
+  ├ chunks/8635-346466037f246d96.js          46.4 kB
+  ├ chunks/ae406437-d8f2e77a6d18b850.js      54.2 kB
+  └ other shared chunks (total)              2.14 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

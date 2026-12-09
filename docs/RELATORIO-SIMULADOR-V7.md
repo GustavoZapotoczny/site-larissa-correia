@@ -1,4 +1,4 @@
-# V7 — Simulador de clareamento ICON Smile Studio
+# V7 — Simulador de clareamento ICON Smile Clinic
 
 ## Entrega
 

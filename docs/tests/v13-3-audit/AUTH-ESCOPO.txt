@@ -1,0 +1,2 @@
+OK retirada de agenda.read na própria fixture · API passou de 200 a 403 e rota direta negada sem novo login
+OK desativação da fixture revogou a autorização na próxima requisição

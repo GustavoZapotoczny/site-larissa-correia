@@ -1,0 +1,42 @@
+Comando npm run test:admin:integrated
+
+> site-dra-larissa@1.0.0 test:admin:integrated
+> node scripts/test-integrated-reliability.mjs
+
+Captura 01-home-cta · http://127.0.0.1:3560/
+Captura 02-contato-integrado · http://127.0.0.1:3560/contato
+Captura 03-servico · http://127.0.0.1:3560/agendamento
+Captura 04-calendario · http://127.0.0.1:3560/agendamento
+Captura 05-horarios · http://127.0.0.1:3560/agendamento
+Captura 06-pre-cadastro · http://127.0.0.1:3560/agendamento
+Captura 07-revisao · http://127.0.0.1:3560/agendamento
+Captura 08-protocolo · http://127.0.0.1:3560/agendamento
+OK credenciais ficam fora da URL mesmo antes da hidratação do login.
+Captura 09-solicitacao-na-agenda · http://127.0.0.1:3560/admin/agenda
+Captura 10-origem-publica · http://127.0.0.1:3560/admin/agenda
+Captura 11-confirmacao · http://127.0.0.1:3560/admin/agenda
+Captura 12-confirmada · http://127.0.0.1:3560/admin/agenda
+Captura 19-auditoria · http://127.0.0.1:3560/admin/auditoria
+OK percurso completo pela Home, AAL2, confirmação e auditoria na interface.
+OK segunda identidade pela Home, confirmação pela Recepção e auditoria restrita.
+OK caminho adicional iniciado diretamente pelo Contato.
+OK sem recarga. Outra aba em 5992 ms, contexto Recepção em 8029 ms.
+Captura 18-sincronia-abas · http://127.0.0.1:3560/admin/agenda
+OK evento de retorno de foco emulado substitui leitura pendente, sem aguardar o próximo ciclo.
+Captura 13-consulta-administrativa · http://127.0.0.1:3560/admin/agenda
+Captura 14-disponibilidade-apos-criacao · http://127.0.0.1:3560/agendamento
+Captura 15-bloqueio · http://127.0.0.1:3560/admin/agenda
+Captura 16-disponibilidade-apos-bloqueio · http://127.0.0.1:3560/agendamento
+Captura 17-liberacao · http://127.0.0.1:3560/admin/agenda
+OK criação, remarcação, cancelamento, bloqueio e liberação refletidos no site.
+Captura 22-recuperacao · http://127.0.0.1:3560/admin/agenda
+OK resposta perdida após gravação, painel fechado e reaberto, recarga e recuperação sem segunda escrita.
+Captura 23-documentos-clinicos · http://127.0.0.1:3560/admin/documentos-clinicos
+Captura 24-agenda-mobile · http://127.0.0.1:3560/admin/agenda
+Captura 25-producao-bloqueada · http://127.0.0.1:3561/agendamento
+OK escopo, origem, Documentos Clínicos, celular emulado e produção bloqueada.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

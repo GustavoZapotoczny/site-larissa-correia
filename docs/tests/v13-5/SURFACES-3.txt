@@ -1,0 +1,16 @@
+
+> site-dra-larissa@1.0.0 test:admin:reception-surfaces
+> node scripts/test-reception-surfaces.mjs
+
+Captura 07-indicador-atraso · /admin/recepcao
+Captura 13-nao-comparecimento · /admin/recepcao
+locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator('.adm-ops-record').filter({ has: getByRole('heading', { name: 'Pessoa Fictícia Operação nqrbfao Alfa 0104', exact: true }) }).getByText('Na recepção', { exact: true }) to be visible
+
+    at /workspace/site-larissa-correia/scripts/test-reception-surfaces.mjs:82:72
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

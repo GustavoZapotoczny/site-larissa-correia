@@ -1,0 +1,3 @@
+Warning: --local isn't needed (local is the default) and will be removed in v4
+Target: local stack (127.0.0.1:54322)
+{"migrations":[{"local":"20261202000100","remote":"20261202000100","time":"2026-12-02 00:01:00"},{"local":"20261202000200","remote":"20261202000200","time":"2026-12-02 00:02:00"},{"local":"20261202000300","remote":"20261202000300","time":"2026-12-02 00:03:00"},{"local":"20261203000100","remote":"20261203000100","time":"2026-12-03 00:01:00"}],"message":"Migrations listed","target":{"kind":"local","host":"127.0.0.1","port":54322}}

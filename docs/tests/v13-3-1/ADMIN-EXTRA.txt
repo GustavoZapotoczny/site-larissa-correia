@@ -1,0 +1,2 @@
+OK gráfico em reais, tabela acessível, alturas de 80% e 30% e saldo calculado de R$ 2.000,00.
+OK voltar no navegador após logout revalida a rota privada e retorna ao login.

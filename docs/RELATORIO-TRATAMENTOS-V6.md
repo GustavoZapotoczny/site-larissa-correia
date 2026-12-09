@@ -1,4 +1,4 @@
-# V6 — Tratamentos ICON Smile Studio
+# V6 — Tratamentos ICON Smile Clinic
 
 ## Entrega
 

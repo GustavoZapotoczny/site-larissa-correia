@@ -1,0 +1,33 @@
+Comando python /tmp/icon-homol-v135/preservacao.py
+OK 11 arquivos de migration byte a byte iguais à linha de base e 11 versões correspondentes no PostgreSQL local.
+20261202000100_booking_schema.sql
+20261202000200_booking_operations.sql
+20261202000300_booking_administration.sql
+20261203000100_admin_foundation.sql
+20261203000200_admin_clinical_planning.sql
+20261204172202_admin_agenda_integration.sql
+20261204173215_admin_agenda_audit_binding.sql
+20261207124401_admin_agenda_recovery_and_audit.sql
+20261207142422_admin_reception_and_waiting_list.sql
+20261207143934_admin_operational_filter_binding.sql
+20261207144113_reception_milestones_and_waiting_receipts.sql
+OK alteração declarada scripts/agenda-browser-actions.mjs
+   anterior d1a027205fbbba641bfb2d81437f193107cd030b0485cd25008a8ad2a99d43c9
+   entrega ebbef52d316698c4838132d17fc20cbca6dbe354d2b06681dac9de5c52075fde
+OK alteração declarada scripts/test-admin.mjs
+   anterior b8a23a38c23f0e05aaffec95d541f73b769583055d67355ba1248550eb088ab3
+   entrega 43fa6d174ba1beeaa532875ced904b4bf17fea5e7b29a7997a4d5f7a51d0dbd2
+OK alteração declarada src/app/admin/admin.css
+   anterior 761044b102fc375dbe08f482be85f8ca1202fa5d47254ab65387b394e0d68346
+   entrega 1d22e5526414c4231551e950e8e9092b5f68328f6f38563a56b6658b938e8ad8
+OK alteração declarada src/components/admin/AgendaTimeline.tsx
+   anterior 6aa328f9561c4e04ecd634590dac5eb82676cfa07e665126dffd1b2d8e00f431
+   entrega 4f72ae8fe89a7dd27e19af27aa9efb7c3194390153f6138be1b90d47e691d78e
+OK alteração declarada src/components/admin/Shell.tsx
+   anterior a6dfba263e2dc48f7a124399cce4f625f0b6184b251a477755b9b2df4e7a4f27
+   entrega 933da909769905b7666a3cad1d23f929c0ac218b46de5d5ce81713168e40e2c8
+OK alteração declarada src/components/home/BookingReason.tsx
+   anterior dea3228515537213dfc9d76b79633125f7ca7e0ba2db314e26df64422beea0a0
+   entrega 06c5a24ac68013c9f9b3a06c32cfe8e58fa41269be4eba47f90df74ee13bfe1b
+OK 158 arquivos originais da linha de base preservados, entre 164 conferidos.
+OK somente seis fontes do inventário mudaram, com comparação e cópia dos arquivos na entrega.

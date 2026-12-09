@@ -1,12 +1,12 @@
-# Home V5 — ICON Smile Studio
+# Home V5 — ICON Smile Clinic
 
-A V5 aplica a identidade ICON Smile Studio aos componentes da V4. A direção visual usa Cormorant Garamond, Figtree, porcelana, areia, champagne, dourado, taupe e marrom. A identificação profissional permanece Dra. Larissa Andrade. O nome da marca aparece na navegação, no rodapé, nos metadados e no favicon.
+A V5 aplica a identidade ICON Smile Clinic aos componentes da V4. A direção visual usa Cormorant Garamond, Figtree, porcelana, areia, champagne, dourado, taupe e marrom. A identificação profissional permanece Dra. Larissa Andrade. O nome da marca aparece na navegação, no rodapé, nos metadados e no favicon.
 
 ## Comparação com o protótipo
 
 | Área | Resultado |
 | --- | --- |
-| Marca | Vetorização para web a partir das imagens fornecidas. Mantém a silhueta do dente, a rosca do implante, a estrela e a assinatura ICON Smile Studio. |
+| Marca | Vetorização para web a partir das imagens fornecidas. Mantém a silhueta do dente, a rosca do implante, a estrela e a assinatura ICON Smile Clinic. |
 | Hero | A composição preserva texto à esquerda, molar à direita, pedestal de travertino, refletor e luz dourada. O cenário foi produzido separadamente com base na referência exibida na conversa. O molar usa os mesmos arquivos aprovados, conferidos por SHA-256. |
 | Tratamentos | Quatro novas imagens de catálogo com o mesmo material de base e direção de luz. Os cards usam títulos editoriais e mantêm os destinos da V4. |
 | Primeira consulta | Faixa em marrom e dourado com quatro etapas, ícones claros e linha que progride com a rolagem. |

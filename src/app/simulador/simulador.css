@@ -87,3 +87,28 @@
   .whitening-disclaimer { align-items: start; text-align: start; padding-inline: 3px; }
 }
 @media (max-width: 390px) { .whitening-tones { gap: 3px; } }
+
+.whitening-progress {
+  position: absolute; z-index: 4; inset: 0; display: grid; place-content: center; justify-items: center;
+  gap: 12px; padding: 10px; background: #fbf8f2f5; color: #604528; text-align: center;
+}
+.whitening-progress p { font-weight: 740; }
+.whitening-indicator {
+  width: 27px; height: 27px; border: 2px solid #dfcbaa; border-top-color: #795625;
+  border-radius: 50%; animation: whitening-rotate 1s linear infinite;
+}
+@keyframes whitening-rotate { to { transform: rotate(360deg); } }
+.whitening-secondary-actions { margin-top: 9px; padding-top: 0; border: 0; }
+.whitening-secondary-actions .button { flex: 0 1 auto; }
+.whitening-dialog {
+  position: fixed; margin: auto; width: min(960px, calc(100% - 24px)); max-height: 90dvh;
+  padding: clamp(12px, 3vw, 25px); overflow: auto; border: 1px solid #ddcbb2; border-radius: 18px;
+  background: #fbf8f2; color: #332c25;
+}
+.whitening-dialog::backdrop { background: #332c25b8; }
+.whitening-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; text-align: left; }
+.whitening-dialog h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
+.whitening-dialog .button { min-height: 44px; padding-inline: 12px; }
+.whitening-dialog .whitening-controls { max-width: 460px; text-align: left; }
+.whitening-dialog .whitening-preview { max-height: 58vh; }
+@media (prefers-reduced-motion: reduce) { .whitening-indicator { animation: none; } }

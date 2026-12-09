@@ -1,0 +1,6 @@
+  snapshot/v11-pre-v12          4a66f07 Ponto de restauração local da V11 antes da V12
+  snapshot/v12-pre-v13-3        97f8834 Ponto local da V12 antes da V13.3
+  snapshot/v13-3-1-pre-v13-4    5a7b95b Snapshot local da V13.3.1 antes da V13.4
+  snapshot/v13-3-pre-refinement c64b527 Snapshot local da V13.3 antes do refinamento
+  snapshot/v13-4-pre-v13-4-1    542c1f3 Snapshot local da V13.4 antes das correções de integração
+* work                          ec5d53f Add ICON Smile Studio website and whitening simulator

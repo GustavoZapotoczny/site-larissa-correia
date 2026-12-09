@@ -1,0 +1,24 @@
+> site-dra-larissa@1.0.0 test:admin
+> node scripts/test-admin.mjs
+
+OK axe-core: login desktop
+OK login válido/inválido, CSRF, inativos, sem perfil, redirecionamento local, AAL1, matrícula reiniciada e AAL2 com auditoria real
+OK axe-core: visão executiva clara
+OK axe-core: visão executiva escura
+OK axe-core: Agenda Pro semanal
+OK temas persistentes, notificações, foco/Escape, menu persistente e Agenda Pro com visualizações, proporções, busca e intervalos
+OK quatro perfis reais; controles por rota, API, profissional e papel; user_metadata não elevou permissões
+OK largura 360 px, movimento reduzido, grade em 553 px
+OK largura 390 px, movimento reduzido, grade em 553 px
+OK largura 430 px, movimento reduzido, grade em 506 px
+OK largura 768 px, movimento reduzido, grade em 628 px
+OK largura 1280 px, movimento reduzido, grade em 492 px
+OK largura 1440 px, movimento reduzido, grade em 498 px
+OK largura 1920 px, movimento reduzido, grade em 498 px
+OK RLS e grants privados, RPC administrativo restrito, captura de auditoria por sessão e AAL2 obrigatório
+OK logout sdk-error: sessão local limpa, revogação não confirmada e token da fixture ainda válido no Auth
+OK logout network: sessão local limpa, revogação não confirmada e token da fixture ainda válido no Auth
+OK logout unavailable: sessão local limpa, revogação não confirmada e token da fixture ainda válido no Auth
+OK expiração, logout com revogação no Auth e novo login com fator já cadastrado
+OK Home e agendamento público preservados, administração 404 e agendamento 503 na build de produção
+OK sem erros inesperados de JavaScript ou console

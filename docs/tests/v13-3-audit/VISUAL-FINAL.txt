@@ -1,0 +1,17 @@
+Administrador/visibilidade ["Visão geral","Agenda","Recepção","Solicitações","Lista de espera","Pacientes","Laboratório","Estoque","Contas a pagar","Contas a receber","Baixa de cartão","Fluxo de caixa","DRE gerencial","CRM","Indicadores","ICON Intelligence","Configurações","Auditoria"]
+Menu expandido/rolagem independente {"scroll":357,"page":0,"height":720,"content":1077}
+Administrador/acesso direto: prontuários e orçamentos negados, documentos 200
+Semana / profissional padrão, todos e duração 90 min ["10 eventos no período","11 eventos no período",114]
+Geometria intervalo 15 {"height90min":228,"labels":40}
+Geometria intervalo 60 {"height90min":57,"labels":10}
+Arrastar com mouse {"positionChanged":false,"writeRequests":0,"draggable":null}
+KPIs após avançar período vazio {"startingMetrics":["6","2","1","1"],"afterMetrics":["6","2","1","1"],"result":"0 eventos no período"}
+Busca aplicada/KPIs {"result":"1 evento no período","metrics":["6","2","1","1"]}
+Mês / total anunciado e soma das células exibidas {"status":"9 eventos no período","tileSum":10}
+Mobile/tablet {"viewport":360,"pageWidth":360,"gridTop":785,"metricsHeight":188,"gridWidth":330,"timelineWidth":646,"gridHeight":572,"contentsHeight":836,"fixedTime":"sticky","fixedDay":"sticky","eventSize":"12.48px","eventDetailsSize":"10.08px","smallestToolbarWidth":41,"mobileMenu":true}
+Mobile/tablet {"viewport":390,"pageWidth":390,"gridTop":763,"metricsHeight":188,"gridWidth":360,"timelineWidth":646,"gridHeight":572,"contentsHeight":836,"fixedTime":"sticky","fixedDay":"sticky","eventSize":"12.48px","eventDetailsSize":"10.08px","smallestToolbarWidth":41,"mobileMenu":true}
+Mobile/tablet {"viewport":430,"pageWidth":430,"gridTop":763,"metricsHeight":188,"gridWidth":400,"timelineWidth":646,"gridHeight":572,"contentsHeight":836,"fixedTime":"sticky","fixedDay":"sticky","eventSize":"12.48px","eventDetailsSize":"10.08px","smallestToolbarWidth":41,"mobileMenu":true}
+Mobile/tablet {"viewport":768,"pageWidth":768,"gridTop":608,"metricsHeight":192,"gridWidth":544,"timelineWidth":646,"gridHeight":572,"contentsHeight":836,"fixedTime":"sticky","fixedDay":"sticky","eventSize":"12.48px","eventDetailsSize":"10.08px","smallestToolbarWidth":41,"mobileMenu":false}
+Rolagem interna e fixação {"before":{"time":15,"day":763.609375},"after":{"time":15,"day":763.609375},"horizontal":130,"vertical":140}
+Toque "menu e painel real acionados no Chromium com tela e toque emulados"
+Checks suplementares "OK, sem erros inesperados de console"

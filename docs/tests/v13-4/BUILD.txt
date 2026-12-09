@@ -1,0 +1,79 @@
+Nome, duração e código de saída
+BUILD	55 s	0
+
+
+> site-dra-larissa@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 26.5s
+   Linting and checking validity of types ...
+
+./src/components/admin/Agenda.tsx
+7:36  Warning: 'formatHour' is defined but never used.  @typescript-eslint/no-unused-vars
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/35) ...
+   Generating static pages (8/35) 
+   Generating static pages (17/35) 
+   Generating static pages (26/35) 
+ ✓ Generating static pages (35/35)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                     Size  First Load JS
+┌ ○ /                                        2.61 kB         165 kB
+├ ○ /_not-found                                155 B         103 kB
+├ ƒ /admin                                     180 B         142 kB
+├ ƒ /admin/[...module]                         171 B         106 kB
+├ ƒ /admin/acesso-negado                       177 B         110 kB
+├ ƒ /admin/agenda                            5.71 kB         148 kB
+├ ƒ /admin/auditoria                           171 B         106 kB
+├ ƒ /admin/configuracoes                       184 B         141 kB
+├ ƒ /admin/indisponivel                        164 B         106 kB
+├ ƒ /admin/login                               176 B         110 kB
+├ ƒ /admin/mfa                                 166 B         110 kB
+├ ƒ /agendamento                             11.8 kB         150 kB
+├ ƒ /api/admin/agenda                          155 B         103 kB
+├ ƒ /api/admin/context                         155 B         103 kB
+├ ƒ /api/admin/session/[action]                155 B         103 kB
+├ ƒ /api/agendamento/disponibilidade           155 B         103 kB
+├ ƒ /api/agendamento/servicos                  155 B         103 kB
+├ ƒ /api/agendamento/solicitacoes              155 B         103 kB
+├ ○ /blog                                    2.99 kB         152 kB
+├ ● /blog/[slug]                               180 B         112 kB
+├ ○ /contato                                 3.74 kB         161 kB
+├ ○ /icon.svg                                    0 B            0 B
+├ ○ /molar-3d                                  213 B         145 kB
+├ ○ /simulador                               8.62 kB         120 kB
+├ ● /simulador/modelo/[asset]                  155 B         103 kB
+├   ├ /simulador/modelo/libheif-bundle.mjs
+├   ├ /simulador/modelo/heif-worker.js
+├   ├ /simulador/modelo/face_mesh.js
+├   └ [+8 more paths]
+├ ○ /sitemap.xml                               155 B         103 kB
+├ ○ /sobre                                   4.09 kB         161 kB
+├ ○ /tratamentos                             2.69 kB         151 kB
+└ ● /tratamentos/[slug]                        180 B         112 kB
+    ├ /tratamentos/clareamento-dental
+    ├ /tratamentos/implantes-dentarios
+    ├ /tratamentos/ortodontia-e-alinhadores
+    └ [+9 more paths]
++ First Load JS shared by all                 103 kB
+  ├ chunks/8635-346466037f246d96.js          46.4 kB
+  ├ chunks/ae406437-d8f2e77a6d18b850.js      54.2 kB
+  └ other shared chunks (total)              2.14 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

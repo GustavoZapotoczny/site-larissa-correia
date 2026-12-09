@@ -1,0 +1,35 @@
+Administrador fictício ativo. Contexto avaliado com a mesma sessão AAL2 existente.
+
+Antes
+admin.audit
+admin.finance
+admin.plan.clinical
+admin.plan.documents
+admin.plan.intelligence
+admin.plan.operations
+admin.plan.support
+admin.settings
+agenda.blocks
+agenda.cancel
+agenda.confirm
+agenda.create
+agenda.read
+agenda.reschedule
+agenda.unblock
+
+Adicionadas
+reception.absence
+reception.arrive
+reception.finish
+reception.leave
+reception.read
+reception.start
+requests.read
+waiting.close
+waiting.create
+waiting.match
+waiting.read
+waiting.suggest
+waiting.update
+
+Conta de leitura legada preservada. A segunda execução do provisionamento não alterou concessões.

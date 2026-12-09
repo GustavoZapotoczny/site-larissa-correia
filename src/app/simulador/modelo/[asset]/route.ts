@@ -1,7 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+const heif = 'libheif-bundle.mjs';
+const worker = 'heif-worker.js';
 const assets = [
+  heif,
+  worker,
   'face_mesh.js',
   'face_mesh.binarypb',
   'face_mesh_solution_packed_assets.data',
@@ -24,8 +28,10 @@ export async function GET(_: Request, { params }: { params: Promise<{ asset: str
   const { asset } = await params;
   if (!assets.includes(asset)) return new Response(null, { status: 404 });
 
-  const bytes = await readFile(join(process.cwd(), 'node_modules/@mediapipe/face_mesh', asset));
-  const type = asset.endsWith('.js') ? 'text/javascript' :
+  const folder = asset === heif ? 'node_modules/libheif-js/libheif-wasm' :
+    asset === worker ? 'src/components/simulador' : 'node_modules/@mediapipe/face_mesh';
+  const bytes = await readFile(join(process.cwd(), folder, asset));
+  const type = /\.m?js$/.test(asset) ? 'text/javascript' :
     asset.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
 
   return new Response(new Uint8Array(bytes), {

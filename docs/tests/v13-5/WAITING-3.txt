@@ -1,0 +1,20 @@
+
+> site-dra-larissa@1.0.0 test:admin:waiting
+> node scripts/test-waiting-browser.mjs
+
+Captura 24-lista-de-espera · /admin/lista-de-espera
+Captura 25-formulario-lista · /admin/lista-de-espera
+Captura 26-entrada-persistida · /admin/lista-de-espera
+Captura 27-preferencias-lista · /admin/lista-de-espera
+Captura 28-horario-liberado · /admin/lista-de-espera
+Captura 29-candidato-compativel · /admin/lista-de-espera
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog').locator('.adm-ops-record').filter({ has: getByRole('dialog').getByRole('heading', { name: 'Pessoa Fictícia Encaixe todoak', exact: true }) }) to be visible
+
+    at /workspace/site-larissa-correia/scripts/test-waiting-browser.mjs:112:33
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

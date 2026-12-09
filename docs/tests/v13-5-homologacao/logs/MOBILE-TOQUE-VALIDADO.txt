@@ -1,0 +1,19 @@
+Comando node /tmp/icon-homol-v135/test-mobile.mjs
+Layout navegação Recepção: {"coarse":true,"width":390,"scroll":390,"inner":390,"overflow":[]}
+Layout carregado Recepção: {"coarse":true,"width":390,"scroll":390,"inner":390,"overflow":[]}
+OK 41 Recepção com troca de coluna por toque · 6791 ms
+Layout navegação Solicitações: {"coarse":false,"width":390,"scroll":390,"inner":390,"overflow":[]}
+Layout carregado Solicitações: {"coarse":true,"width":390,"scroll":390,"inner":390,"overflow":[]}
+OK 41 Central com busca por toque e estado vazio · 9343 ms
+Layout navegação Lista de espera: {"coarse":false,"width":390,"scroll":390,"inner":390,"overflow":[]}
+Layout carregado Lista de espera: {"coarse":true,"width":390,"scroll":390,"inner":390,"overflow":[]}
+OK 41 Lista com abertura e fechamento do formulário por toque · 7238 ms
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'Failed to load resource: the server responded with a status of 404 (Not Found) · http://127.0.0.1:3560/favicon.ico'
++ ]
+- []
+
+    at file:///tmp/icon-homol-v135/test-mobile.mjs:73:10

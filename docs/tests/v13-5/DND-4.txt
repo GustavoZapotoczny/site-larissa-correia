@@ -1,0 +1,25 @@
+
+> site-dra-larissa@1.0.0 test:admin:dnd
+> node scripts/test-agenda-dnd.mjs
+
+OK arraste de 90 minutos entre dias, horários e profissionais, 1/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 2/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 3/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 4/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 5/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 6/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 7/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 8/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 9/10.
+OK arraste de 90 minutos entre dias, horários e profissionais, 10/10.
+AssertionError [ERR_ASSERTION]: Operação da agenda retornou inesperadamente: block
+
+409 !== 200
+
+    at runCommand (file:///workspace/site-larissa-correia/scripts/agenda-browser-actions.mjs:38:10)
+    at async file:///workspace/site-larissa-correia/scripts/test-agenda-dnd.mjs:124:3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

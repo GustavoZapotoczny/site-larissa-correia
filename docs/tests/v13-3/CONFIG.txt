@@ -1,0 +1,15 @@
+
+> site-dra-larissa@1.0.0 test:admin:config
+> node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --conditions=react-server --test scripts/test-admin-config.mjs
+
+✔ modo local explícito com chave publicável (1.55781ms)
+✔ padrão, desenvolvimento sem fixture e produção fechados (0.298328ms)
+✔ origem externa, URL malformada e chave privilegiada são recusadas (7.279513ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 350.022123

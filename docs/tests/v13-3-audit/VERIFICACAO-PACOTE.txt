@@ -1,0 +1,10 @@
+Verificação de conteúdo do pacote de auditoria
+Lista de inclusão por caminho. Foram excluídos arquivos reais de ambiente, material de provisionamento, artefatos de build, Git, dumps e volumes.
+Verificação byte a byte contra material privado do Supabase local em memória. Nenhuma correspondência.
+Busca por JWT, chaves Supabase, chave privada, URI TOTP, cabeçalho de cookie, credenciais de banco e nome pessoal. Nenhuma correspondência em texto.
+Templates de ambiente sem valores sensíveis. Configuração do Supabase local e seed revisados, com exemplos sintéticos.
+As 50 imagens PNG passaram por validação de metadados, OCR e revisão focal das telas sensíveis. QR, chave TOTP, e-mail e identificadores de auditoria mascarados.
+Na pasta histórica do ZIP, os prints públicos 18 a 20 são recapturas da mesma versão com a identificação pessoal mascarada. Os originais do workspace permanecem íntegros.
+src/content/clinica.ts é uma cópia sanitizada com o nome pessoal suprimido; o fonte da aplicação permanece íntegro.
+Os avisos de segurança e resultados relatam somente informações técnicas e dados sintéticos. O pacote é um recorte para revisão.
+O manifesto lista caminho relativo, tamanho e SHA-256 por arquivo. O próprio manifesto não possui entrada de hash, para evitar autorreferência.

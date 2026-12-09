@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const item = tratamentos.find((treatment) => treatment.slug === slug);
   if (!item) notFound();
-  return treatmentMetadata(item.nome + ' | ICON Smile Studio', item.resumo, tratamentoHref(item.slug), item.imagem, item.alt);
+  return treatmentMetadata(item.nome, item.resumo, tratamentoHref(item.slug), item.imagem, item.alt);
 }
 
 export default async function TreatmentPage({ params }: Props) {

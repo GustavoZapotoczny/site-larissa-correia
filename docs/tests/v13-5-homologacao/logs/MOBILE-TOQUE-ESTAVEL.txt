@@ -1,0 +1,8 @@
+Comando node /tmp/icon-homol-v135/test-mobile.mjs
+Layout navegação Recepção: {"coarse":true,"width":390,"scroll":390,"inner":390,"overflow":[]}
+Layout carregado Recepção: {"coarse":true,"width":390,"scroll":390,"inner":390,"overflow":[]}
+OK 41 Recepção com troca de coluna por toque · 1487 ms
+Layout navegação Solicitações: {"coarse":false,"width":390,"scroll":390,"inner":390,"overflow":[]}
+page.waitForFunction: Timeout 5000ms exceeded.
+    at go (/tmp/icon-homol-v135/test-mobile.mjs:40:16)
+    at async file:///tmp/icon-homol-v135/test-mobile.mjs:54:20

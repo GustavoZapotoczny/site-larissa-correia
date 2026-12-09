@@ -1,0 +1,7 @@
+Comando: redação de protocolos reconhecíveis
+Ambiente: capturas locais
+Término: 2026-12-07 14:16:15 -03
+Duração: 27 s
+Código: 0
+
+17-central-solicitacoes.png 1 linha(s) protegida(s)

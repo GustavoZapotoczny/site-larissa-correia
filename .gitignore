@@ -3,3 +3,7 @@ node_modules
 out
 .env*
 !.env.example
+
+supabase/.branches/
+supabase/.temp/
+*.tsbuildinfo

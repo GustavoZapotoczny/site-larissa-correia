@@ -1,0 +1,27 @@
+Testes locais e coletas da V13.3.1
+Verificação	Duração	Código
+
+BUILD	29 s	0
+LINT-FINAL	6 s	0
+TS-FINAL	6 s	0
+ADMIN-CONFIG	0 s	0
+ADMIN-REFINEMENT	0 s	0
+ADMIN-PRELIM	174 s	1
+ADMIN-1	126 s	0
+ADMIN-2	160 s	0
+ADMIN-3	130 s	0
+ADMIN-EXTRA	18 s	0
+BOOKING-CONFIG	1 s	0
+BOOKING-HTTP	5 s	0
+BOOKING-BROWSER	102 s	0
+DB-FINAL-1	13 s	0
+DB-FINAL-2	13 s	0
+DB-FINAL-HISTORY	21 s	0
+UI-SNAPSHOT	30 s	0
+BUNDLES	1 s	0
+IMAGENS	12 s	0
+NPM-AUDIT	registro npm	0
+
+ADMIN-PRELIM: o novo roteiro ficou na página de acesso negado antes de procurar as notificações do Financeiro.
+A sequência corrigida volta ao dashboard e aguarda o botão hidratado.
+DB-REPRO: reprodução esperada do BK003 com a seleção anterior; a regra do banco recusou o horário ocupado.

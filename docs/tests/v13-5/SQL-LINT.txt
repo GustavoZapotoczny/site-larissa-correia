@@ -1,0 +1,12 @@
+Comando: supabase db lint --schema booking,booking_api --fail-on error
+Ambiente: Supabase local
+Término: 2026-12-07 11:44:58 -03
+Duração: 5 s
+Código: 0
+
+Target: local stack (127.0.0.1:54322)
+Linting schema: booking
+Linting schema: booking_api
+
+No schema errors found
+{"results":[],"message":"db lint","target":{"kind":"local","host":"127.0.0.1","port":54322}}

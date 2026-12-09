@@ -1,0 +1,35 @@
+# ICON Management — diretrizes permanentes
+
+Estas regras valem para o site ICON Smile Clinic e para o ICON Management. Leia este arquivo e [PROJECT-STATE.md](PROJECT-STATE.md) no início de cada tarefa. Consulte o [roadmap](ROADMAP-ICON-MANAGEMENT.md) quando o escopo depender do planejamento.
+
+## Arquitetura e implementação
+
+- Preserve a aplicação Next.js 15 com App Router, TypeScript e Tailwind CSS v4. Site, agendamento público e administração são servidos pela mesma aplicação. Supabase Auth e PostgreSQL sustentam o ambiente integrado de testes.
+- Preserve a separação entre componentes de interface, APIs no servidor e RPCs transacionais. Mantenha segredos e operações privilegiadas no servidor. Reutilize componentes, contratos, funções e fontes de dados existentes.
+- Preserve Agenda Pro, drag and drop, Reception Pro, Central de Solicitações, Smart Waiting List, agendamento público, auditoria, recuperação de operações e demais funcionalidades homologadas. Mantenha a disponibilidade compartilhada entre o site e a administração.
+- Mantenha a identidade Quiet Luxury da ICON Smile Clinic e do painel. Preserve logotipo, composição, tokens de porcelana, areia, champagne, dourado, taupe e marrom, Cormorant Garamond nos títulos e Figtree nos textos. Preserve contraste, teclado, foco visível, responsividade e preferência por movimento reduzido.
+- Faça alterações incrementais no escopo solicitado. Preserve contratos dos chamadores, registros existentes e comportamentos homologados. Use exclusivamente dados fictícios no desenvolvimento e nos testes. Use bases descartáveis para operações destrutivas de teste.
+
+## Segurança e integridade
+
+- Preserve autenticação, MFA, AAL2, RLS e concessões explícitas por perfil e escopo profissional. Mantenha menu, rotas, APIs e RPCs coerentes com a matriz existente. Autorize no servidor e no banco conforme a operação. Aplique o menor privilégio.
+- Preserve a integridade transacional de reservas, remarcações, bloqueios, cancelamentos, jornadas e encaixes. Mantenha as verificações de conflito e de estado desatualizado, a idempotência por operação e autor e a recuperação segura diante de resposta perdida.
+- Preserve a trilha de auditoria e a atribuição ao autor das operações. Documentação, logs e artefatos compartilhados devem omitir credenciais, tokens, segredos de MFA e dados sensíveis.
+- Preserve as migrations históricas e seus conteúdos. Mudanças necessárias no esquema ou nas RPCs devem usar migrations incrementais. Preserve registros e volumes existentes.
+- Mantenha a administração e o envio de agendamento bloqueados em produção. Qualquer ativação de produção exige autorização expressa.
+- A economia de créditos nunca justifica reduzir segurança, integridade ou a cobertura crítica pertinente.
+
+## Protocolo econômico
+
+- Leia apenas os arquivos relevantes. Reaproveite diagnósticos, decisões, componentes e resultados de testes válidos para o código e o ambiente atuais. Justifique a repetição quando a evidência tiver perdido validade.
+- Prefira mudanças pequenas e snapshots leves em pontos de recuperação úteis. Evite refatorações, leituras integrais do repositório e documentação redundante.
+- Execute testes proporcionais à alteração e ao risco. Preserve e execute, quando pertinentes, as verificações críticas de segurança, concorrência, idempotência e integridade. Repita rodadas completas apenas quando houver necessidade comprovada ou solicitação.
+- Quando uma abordagem falhar repetidamente, investigue a causa e registre a distinção entre produto, fixture e infraestrutura antes de tentar novamente.
+- Gere até três capturas essenciais por etapa, salvo solicitação. Vídeos e ZIPs dependem de pedido. Mantenha relatórios objetivos com até 100 linhas, salvo formato ou detalhamento solicitado.
+
+## Fluxo por tarefa
+
+1. Consulte a memória técnica, delimite o escopo e identifique os arquivos necessários.
+2. Implemente somente o solicitado, execute a validação pertinente e corrija as falhas no escopo.
+3. Atualize [PROJECT-STATE.md](PROJECT-STATE.md) com o estado, as evidências e as pendências. Atualize o roadmap quando o planejamento mudar.
+4. Entregue um resumo objetivo. Cada avanço de versão depende de autorização expressa.

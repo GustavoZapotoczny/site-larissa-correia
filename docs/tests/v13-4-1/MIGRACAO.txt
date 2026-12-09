@@ -1,0 +1,11 @@
+Nome, duração e código de saída
+MIGRACAO	1 s	0
+
+Target: local stack (127.0.0.1:54322)
+Applying migration 20261207124401_admin_agenda_recovery_and_audit.sql...
+{"applied":["/workspace/site-larissa-correia/supabase/migrations/20261207124401_admin_agenda_recovery_and_audit.sql"],"message":"Migrations applied","target":{"kind":"local","host":"127.0.0.1","port":54322}}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

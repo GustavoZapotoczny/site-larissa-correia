@@ -1,0 +1,7 @@
+Captura 05-acesso-negado-versao · /admin/acesso-negado
+Login da conta de homologação validado. A sessão em AAL1 recebeu 403 na API da Agenda.
+Captura 01-menu-principal · /admin/agenda
+Captura 02-recepcao · /admin/recepcao
+Captura 03-solicitacoes · /admin/solicitacoes
+Captura 04-lista-de-espera · /admin/lista-de-espera
+OK mesmas credenciais e MFA, cinco rotas, menu, confirmação pública, lista com encaixe e quatro marcos da jornada.

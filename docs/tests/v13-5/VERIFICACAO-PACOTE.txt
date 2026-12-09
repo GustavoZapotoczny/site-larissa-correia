@@ -1,0 +1,6 @@
+Verificação do pacote de revisão
+51 capturas numeradas, 1 capturas de apoio, 3 vídeos, onze migrations.
+Verificação de conteúdo sem correspondência para valores reais de segredos locais, JWT, cookies, MFA ou credenciais de fixture.
+A referência pessoal em src/content/clinica.ts foi mascarada apenas na cópia distribuída.
+Capturas e quadros foram conferidos com OCR e metadados. Vídeos foram decodificados localmente.
+A leitura integral foi verificada por CRC e confrontada com os hashes SHA-256 do manifesto.

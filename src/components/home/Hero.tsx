@@ -1,11 +1,14 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { clinica } from '@/content/clinica';
 import { Icon } from './Icon';
+
+const MolarViewport = dynamic(() => import('./MolarViewport'), { ssr: false });
 
 const mobileMolar = '/images/hero-molar.webp';
 const desktopMolar = '/images/hero-molar-desktop.webp';
@@ -24,7 +27,8 @@ const benefits = [
   ['heart', 'Atendimento humanizado', 'Escuta e um plano individualizado para você.'],
 ];
 
-export function Hero() {
+export function Hero({ experimental = false }: { experimental?: boolean }) {
+  const [molarReady, setMolarReady] = useState(false);
   const [shade, setShade] = useState(2);
   const selected = shades[shade];
   const stage = useRef<HTMLDivElement>(null);
@@ -76,13 +80,19 @@ export function Hero() {
           <div className="hero-visual" id="simulador">
             <span className="light-orbit" aria-hidden="true"/>
             <span className="root-contact" aria-hidden="true"/>
-            <picture className="tooth-display">
+            <picture className={molarReady ? 'tooth-display molar-still-hidden' : 'tooth-display'}>
               <source media="(min-width: 701px)" srcSet={desktopMolar}/>
-              <Image src={mobileMolar} alt={'Molar de porcelana no tom ' + selected.name}
+              <Image src={mobileMolar} alt={molarReady ? '' : 'Molar de porcelana no tom ' + selected.name}
                 fill loading="eager" fetchPriority="high" unoptimized className="tooth-tone"
                 data-original-tone={selected.name === 'A1' || undefined}
                 style={{ '--tooth-filter': selected.filter } as CSSProperties}/>
             </picture>
+            {experimental && (
+              <div className="tooth-display molar-slot">
+                <MolarViewport color={selected.color} onReady={setMolarReady}/>
+                <span className="molar-fallback-message">Imagem estática</span>
+              </div>
+            )}
             <fieldset className="shade-control" aria-describedby="shade-note">
               <legend>Escala de clareamento</legend>
               <div className="swatches">

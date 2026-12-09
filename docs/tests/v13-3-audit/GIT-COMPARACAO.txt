@@ -1,0 +1,183 @@
+Branch: work
+HEAD: ec5d53f4716a79cc4138cb9a271f8db5151aec62
+Snapshot: 97f8834dded379ef553bfb0d545c95a2d70d3ad2
+Registros de status iniciais, com arquivos expandidos: 259
+
+Alterações de conteúdo desde o snapshot
+ .env.example                                       |   5 +-
+ README.md                                          |   4 +
+ docs/ADMIN-ARCHITECTURE.md                         |  22 +
+ docs/ADMIN-AUTH.md                                 |  18 +
+ docs/ADMIN-DESIGN-SYSTEM.md                        |  13 +
+ docs/ADMIN-LOCAL-SETUP.md                          |  39 ++
+ docs/ADMIN-MFA.md                                  |  16 +
+ docs/ADMIN-PERMISSIONS.md                          |  23 +
+ docs/ADMIN-ROUTES.md                               |  19 +
+ docs/ADMIN-SECURITY.md                             |  11 +
+ docs/ROADMAP-ICON-MANAGEMENT.md                    |  24 ++
+ docs/V13-3-RELATORIO.md                            |  95 ++++
+ docs/V13-4-PREPARACAO.md                           |   7 +
+ docs/screenshots/v13-3/01-login-desktop.png        | Bin 0 -> 646538 bytes
+ docs/screenshots/v13-3/02-login-mobile.png         | Bin 0 -> 120845 bytes
+ docs/screenshots/v13-3/03-mfa-oculto.png           | Bin 0 -> 661295 bytes
+ docs/screenshots/v13-3/04-visao-clara.png          | Bin 0 -> 144905 bytes
+ docs/screenshots/v13-3/05-visao-escura.png         | Bin 0 -> 145390 bytes
+ docs/screenshots/v13-3/06-agenda-semanal.png       | Bin 0 -> 167460 bytes
+ docs/screenshots/v13-3/07-agenda-diaria.png        | Bin 0 -> 153347 bytes
+ docs/screenshots/v13-3/08-agenda-mensal.png        | Bin 0 -> 126139 bytes
+ docs/screenshots/v13-3/09-menu-expandido.png       | Bin 0 -> 168010 bytes
+ docs/screenshots/v13-3/10-menu-recolhido.png       | Bin 0 -> 140809 bytes
+ docs/screenshots/v13-3/11-perfil-recepcao.png      | Bin 0 -> 108060 bytes
+ docs/screenshots/v13-3/12-perfil-dentista.png      | Bin 0 -> 105037 bytes
+ docs/screenshots/v13-3/13-perfil-financeiro.png    | Bin 0 -> 102940 bytes
+ docs/screenshots/v13-3/14-acesso-negado.png        | Bin 0 -> 643704 bytes
+ docs/screenshots/v13-3/15-modulo-planejado.png     | Bin 0 -> 86344 bytes
+ docs/screenshots/v13-3/16-configuracoes.png        | Bin 0 -> 106057 bytes
+ docs/screenshots/v13-3/17-agenda-mobile.png        | Bin 0 -> 87522 bytes
+ docs/screenshots/v13-3/18-home-preservada.png      | Bin 0 -> 2723942 bytes
+ .../v13-3/19-agendamento-publico-preservado.png    | Bin 0 -> 1116304 bytes
+ docs/screenshots/v13-3/20-producao-bloqueada.png   | Bin 0 -> 984555 bytes
+ .../v13-3/21-admin-indisponivel-producao.png       | Bin 0 -> 289774 bytes
+ docs/tests/v13-3/ADMIN-BROWSER.txt                 |  21 +
+ docs/tests/v13-3/BEFORE-BUILD.txt                  |  59 +++
+ docs/tests/v13-3/BEFORE-DB.txt                     |  30 ++
+ docs/tests/v13-3/BEFORE-WORKTREE.txt               |  80 ++++
+ docs/tests/v13-3/BUILD.txt                         |  64 +++
+ docs/tests/v13-3/BUNDLE.txt                        |  11 +
+ docs/tests/v13-3/CONFIG.txt                        |  15 +
+ docs/tests/v13-3/MIGRATION.txt                     |   3 +
+ docs/tests/v13-3/STATIC.txt                        |   3 +
+ docs/tests/v13-3/V12-BROWSER.txt                   |  15 +
+ docs/tests/v13-3/V12-CONFIG.txt                    |  16 +
+ docs/tests/v13-3/V12-DB.txt                        |  18 +
+ docs/tests/v13-3/V12-HTTP.txt                      |   6 +
+ next.config.ts                                     |  10 +
+ package.json                                       |   6 +-
+ scripts/admin-local-fixtures.mjs                   |  68 +++
+ scripts/admin-provision.mjs                        |  19 +
+ scripts/test-admin-config.mjs                      |  45 ++
+ scripts/test-admin-provision-cleanup.mjs           |  11 +
+ scripts/test-admin.mjs                             | 477 +++++++++++++++++++++
+ scripts/test-booking-db.mjs                        |   2 +-
+ src/app/admin/(protected)/[...module]/page.tsx     |  14 +
+ src/app/admin/(protected)/agenda/page.tsx          |  11 +
+ src/app/admin/(protected)/auditoria/page.tsx       |  29 ++
+ src/app/admin/(protected)/configuracoes/page.tsx   |  27 ++
+ src/app/admin/(protected)/error.tsx                |  11 +
+ src/app/admin/(protected)/layout.tsx               |   9 +
+ src/app/admin/(protected)/loading.tsx              |   5 +
+ src/app/admin/(protected)/page.tsx                 |  73 ++++
+ src/app/admin/acesso-negado/page.tsx               |  20 +
+ src/app/admin/admin.css                            | 270 ++++++++++++
+ src/app/admin/indisponivel/page.tsx                |  12 +
+ src/app/admin/layout.tsx                           |  14 +
+ src/app/admin/login/page.tsx                       |  18 +
+ src/app/admin/mfa/page.tsx                         |  23 +
+ src/app/api/admin/agenda/route.ts                  |  31 ++
+ src/app/api/admin/context/route.ts                 |  14 +
+ src/app/api/admin/session/[action]/route.ts        | 107 +++++
+ src/components/admin/Agenda.tsx                    | 175 ++++++++
+ src/components/admin/AuthForms.tsx                 | 121 ++++++
+ src/components/admin/AuthSurface.tsx               |  23 +
+ src/components/admin/Drawer.tsx                    |  25 ++
+ src/components/admin/Primitives.tsx                |  77 ++++
+ src/components/admin/Shell.tsx                     | 139 ++++++
+ src/lib/admin/agenda.ts                            |  65 +++
+ src/lib/admin/config.ts                            |  26 ++
+ src/lib/admin/http.ts                              |  39 ++
+ src/lib/admin/navigation.ts                        |  75 ++++
+ src/lib/admin/permissions.ts                       |  26 ++
+ src/lib/admin/session.ts                           | 102 +++++
+ src/lib/agendamento/server/database.types.ts       |  17 +-
+ .../migrations/20261203000100_admin_foundation.sql | 121 ++++++
+ 86 files changed, 2987 insertions(+), 7 deletions(-)
+
+Lista completa
+M	.env.example
+M	README.md
+A	docs/ADMIN-ARCHITECTURE.md
+A	docs/ADMIN-AUTH.md
+A	docs/ADMIN-DESIGN-SYSTEM.md
+A	docs/ADMIN-LOCAL-SETUP.md
+A	docs/ADMIN-MFA.md
+A	docs/ADMIN-PERMISSIONS.md
+A	docs/ADMIN-ROUTES.md
+A	docs/ADMIN-SECURITY.md
+A	docs/ROADMAP-ICON-MANAGEMENT.md
+A	docs/V13-3-RELATORIO.md
+A	docs/V13-4-PREPARACAO.md
+A	docs/screenshots/v13-3/01-login-desktop.png
+A	docs/screenshots/v13-3/02-login-mobile.png
+A	docs/screenshots/v13-3/03-mfa-oculto.png
+A	docs/screenshots/v13-3/04-visao-clara.png
+A	docs/screenshots/v13-3/05-visao-escura.png
+A	docs/screenshots/v13-3/06-agenda-semanal.png
+A	docs/screenshots/v13-3/07-agenda-diaria.png
+A	docs/screenshots/v13-3/08-agenda-mensal.png
+A	docs/screenshots/v13-3/09-menu-expandido.png
+A	docs/screenshots/v13-3/10-menu-recolhido.png
+A	docs/screenshots/v13-3/11-perfil-recepcao.png
+A	docs/screenshots/v13-3/12-perfil-dentista.png
+A	docs/screenshots/v13-3/13-perfil-financeiro.png
+A	docs/screenshots/v13-3/14-acesso-negado.png
+A	docs/screenshots/v13-3/15-modulo-planejado.png
+A	docs/screenshots/v13-3/16-configuracoes.png
+A	docs/screenshots/v13-3/17-agenda-mobile.png
+A	docs/screenshots/v13-3/18-home-preservada.png
+A	docs/screenshots/v13-3/19-agendamento-publico-preservado.png
+A	docs/screenshots/v13-3/20-producao-bloqueada.png
+A	docs/screenshots/v13-3/21-admin-indisponivel-producao.png
+A	docs/tests/v13-3/ADMIN-BROWSER.txt
+A	docs/tests/v13-3/BEFORE-BUILD.txt
+A	docs/tests/v13-3/BEFORE-DB.txt
+A	docs/tests/v13-3/BEFORE-WORKTREE.txt
+A	docs/tests/v13-3/BUILD.txt
+A	docs/tests/v13-3/BUNDLE.txt
+A	docs/tests/v13-3/CONFIG.txt
+A	docs/tests/v13-3/MIGRATION.txt
+A	docs/tests/v13-3/STATIC.txt
+A	docs/tests/v13-3/V12-BROWSER.txt
+A	docs/tests/v13-3/V12-CONFIG.txt
+A	docs/tests/v13-3/V12-DB.txt
+A	docs/tests/v13-3/V12-HTTP.txt
+M	next.config.ts
+M	package.json
+A	scripts/admin-local-fixtures.mjs
+A	scripts/admin-provision.mjs
+A	scripts/test-admin-config.mjs
+A	scripts/test-admin-provision-cleanup.mjs
+A	scripts/test-admin.mjs
+M	scripts/test-booking-db.mjs
+A	src/app/admin/(protected)/[...module]/page.tsx
+A	src/app/admin/(protected)/agenda/page.tsx
+A	src/app/admin/(protected)/auditoria/page.tsx
+A	src/app/admin/(protected)/configuracoes/page.tsx
+A	src/app/admin/(protected)/error.tsx
+A	src/app/admin/(protected)/layout.tsx
+A	src/app/admin/(protected)/loading.tsx
+A	src/app/admin/(protected)/page.tsx
+A	src/app/admin/acesso-negado/page.tsx
+A	src/app/admin/admin.css
+A	src/app/admin/indisponivel/page.tsx
+A	src/app/admin/layout.tsx
+A	src/app/admin/login/page.tsx
+A	src/app/admin/mfa/page.tsx
+A	src/app/api/admin/agenda/route.ts
+A	src/app/api/admin/context/route.ts
+A	src/app/api/admin/session/[action]/route.ts
+A	src/components/admin/Agenda.tsx
+A	src/components/admin/AuthForms.tsx
+A	src/components/admin/AuthSurface.tsx
+A	src/components/admin/Drawer.tsx
+A	src/components/admin/Primitives.tsx
+A	src/components/admin/Shell.tsx
+A	src/lib/admin/agenda.ts
+A	src/lib/admin/config.ts
+A	src/lib/admin/http.ts
+A	src/lib/admin/navigation.ts
+A	src/lib/admin/permissions.ts
+A	src/lib/admin/session.ts
+M	src/lib/agendamento/server/database.types.ts
+A	supabase/migrations/20261203000100_admin_foundation.sql
+
+Checagem de whitespace

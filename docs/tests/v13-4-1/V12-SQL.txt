@@ -1,0 +1,28 @@
+Nome, duração e código de saída
+V12-SQL	11 s	0
+
+
+> site-dra-larissa@1.0.0 test:booking:db
+> node scripts/test-booking-db-isolated.mjs
+
+Base isolada com seed original.
+OK migrations, tabela privada, RLS, índices e restrição GiST
+OK grants de anon e authenticated e políticas RLS efetivas
+OK fuso de São Paulo, antecedência, horizonte, pausa, feriado, bloqueio, duração e preparo
+OK dados mínimos, FKs e rollback depois do contato, pedido e evento
+Par contíguo no recurso fictício A, 30 min, sem preparo/finalização: 2026-12-08T12:00:00Z e 2026-12-08T12:30:00Z
+OK 20 conexões PostgreSQL simultâneas na barreira → 1 gravação, 19 conflitos, 0 órfãos (1145 ms com barreira)
+OK sobreposição parcial, horários contíguos e telefone compartilhado
+OK 20 reenvios concorrentes + repetição sequencial após resposta descartada → um protocolo e uma gravação; corpo alterado rejeitado
+OK intervalo de preparo e finalização ocupa capacidade
+OK 3 conexões disputaram horário com dois profissionais compatíveis → 2 recursos distintos e 1 conflito
+OK MFA, escopo do papel, cancelamento, liberação e anonimização
+OK bloqueio administrativo × solicitação concorrentes → somente uma operação aceita
+OK remarcação concorrente → capacidade transferida atomicamente e histórico preservado
+OK limite persistente com bucket compartilhado e purga da janela
+OK integridade final: nenhuma sobreposição entre pedidos ativos
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

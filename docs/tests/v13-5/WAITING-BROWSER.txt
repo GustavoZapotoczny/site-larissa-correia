@@ -1,0 +1,15 @@
+
+> site-dra-larissa@1.0.0 test:admin:waiting
+> node scripts/test-waiting-browser.mjs
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByLabel('Situação', { exact: true }) to be visible
+
+    at open (/workspace/site-larissa-correia/scripts/test-waiting-browser.mjs:48:50)
+    at async file:///workspace/site-larissa-correia/scripts/test-waiting-browser.mjs:77:3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,0 +1,8 @@
+Comando node /tmp/icon-homol-v135/test-complementar.mjs
+OK 04 horário da interface igual ao horário de Brasília gravado no PostgreSQL · 1545 ms
+OK 29 Agenda aberta atualizou chegada sem recarga manual · 3428 ms
+OK 22 cancelamento pela lista, motivo persistido e sem consulta vinculada · 13362 ms
+OK 05 espera passou de 0 para pelo menos 1 minuto no relógio real sem intervenção · 65719 ms
+OK 30 segunda aba confirmou conclusão sem recarga manual · 2367 ms
+OK 31 indicadores Na recepção e Concluídos iguais à contagem PostgreSQL no mesmo filtro · 341 ms
+OK 11 e 32 histórico recarregado, quatro marcos ordenados e quatro eventos de auditoria no PostgreSQL · 1140 ms

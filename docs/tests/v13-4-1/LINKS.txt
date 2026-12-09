@@ -1,0 +1,15 @@
+Nome, duração e código de saída
+LINKS	28 s	0
+
+
+> site-dra-larissa@1.0.0 test:booking:integrated-links
+> node scripts/test-integrated-links.mjs
+
+OK /tratamentos/clareamento-dental preserva o motivo na origem integrada.
+OK /tratamentos/lentes-de-contato-dental preserva o motivo na origem integrada.
+OK /simulador preserva o motivo na origem integrada.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

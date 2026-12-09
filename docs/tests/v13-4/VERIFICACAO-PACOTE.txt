@@ -1,0 +1,6 @@
+Verificação do pacote de revisão
+Pacote seletivo com 40 capturas, sete migrations, testes, fontes relevantes e documentação.
+Busca de credenciais privadas locais em memória e padrões de chaves, JWT, cookies, TOTP e nomes pessoais sem correspondência no conteúdo distribuído.
+PNG verificados com metadados, OCR e revisão focal. Nenhum fluxo de configuração ou autenticação MFA foi incluído. Capturas de auditoria, formulários e site público ocultam identificadores e dados de contato.
+src/content/clinica.ts é uma cópia sanitizada. O arquivo original da aplicação permanece intacto.
+O arquivo foi validado por leitura de cada entrada, CRC e comparação byte a byte com o manifesto.

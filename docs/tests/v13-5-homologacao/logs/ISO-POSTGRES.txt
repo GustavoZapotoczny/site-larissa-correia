@@ -1,0 +1,82 @@
+Comando bash -c docker\ exec\ -i\ supabase_db_icon-v135-homologacao\ psql\ -U\ postgres\ -X\ -v\ inicio=\'2026-12-08\ 08:39:20-03\'\ \<\ \'/tmp/icon-homol-v135/persistencia.sql\'
+BEGIN
+Banco local de teste, janela da execução e preservação das consultas anteriores
+  banco   | test_environment |     inicio_brt      
+----------+------------------+---------------------
+ postgres | t                | 2026-12-08 08:39:20
+
+ anteriores | adicionadas_localmente | total 
+------------+------------------------+-------
+          0 |                    149 |   149
+
+Agendamento público: versões persistidas e protocolo preservado em cada linhagem fictícia
+          suite          | linhagens | registros | versoes_anteriores | cancelamentos | confirmados | sem_protocolo 
+-------------------------+-----------+-----------+--------------------+---------------+-------------+---------------
+ Central de Solicitações |         3 |         6 |                  3 |             3 |           0 |             0
+ Demais suítes           |         3 |         3 |                  0 |             0 |           3 |             0
+ Integração pública      |         9 |         9 |                  0 |             0 |           9 |             0
+ Reception Pro           |         7 |         7 |                  0 |             0 |           7 |             0
+
+Jornada: marcos persistidos e auditoria de operações da janela
+ chegadas | inicios | conclusoes | saidas | marcos_fora_de_ordem 
+----------+---------+------------+--------+----------------------
+        7 |       7 |          7 |      7 |                    0
+
+      action       |  operacao   | count 
+-------------------+-------------+-------
+ reception.journey | arrive      |     7
+ reception.journey | depart      |     7
+ reception.journey | finish      |     7
+ reception.journey | start       |     7
+ waiting.change    | wait-create |     6
+ waiting.change    | wait-match  |     3
+ waiting.change    | wait-update |     3
+
+Lista de espera: preferências, estado do encaixe e consulta vinculada
+   status   | entradas | prioridade_revista | consultas_vinculadas | consultas_confirmadas | com_motivo 
+------------+----------+--------------------+----------------------+-----------------------+------------
+ aguardando |        3 |                  0 |                    0 |                     0 |          0
+ encaixado  |        3 |                  3 |                    3 |                     3 |          0
+
+ encaixes | com_auditoria_de_encaixe 
+----------+--------------------------
+        3 |                        3
+
+Agenda Pro: referências estáveis, durações e remarcações reais via arraste
+ consultas_com_duracao_90 | linhagens_90_min_11_ou_mais_versoes 
+--------------------------+-------------------------------------
+                       10 |                                   4
+
+ count | gravados_via_arraste 
+-------+----------------------
+    91 |                   82
+
+ criados | liberados 
+---------+-----------
+      15 |         9
+
+RLS, grants de leitura direta e onze migrations aplicadas
+       tablename       | rowsecurity | anon_le | autenticado_le 
+-----------------------+-------------+---------+----------------
+ admin_agenda_commands | t           | f       | f
+ admin_users           | t           | f       | f
+ appointments          | t           | f       | f
+ audit_logs            | t           | f       | f
+ reception_journeys    | t           | f       | f
+ waiting_list          | t           | f       | f
+
+    version     
+----------------
+ 20261202000100
+ 20261202000200
+ 20261202000300
+ 20261203000100
+ 20261203000200
+ 20261204172202
+ 20261204173215
+ 20261207124401
+ 20261207142422
+ 20261207143934
+ 20261207144113
+
+ROLLBACK

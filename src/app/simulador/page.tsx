@@ -4,14 +4,15 @@ import { Header } from '@/components/home/Header';
 import { Footer } from '@/components/home/Footer';
 import { Icon } from '@/components/home/Icon';
 import { Simulator } from '@/components/simulador/Simulator';
+import { clinica } from '@/content/clinica';
 import './simulador.css';
 
-const title = 'Simulador de clareamento | ICON Smile Studio';
+const title = 'Simulador de clareamento | ' + clinica.marca;
 const description = 'Explore tonalidades de clareamento em uma comparação ilustrativa. Sua foto é processada somente no seu dispositivo.';
 
 export const metadata: Metadata = {
   title, description,
-  openGraph: { title, description, type: 'website', siteName: 'ICON Smile Studio', locale: 'pt_BR' },
+  openGraph: { title, description, type: 'website', siteName: clinica.marca, locale: 'pt_BR' },
 };
 
 const steps = [
@@ -44,7 +45,7 @@ export default function SimulatorPage() {
         <section className="whitening-hero">
           <StillLife hero/>
           <div className="frame whitening-intro">
-            <p className="eyebrow">ICON Smile Studio</p>
+            <p className="eyebrow">{clinica.marca}</p>
             <h1>Explore as tonalidades do seu sorriso</h1>
             <p>Veja, de forma ilustrativa, como a tonalidade dos seus dentes pode mudar. Ajuste o tom e a intensidade para comparar diferenças sutis.</p>
           </div>

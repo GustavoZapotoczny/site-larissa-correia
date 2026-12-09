@@ -1,0 +1,18 @@
+
+> site-dra-larissa@1.0.0 test:booking:db
+> node scripts/test-booking-db.mjs
+
+OK migrations, tabela privada, RLS, índices e restrição GiST
+OK grants de anon e authenticated e políticas RLS efetivas
+OK fuso de São Paulo, antecedência, horizonte, pausa, feriado, bloqueio, duração e preparo
+OK dados mínimos, FKs e rollback depois do contato, pedido e evento
+OK 20 conexões PostgreSQL simultâneas na barreira → 1 gravação, 19 conflitos, 0 órfãos (974 ms com barreira)
+OK sobreposição parcial, horários contíguos e telefone compartilhado
+OK 20 reenvios concorrentes + repetição sequencial após resposta descartada → um protocolo e uma gravação; corpo alterado rejeitado
+OK intervalo de preparo e finalização ocupa capacidade
+OK 3 conexões disputaram horário com dois profissionais compatíveis → 2 recursos distintos e 1 conflito
+OK MFA, escopo do papel, cancelamento, liberação e anonimização
+OK bloqueio administrativo × solicitação concorrentes → somente uma operação aceita
+OK remarcação concorrente → capacidade transferida atomicamente e histórico preservado
+OK limite persistente com bucket compartilhado e purga da janela
+OK integridade final: nenhuma sobreposição entre pedidos ativos

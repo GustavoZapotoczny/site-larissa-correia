@@ -6,34 +6,67 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:booking:config": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --conditions=react-server --test scripts/test-booking-config.mjs",
+    "test:booking:db": "node scripts/test-booking-db-isolated.mjs",
+    "test:booking:http": "node scripts/test-booking-http.mjs",
+    "test:booking:browser": "node scripts/test-booking-browser.mjs",
+    "booking:types": "node scripts/generate-booking-types.mjs",
+    "admin:provision": "node scripts/admin-provision.mjs",
+    "admin:remove-test-account": "node scripts/test-admin-provision-cleanup.mjs",
+    "test:admin": "node scripts/test-admin.mjs",
+    "test:admin:config": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --conditions=react-server --test scripts/test-admin-config.mjs",
+    "test:admin:refinement": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-admin-refinement.mjs",
+    "test:admin:agenda": "node scripts/test-agenda-pro.mjs",
+    "test:admin:dnd": "node scripts/test-agenda-dnd.mjs",
+    "test:admin:time": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-admin-agenda-time.mjs",
+    "dev:integrated": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --conditions=react-server scripts/dev-integrated.mjs",
+    "test:admin:integrated": "node scripts/test-integrated-reliability.mjs",
+    "test:booking:integrated-links": "node scripts/test-integrated-links.mjs",
+    "test:admin:reception": "node scripts/test-reception-browser.mjs",
+    "test:admin:waiting": "node scripts/test-waiting-browser.mjs",
+    "test:admin:reception-surfaces": "node scripts/test-reception-surfaces.mjs",
+    "test:admin:requests": "node scripts/test-requests-browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.0",
     "@fontsource-variable/figtree": "^5.3.0",
     "@mediapipe/face_mesh": "0.4.1633559619",
+    "@react-three/drei": "10.7.7",
     "@react-three/fiber": "^9.8.2",
+    "@supabase/supabase-js": "2.120.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.15.0",
     "gsap": "^3.12.7",
     "lenis": "^1.1.20",
+    "libheif-js": "1.23.5",
     "next": "15.5.29",
+    "pdfkit": "^0.21.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "server-only": "0.0.1",
     "three": "^0.172.0",
-    "zod": "^3.24.1"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.10.5",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.3",
     "@types/three": "^0.172.0",
     "eslint": "^9.17.0",
     "eslint-config-next": "15.5.29",
-    "postcss": "^8.4.49",
+    "playwright": "1.62.1",
+    "postcss": "8.5.34",
+    "supabase": "3.5.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    }
   }
 }
