@@ -1,14 +1,14 @@
 # V25 — Estado da Total Assurance
 
-10 de dezembro de 2026. Checkpoint V25.1 encerrado no escopo de inventário e revisão técnica local, com pendência de revisão independente. A base de referência é a V24 `a0fd0eb115665db32753ea1d2c02a0841bf3ee36`, na tag `snapshot/v24-pre-v25`. Branch de trabalho `feature/v25-total-assurance`.
+10 de dezembro de 2026. Checkpoint V25.2 com verificação técnica local das duas clínicas fictícias. A revisão independente e o perímetro comercial continuam pendentes. Base V25.1 `b6d6014e58391e77ae9870d2112da9fc89d1f1b2`, na tag `snapshot/v25-1-pre-v25-2`. Branch `feature/v25-total-assurance`.
 
 ## Checkpoints
 
 | Checkpoint | Estado | Evidência ou condição de retomada |
 | --- | --- | --- |
 | V25.1 · Inventário e revisão técnica | Entregue com pendência | Inventário técnico, pendências históricas, achados, correção do executor SQL e validações focadas. Revisão independente em aberto. [Inventário](docs/V25-INVENTARIO.md) · [Evidências](docs/v25/VALIDACAO-V25-1.md) |
-| V25.2 · Segurança e isolamento entre clínicas | Aguardando autorização | Comparar estratégias, demonstrar separação de duas clínicas fictícias e validar provisionamento, matriz de privilégios, privacidade e perímetro. |
-| V25.3 · Homologação funcional | Programado | Regressão integral, jornadas ponta a ponta e matriz por cenário. |
+| V25.2 · Segurança e isolamento entre clínicas | Entregue no escopo local | Duas instâncias fictícias, chaves ES256 separadas, ACLs explícitas e validação HTTP do isolamento. [Relatório](docs/V25-2-RELATORIO.md) · [Provisionamento](docs/V25-PROVISIONAMENTO.md) |
+| V25.3 · Homologação funcional | Aguardando autorização | Regressão integral, jornadas ponta a ponta e matriz por cenário. |
 | V25.4 · Integridade clínica e financeira | Programado | Cenários técnicos independentes, validação de cálculos, documentos e cobertura dos casos de fronteira. |
 | V25.5 · Performance e recuperação | Programado | Carga local, recuperação efetiva, integridade, percentis, RPO e RTO observados. |
 | V25.6 · UX, acessibilidade e dispositivos | Programado | Navegadores, temas, teclado, leitor de tela e distinção entre emulação e aparelhos reais. |
@@ -17,7 +17,7 @@
 
 ## Retomada
 
-- Preserve a base integrada fictícia e use instâncias descartáveis para escopo adicional. A instalação limpa reproduziu o catálogo efetivo da integrada nas 24 migrations. [Catálogo](docs/v25/catalogo-banco.json) · [Hashes](docs/v25/migrations.sha256)
-- Reaproveite lint, TypeScript, build, configuração, bloqueio de produção e as regressões SQL base, V17 e V24 conforme a validade descrita na evidência. A execução local desta fase não cobre a regressão integral. [Validação V25.1](docs/v25/VALIDACAO-V25-1.md)
-- A instância de homologação da V25.1 foi reservada para testes fictícios. Para a V25.2, prepare duas clínicas independentes no ambiente local e registre o que cada demonstração comprova. Avalie as ACLs herdadas, a coerência do menu do Copilot, configuração de portas, sessões, logs e arquivos. [Achados](docs/V25-INVENTARIO.md#achados-e-decisões)
+- Preserve a base integrada fictícia nas 24 migrations e use instâncias descartáveis para escopo adicional. A migration V25.2 foi exercitada somente nas clínicas fictícias. Use as chaves e processos separados de cada instância. [Hashes históricos](docs/v25/migrations.sha256) · [Matriz de isolamento](docs/V25-ISOLAMENTO.md)
+- Reaproveite lint, TypeScript, build, configuração, bloqueio de produção, regressões SQL direcionadas e matriz HTTP conforme revisão da versão. Registre jornadas funcionais e casos de exceção na V25.3. [Validação V25.1](docs/v25/VALIDACAO-V25-1.md) · [Relatório V25.2](docs/V25-2-RELATORIO.md)
+- Para uma decisão comercial, valide a infraestrutura externa de cada clínica, os segredos internos de serviços, o bind histórico fora do escopo da demonstração, backup e restauração, e os controles jurídicos e de privacidade. [Segurança](docs/V25-SECURITY.md)
 - Conserve abertas as pendências de homologação independente, humana e especializada. A produção permanece bloqueada. O uso real e a autorização comercial pertencem ao proprietário. [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

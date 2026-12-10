@@ -51,7 +51,7 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
     items: [
       { path: 'crm', name: 'CRM', icon: 'chat', permission: 'crm.read' },
       { path: 'indicadores', name: 'Indicadores', icon: 'photo', permission: 'bi.read' },
-      { path: 'intelligence', name: 'ICON Intelligence', icon: 'sparkle', permission: 'admin.plan.intelligence' },
+      { path: 'intelligence', name: 'ICON Intelligence', icon: 'sparkle', permission: 'intelligence.read' },
     ],
   },
   {

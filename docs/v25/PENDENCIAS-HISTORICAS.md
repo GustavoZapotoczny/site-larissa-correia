@@ -30,7 +30,7 @@ Este registro conserva os itens identificados no plano inicial, nos relatórios 
 
 ## Requisitos transversais de pré-lançamento
 
-- V25.2. Comparar isolamento por instância e multi-tenant, demonstrar separação por duas clínicas fictícias, revisar acesso, dados, logs, caches, arquivos e exportações, e homologar provisionamento seguro. A reestruturação irreversível depende de decisão expressa do proprietário.
+- V25.2. Comparação de arquiteturas, separação local em duas clínicas e provisionamento fictício registrados. Permanecem em aberto o perímetro de destino, chaves internas dos serviços, rotação, backup e restauração, privacidade jurídica, armazenamento privado, incidentes e homologação operacional. A reestruturação irreversível depende de decisão expressa do proprietário. [Isolamento](../V25-ISOLAMENTO.md) · [Segurança e privacidade](../V25-SECURITY.md)
 - V25.3 e V25.4. Executar regressão integral e jornada da captação até o Portal e BI em bancos descartáveis, com operações normais, concorrentes e compensatórias. Registrar diferenças de evidência técnica, clínica e contábil.
 - V25.5. Carga progressiva, continuidade, backups e restauração. Medir RPO, RTO, recurso, latência e integridade conforme ambiente, dados e configuração de cada ensaio.
 - V25.6. Auditoria visual, navegadores, temas, teclado, contraste, leitor de tela, acessibilidade e aparelhos físicos. Manter identidade Quiet Luxury.

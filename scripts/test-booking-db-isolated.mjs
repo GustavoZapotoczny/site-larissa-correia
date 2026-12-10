@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
+import { container } from './booking-db-test-target.mjs';
 
-const container = 'supabase_db_icon-smile-clinic-v12';
 const database = 'icon_booking_test_' + randomBytes(6).toString('hex');
 const bootstrap = `
 create schema auth;

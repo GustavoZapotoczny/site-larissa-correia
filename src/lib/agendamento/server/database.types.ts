@@ -1036,6 +1036,9 @@ isOneToOne: false
 "catalog":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"clinic_instance":
+{ Args: Record<PropertyKey, never>; Returns: string | null
+                           },
 "consume_rate_limit":
 { Args: { "p_scope": string,"p_subject": string }; Returns: boolean
                            },

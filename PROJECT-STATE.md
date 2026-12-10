@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 10 de dezembro de 2026. **V25.1 — Inventário e revisão técnica**, encerrado no escopo local. A base integrada e a instalação limpa conferiram nas 24 migrations. O Copilot segue em demonstração local e a produção permanece bloqueada. A revisão independente segue pendente. [Estado da V25](V25-STATE.md)
+Atualizado em 10 de dezembro de 2026. **V25.2 — Segurança e isolamento entre clínicas**, verificado em duas instalações fictícias. A migration incremental foi aplicada apenas às bases descartáveis. O Copilot segue em demonstração e a produção permanece bloqueada. Revisão independente e homologação de infraestrutura comercial seguem pendentes. [Estado da V25](V25-STATE.md)
 
 ## Referências de recuperação
 
+- Base da V25.2 `b6d6014`, preservada em `snapshot/v25-1-pre-v25-2` na branch `feature/v25-total-assurance`. [Relatório V25.2](docs/V25-2-RELATORIO.md)
 - Base da V25.1 `a0fd0eb`, preservada em `snapshot/v24-pre-v25`. Entrega na branch `feature/v25-total-assurance`. [Inventário técnico](docs/V25-INVENTARIO.md)
 - Base da V24: `be408f3`, preservada em `snapshot/v23-pre-v24`. Entrega na branch `feature/v24-icon-intelligence`. [Relatório V24](docs/V24-RELATORIO.md)
 - Base da V23: `d9edb00`, preservada em `snapshot/v22-pre-v23`. Entrega na branch `feature/v23-icon-patient`. [Relatório V23](docs/V23-RELATORIO.md)
@@ -107,4 +108,4 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 ## Próxima etapa
 
-A **V25.2 — Segurança e isolamento entre clínicas** aguarda autorização expressa. A V25.1 recuperou e vinculou as pendências históricas, preservou as 24 migrations e avaliou a consistência do ambiente local. O protocolo econômico e os critérios de pré-lançamento continuam em vigor. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+A **V25.3 — Homologação funcional** aguarda autorização expressa. A V25.2 demonstrou isolamento local, corrigiu ACLs e alinhou a navegação do Copilot com o grant efetivo. O perímetro comercial e as demais homologações seguem em aberto. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

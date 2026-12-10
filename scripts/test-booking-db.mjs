@@ -3,8 +3,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as wait } from 'node:timers/promises';
+import { container } from './booking-db-test-target.mjs';
 
-const container = 'supabase_db_icon-smile-clinic-v12';
 const database = process.env.BOOKING_DB_TEST_DATABASE;
 assert.match(database ?? '', /^icon_booking_test_[a-f0-9]{12}$/, 'Execute pela suíte npm run test:booking:db.');
 const psql = ['-d', database, '-XqAt', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1'];

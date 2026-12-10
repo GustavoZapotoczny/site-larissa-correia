@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { execFile, spawnSync } from 'node:child_process';
+import { container } from './booking-db-test-target.mjs';
 
 const database=process.env.BOOKING_DB_TEST_DATABASE;
 assert.match(database??'',/^icon_booking_test_[a-f0-9]{12}$/);
-const args=['exec','-i','supabase_db_icon-smile-clinic-v12','psql','-U','postgres','-d',database,'-XqAt','-v','ON_ERROR_STOP=1'];
+const args=['exec','-i',container,'psql','-U','postgres','-d',database,'-XqAt','-v','ON_ERROR_STOP=1'];
 const quote=(v)=>"'"+String(v).replaceAll("'","''")+"'";
 const json=(value)=>quote(JSON.stringify(value))+'::jsonb';
 const input=(s)=>'\\set VERBOSITY verbose\n'+s+'\n';
@@ -42,7 +43,7 @@ const start=(actor,q,key=randomUUID(),err)=>{const output=call(actor,'start',quo
 const finish=(actor,id,state='complete')=>call(actor,'finish',quote(id)+','+quote(state));
 const q={section:'financial',metric:'cost',period:'month',regime:'accrual'};
 assert.equal(sql('select test_environment from booking.clinic_settings'),'t');
-assert.equal(sql('select count(*) from supabase_migrations.schema_migrations'),'24');
+assert.equal(sql("select count(*) from supabase_migrations.schema_migrations where version='20261210000300'"),'1');
 for(const role of ['anon','authenticated','service_role']){
   sql(`set role ${role}; select * from booking.intelligence_history;`,'42501');
   sql(`set role ${role}; select * from booking.intelligence_policy_audit;`,'42501');
@@ -59,6 +60,11 @@ start(admin,{...q,professional:randomUUID()},undefined,'BK005');
 start(admin,{...q,period:'custom',from:'2026-01-01',to:'2028-01-01'},undefined,'BK005');
 
 const vacant=start(admin,q);
+// The V24 context for this fixture had no Portal grants. Its stored fingerprint
+// must still match after exposing the separate Copilot grants in admin_context.
+assert.equal(sql(`set request.jwt.claims=${quote(JSON.stringify({sub:admin.id,session_id:admin.sid,aal:'aal2'}))};
+  select scope_hash=sha256(convert_to(booking.admin_context_v22()::text,'UTF8'))
+  from booking.intelligence_history where actor='${admin.id}' and id='${vacant.id}';`),'t');
 assert.equal(vacant.facts.sections[0].metrics.net.state,'empty');
 assert.equal(vacant.facts.sections[0].metrics.net.value,null);
 assert.equal(finish(basic,vacant.id),'f');

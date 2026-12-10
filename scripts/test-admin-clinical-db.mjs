@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { execFile, spawnSync } from 'node:child_process';
+import { container } from './booking-db-test-target.mjs';
 
 const database = process.env.BOOKING_DB_TEST_DATABASE;
 assert.match(database ?? '', /^icon_booking_test_[a-f0-9]{12}$/);
-const args = ['exec','-i','supabase_db_icon-smile-clinic-v12','psql','-U','postgres','-d',database,'-XqAt','-v','ON_ERROR_STOP=1'];
+const args = ['exec','-i',container,'psql','-U','postgres','-d',database,'-XqAt','-v','ON_ERROR_STOP=1'];
 const literal = (value) => "'" + value.replaceAll("'", "''") + "'";
 const json = (value) => literal(JSON.stringify(value)) + '::jsonb';
 const statement = (input) => '\\set VERBOSITY sqlstate\n' + input;
