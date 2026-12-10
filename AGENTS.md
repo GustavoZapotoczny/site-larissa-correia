@@ -24,6 +24,7 @@ Estas regras valem para o site ICON Smile Clinic e para o ICON Management. Leia 
 - A V17.1 é um checkpoint técnico direcionado de segurança, integridade financeira e integração. A autorização para iniciar a V18 permanece explícita.
 - A V23 inclui auditoria específica de segurança e privacidade do Portal do Paciente.
 - A V25 concentra a Total Assurance, com auditoria completa, regressão integral, homologação e revisão independente no escopo descrito no [roadmap](ROADMAP-ICON-MANAGEMENT.md).
+- Na V25, registre escopo, evidências, achados, decisões e pendências em [V25-STATE.md](V25-STATE.md). Vincule cada execução à versão e ao ambiente. Separe verificação técnica, revisão independente e aceite humano conforme as evidências disponíveis.
 
 ## Protocolo econômico até a V25
 

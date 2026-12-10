@@ -31,37 +31,60 @@ function sql(input) {
   });
 }
 
-const withHistory = process.argv.includes('--with-history');
-const reception = process.argv.includes('--reception');
-const finance = process.argv.includes('--finance');
-const controller = process.argv.includes('--controller');
-const inventory = process.argv.includes('--inventory');
-const intelligence = process.argv.includes('--intelligence');
-const portal = process.argv.includes('--portal');
-const bi = process.argv.includes('--bi');
-const crm = process.argv.includes('--crm');
-const lab = process.argv.includes('--lab');
-const treatment = finance || process.argv.includes('--treatment');
-const documents = treatment || process.argv.includes('--documents');
-const clinical = documents || process.argv.includes('--clinical');
-const patients = process.argv.includes('--patients');
+const suites = new Map([
+  ['--agenda', ['test-admin-agenda-db.mjs', '20261204172202']],
+  ['--reception', ['test-admin-reception-db.mjs', '20261207142422']],
+  ['--patients', ['test-admin-patients-db.mjs', '20261208150000']],
+  ['--clinical', ['test-admin-clinical-db.mjs', '20261208170000']],
+  ['--documents', ['test-admin-clinical-db.mjs', '20261208180000']],
+  ['--treatment', ['test-admin-clinical-db.mjs', '20261208190000']],
+  ['--finance', ['test-admin-clinical-db.mjs', '20261209000100']],
+  ['--controller', ['test-admin-controller-db.mjs', '20261209000200']],
+  ['--inventory', ['test-admin-inventory-db.mjs', '20261209000300']],
+  ['--lab', ['test-admin-lab-db.mjs', '20261209000400']],
+  ['--crm', ['test-admin-crm-db.mjs', '20261209000500']],
+  ['--bi', ['test-admin-bi-db.mjs', '20261210000100']],
+  ['--portal', ['test-patient-portal-db.mjs', '20261210000200']],
+  ['--intelligence', ['test-intelligence-db.mjs', '20261210000300']],
+]);
+const flags = process.argv.slice(2);
+const selected = flags.filter((flag) => suites.has(flag));
+assert.ok(flags.every((flag) => flag === '--with-history' || suites.has(flag)), 'Opção de teste SQL desconhecida.');
+assert.equal(new Set(flags).size, flags.length, 'Use cada opção de teste SQL uma vez.');
+assert.ok(selected.length <= 1, 'Selecione uma suíte SQL por execução.');
+const suite = selected[0];
+const [script, firstMigration] = suites.get(suite) ?? ['test-booking-db.mjs'];
+const withHistory = flags.includes('--with-history');
+const finance = suite === '--finance';
+const treatment = finance || suite === '--treatment';
+const documents = treatment || suite === '--documents';
+const clinical = documents || suite === '--clinical';
+
 run('docker', ['exec', container, 'createdb', '-U', 'postgres', '-T', 'template0', database]);
 try {
   const migrations = readdirSync('supabase/migrations').filter((name) => /^\d{14}_.+\.sql$/.test(name)).sort();
-  const existingHistory = withHistory && (intelligence || portal || bi || crm || lab || inventory || controller || clinical || patients || reception || process.argv.includes('--agenda'));
-  const agendaStart = intelligence ? '20261210000300' : portal ? '20261210000200' : bi ? '20261210000100' : crm ? '20261209000500' : lab ? '20261209000400' : inventory ? '20261209000300' : controller ? '20261209000200' : finance ? '20261209000100' : treatment ? '20261208190000' : documents ? '20261208180000' : clinical ? '20261208170000' : patients ? '20261208150000' : reception ? '20261207142422' : '20261204172202';
-  const baseline = existingHistory ? migrations.filter((name) => name.slice(0, 14) < agendaStart) : migrations;
+  const existingHistory = withHistory && firstMigration;
+  if (firstMigration) assert.ok(migrations.some((name) => name.startsWith(firstMigration + '_')), 'Migration inicial da suíte ausente.');
+  const baseline = existingHistory ? migrations.filter((name) => name.slice(0, 14) < firstMigration) : migrations;
   const statements = (names) => names.map((name) => readFileSync('supabase/migrations/' + name, 'utf8') +
     "\ninsert into supabase_migrations.schema_migrations values ('" + name.slice(0, 14) + "');\n").join('');
   sql(bootstrap + statements(baseline) + readFileSync('supabase/seed.sql', 'utf8'));
   if (withHistory) {
     sql(`set timezone='America/Sao_Paulo';
+      do $$
+      declare status text;
+      begin
       with next_slot as (
         select * from booking.available_slots(booking.online_service('avaliacao-geral'), booking.test_clinic(),
           current_date+1,current_date+35,now())
         where starts_at::time='09:30' order by starts_at limit 1
       ) select booking_api.request_appointment('avaliacao-geral',day,starts_at,'Pessoa Sintética','+5510000000000','',
-        'v12-teste-1',repeat('a',64),repeat('b',64))->>'estado' from next_slot;`);
+        'v12-teste-1',repeat('a',64),repeat('b',64))->>'estado' into status from next_slot;
+      if status is distinct from 'solicitado' then
+        raise exception 'A consulta sintética preexistente não foi registrada.';
+      end if;
+      end;
+      $$;`);
   }
   if (existingHistory) {
     if (clinical) sql(`insert into auth.users(id) values('50000000-0000-4000-8000-000000000001');
@@ -75,7 +98,10 @@ try {
     console.log('Migrations administrativas aplicadas sobre solicitações históricas, com preenchimento dos IDs lógicos.');
   }
   console.log('Base isolada ' + (withHistory ? 'com ocupação sintética preexistente.' : 'com seed original.'));
-  run(process.execPath, [intelligence ? 'scripts/test-intelligence-db.mjs' : portal ? 'scripts/test-patient-portal-db.mjs' : bi ? 'scripts/test-admin-bi-db.mjs' : crm ? 'scripts/test-admin-crm-db.mjs' : lab ? 'scripts/test-admin-lab-db.mjs' : inventory ? 'scripts/test-admin-inventory-db.mjs' : controller ? 'scripts/test-admin-controller-db.mjs' : clinical ? 'scripts/test-admin-clinical-db.mjs' : patients ? 'scripts/test-admin-patients-db.mjs' : reception ? 'scripts/test-admin-reception-db.mjs' : process.argv.includes('--agenda') ? 'scripts/test-admin-agenda-db.mjs' : 'scripts/test-booking-db.mjs'], { env: { ...process.env, BOOKING_DB_TEST_DATABASE: database, ICON_TEST_DOCUMENTS: documents ? 'true' : 'false', ICON_TEST_TREATMENT:treatment ? 'true' : 'false', ICON_TEST_FINANCE:finance ? 'true' : 'false' } });
+  run(process.execPath, ['scripts/' + script], { env: {
+    ...process.env, BOOKING_DB_TEST_DATABASE: database, ICON_TEST_DOCUMENTS: documents ? 'true' : 'false',
+    ICON_TEST_TREATMENT: treatment ? 'true' : 'false', ICON_TEST_FINANCE: finance ? 'true' : 'false',
+  } });
 } finally {
   run('docker', ['exec', container, 'dropdb', '-U', 'postgres', '--if-exists', database]);
 }

@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 10 de dezembro de 2026. **V24 — ICON Intelligence & AI Governance**, em homologação local com dados fictícios. A base integrada tem 24 migrations e os registros das 92 tabelas preexistentes foram preservados. O Copilot usa o adaptador determinístico de demonstração e a produção permanece bloqueada.
+Atualizado em 10 de dezembro de 2026. **V25.1 — Inventário e revisão técnica**, encerrado no escopo local. A base integrada e a instalação limpa conferiram nas 24 migrations. O Copilot segue em demonstração local e a produção permanece bloqueada. A revisão independente segue pendente. [Estado da V25](V25-STATE.md)
 
 ## Referências de recuperação
 
+- Base da V25.1 `a0fd0eb`, preservada em `snapshot/v24-pre-v25`. Entrega na branch `feature/v25-total-assurance`. [Inventário técnico](docs/V25-INVENTARIO.md)
 - Base da V24: `be408f3`, preservada em `snapshot/v23-pre-v24`. Entrega na branch `feature/v24-icon-intelligence`. [Relatório V24](docs/V24-RELATORIO.md)
 - Base da V23: `d9edb00`, preservada em `snapshot/v22-pre-v23`. Entrega na branch `feature/v23-icon-patient`. [Relatório V23](docs/V23-RELATORIO.md)
 - Base da V22: `99ebda4`, preservada em `snapshot/v21-pre-v22`. Entrega na branch `feature/v22-icon-bi`. [Relatório V22](docs/V22-RELATORIO.md)
@@ -106,4 +107,4 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 ## Próxima etapa
 
-A **V24** segue para homologação local. A **V25 — Total Assurance** depende de autorização expressa. O protocolo econômico e todos os requisitos de pré-lançamento continuam em vigor. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+A **V25.2 — Segurança e isolamento entre clínicas** aguarda autorização expressa. A V25.1 recuperou e vinculou as pendências históricas, preservou as 24 migrations e avaliou a consistência do ambiente local. O protocolo econômico e os critérios de pré-lançamento continuam em vigor. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

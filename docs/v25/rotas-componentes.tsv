@@ -1,0 +1,161 @@
+tipo	rota	metodos	arquivo
+layout	/		src/app/layout.tsx
+not-found	/		src/app/not-found.tsx
+pagina	/	GET	src/app/page.tsx
+sitemap	/sitemap.xml		src/app/sitemap.ts
+error	/admin		src/app/admin/(protected)/error.tsx
+layout	/admin		src/app/admin/(protected)/layout.tsx
+layout	/admin		src/app/admin/layout.tsx
+loading	/admin		src/app/admin/(protected)/loading.tsx
+pagina	/admin	GET	src/app/admin/(protected)/page.tsx
+pagina	/admin/[...module]	GET	src/app/admin/(protected)/[...module]/page.tsx
+pagina	/admin/acesso-negado	GET	src/app/admin/acesso-negado/page.tsx
+pagina	/admin/agenda	GET	src/app/admin/(protected)/agenda/page.tsx
+pagina	/admin/auditoria	GET	src/app/admin/(protected)/auditoria/page.tsx
+pagina	/admin/configuracoes	GET	src/app/admin/(protected)/configuracoes/page.tsx
+pagina	/admin/controladoria	GET	src/app/admin/(protected)/controladoria/page.tsx
+pagina	/admin/controladoria/conciliacao	GET	src/app/admin/(protected)/controladoria/conciliacao/page.tsx
+pagina	/admin/crm	GET	src/app/admin/(protected)/crm/page.tsx
+pagina	/admin/crm/[id]	GET	src/app/admin/(protected)/crm/[id]/page.tsx
+pagina	/admin/crm/campanhas	GET	src/app/admin/(protected)/crm/campanhas/page.tsx
+pagina	/admin/crm/follow-up	GET	src/app/admin/(protected)/crm/follow-up/page.tsx
+pagina	/admin/documentos-clinicos	GET	src/app/admin/(protected)/documentos-clinicos/page.tsx
+pagina	/admin/documentos-clinicos/[id]	GET	src/app/admin/(protected)/documentos-clinicos/[id]/page.tsx
+pagina	/admin/estoque	GET	src/app/admin/(protected)/estoque/page.tsx
+pagina	/admin/estoque/compras	GET	src/app/admin/(protected)/estoque/compras/page.tsx
+pagina	/admin/estoque/movimentacoes	GET	src/app/admin/(protected)/estoque/movimentacoes/page.tsx
+pagina	/admin/financeiro/cartoes	GET	src/app/admin/(protected)/financeiro/cartoes/page.tsx
+pagina	/admin/financeiro/contas-a-pagar	GET	src/app/admin/(protected)/financeiro/contas-a-pagar/page.tsx
+pagina	/admin/financeiro/contas-a-receber	GET	src/app/admin/(protected)/financeiro/contas-a-receber/page.tsx
+pagina	/admin/financeiro/dre	GET	src/app/admin/(protected)/financeiro/dre/page.tsx
+pagina	/admin/financeiro/fluxo-de-caixa	GET	src/app/admin/(protected)/financeiro/fluxo-de-caixa/page.tsx
+pagina	/admin/indicadores	GET	src/app/admin/(protected)/indicadores/page.tsx
+pagina	/admin/indisponivel	GET	src/app/admin/indisponivel/page.tsx
+pagina	/admin/intelligence	GET	src/app/admin/(protected)/intelligence/page.tsx
+pagina	/admin/laboratorio	GET	src/app/admin/(protected)/laboratorio/page.tsx
+pagina	/admin/laboratorio/[id]	GET	src/app/admin/(protected)/laboratorio/[id]/page.tsx
+pagina	/admin/laboratorio/parceiros	GET	src/app/admin/(protected)/laboratorio/parceiros/page.tsx
+pagina	/admin/lista-de-espera	GET	src/app/admin/(protected)/lista-de-espera/page.tsx
+pagina	/admin/login	GET	src/app/admin/login/page.tsx
+pagina	/admin/mfa	GET	src/app/admin/mfa/page.tsx
+pagina	/admin/orcamentos	GET	src/app/admin/(protected)/orcamentos/page.tsx
+pagina	/admin/orcamentos/[id]	GET	src/app/admin/(protected)/orcamentos/[id]/page.tsx
+pagina	/admin/pacientes	GET	src/app/admin/(protected)/pacientes/page.tsx
+pagina	/admin/pacientes/[id]	GET	src/app/admin/(protected)/pacientes/[id]/page.tsx
+pagina	/admin/pacientes/novo	GET	src/app/admin/(protected)/pacientes/novo/page.tsx
+pagina	/admin/planos-de-tratamento	GET	src/app/admin/(protected)/planos-de-tratamento/page.tsx
+pagina	/admin/planos-de-tratamento/[id]	GET	src/app/admin/(protected)/planos-de-tratamento/[id]/page.tsx
+pagina	/admin/portal-paciente	GET	src/app/admin/(protected)/portal-paciente/page.tsx
+pagina	/admin/procedimentos	GET	src/app/admin/(protected)/procedimentos/page.tsx
+pagina	/admin/prontuarios	GET	src/app/admin/(protected)/prontuarios/page.tsx
+pagina	/admin/prontuarios/[id]	GET	src/app/admin/(protected)/prontuarios/[id]/page.tsx
+pagina	/admin/prontuarios/atendimento/[id]	GET	src/app/admin/(protected)/prontuarios/atendimento/[id]/page.tsx
+pagina	/admin/recepcao	GET	src/app/admin/(protected)/recepcao/page.tsx
+pagina	/admin/solicitacoes	GET	src/app/admin/(protected)/solicitacoes/page.tsx
+pagina	/agendamento	GET	src/app/agendamento/page.tsx
+handler	/api/admin/agenda	GET,POST	src/app/api/admin/agenda/route.ts
+handler	/api/admin/clinico	POST	src/app/api/admin/clinico/route.ts
+handler	/api/admin/context	GET	src/app/api/admin/context/route.ts
+handler	/api/admin/controladoria	POST	src/app/api/admin/controladoria/route.ts
+handler	/api/admin/crm	POST	src/app/api/admin/crm/route.ts
+handler	/api/admin/documentos	POST	src/app/api/admin/documentos/route.ts
+handler	/api/admin/documentos/[id]/pdf	GET	src/app/api/admin/documentos/[id]/pdf/route.ts
+handler	/api/admin/estoque	POST	src/app/api/admin/estoque/route.ts
+handler	/api/admin/financeiro	POST	src/app/api/admin/financeiro/route.ts
+handler	/api/admin/indicadores	POST	src/app/api/admin/indicadores/route.ts
+handler	/api/admin/intelligence	POST	src/app/api/admin/intelligence/route.ts
+handler	/api/admin/laboratorio	POST	src/app/api/admin/laboratorio/route.ts
+handler	/api/admin/operacoes	POST	src/app/api/admin/operacoes/route.ts
+handler	/api/admin/orcamentos	POST	src/app/api/admin/orcamentos/route.ts
+handler	/api/admin/orcamentos/[id]/pdf	GET	src/app/api/admin/orcamentos/[id]/pdf/route.ts
+handler	/api/admin/pacientes	POST	src/app/api/admin/pacientes/route.ts
+handler	/api/admin/portal-paciente	POST	src/app/api/admin/portal-paciente/route.ts
+handler	/api/admin/session/[action]	POST	src/app/api/admin/session/[action]/route.ts
+handler	/api/agendamento/disponibilidade	GET	src/app/api/agendamento/disponibilidade/route.ts
+handler	/api/agendamento/servicos	GET	src/app/api/agendamento/servicos/route.ts
+handler	/api/agendamento/solicitacoes	POST	src/app/api/agendamento/solicitacoes/route.ts
+layout	/blog		src/app/blog/layout.tsx
+pagina	/blog	GET	src/app/blog/page.tsx
+pagina	/blog/[slug]	GET	src/app/blog/[slug]/page.tsx
+pagina	/contato	GET	src/app/contato/page.tsx
+pagina	/molar-3d	GET	src/app/molar-3d/page.tsx
+layout	/portal		src/app/portal/layout.tsx
+pagina	/portal	GET	src/app/portal/page.tsx
+pagina	/portal/[view]	GET	src/app/portal/[view]/page.tsx
+handler	/portal/api/data	POST	src/app/portal/api/data/route.ts
+handler	/portal/api/session/[action]	POST	src/app/portal/api/session/[action]/route.ts
+pagina	/simulador	GET	src/app/simulador/page.tsx
+handler	/simulador/modelo/[asset]	GET	src/app/simulador/modelo/[asset]/route.ts
+pagina	/sobre	GET	src/app/sobre/page.tsx
+layout	/tratamentos		src/app/tratamentos/layout.tsx
+pagina	/tratamentos	GET	src/app/tratamentos/page.tsx
+pagina	/tratamentos/[slug]	GET	src/app/tratamentos/[slug]/page.tsx
+componente			src/components/Site.tsx
+componente			src/components/admin/Agenda.tsx
+componente			src/components/admin/AgendaPanel.tsx
+componente			src/components/admin/AgendaTimeline.tsx
+componente			src/components/admin/AuthForms.tsx
+componente			src/components/admin/AuthSurface.tsx
+componente			src/components/admin/Bi.tsx
+componente			src/components/admin/Budgets.tsx
+componente			src/components/admin/Clinical.tsx
+componente			src/components/admin/ClinicalOdontogram.tsx
+componente			src/components/admin/Controller.tsx
+componente			src/components/admin/Crm.tsx
+componente			src/components/admin/Documents.tsx
+componente			src/components/admin/Drawer.tsx
+componente			src/components/admin/Finance.tsx
+componente			src/components/admin/FinanceForms.tsx
+componente			src/components/admin/Intelligence.tsx
+componente			src/components/admin/Inventory.tsx
+componente			src/components/admin/Journey.tsx
+componente			src/components/admin/Lab.tsx
+componente			src/components/admin/OperationsUI.tsx
+componente			src/components/admin/PatientProfile.tsx
+componente			src/components/admin/Patients.tsx
+componente			src/components/admin/PortalStaff.tsx
+componente			src/components/admin/Primitives.tsx
+componente			src/components/admin/ReceptionPro.tsx
+componente			src/components/admin/RequestsCenter.tsx
+componente			src/components/admin/Shell.tsx
+componente			src/components/admin/TreatmentPlans.tsx
+componente			src/components/admin/WaitingList.tsx
+componente			src/components/admin/WaitingSuggestions.tsx
+componente			src/components/admin/useAgendaCommand.ts
+componente			src/components/admin/useAgendaData.ts
+componente			src/components/admin/useTreatment.ts
+componente			src/components/agendamento/AvailabilitySteps.tsx
+componente			src/components/agendamento/BookingDemo.tsx
+componente			src/components/agendamento/BookingFields.tsx
+componente			src/components/agendamento/BookingSummary.tsx
+componente			src/components/agendamento/BookingTest.tsx
+componente			src/components/agendamento/BookingWizard.tsx
+componente			src/components/blog/ArticleCard.tsx
+componente			src/components/blog/BlogCatalog.tsx
+componente			src/components/blog/BlogHome.tsx
+componente			src/components/clinica/ClinicEditorial.tsx
+componente			src/components/clinica/ClinicGallery.tsx
+componente			src/components/home/BookingReason.tsx
+componente			src/components/home/ClinicFaq.tsx
+componente			src/components/home/Consultation.tsx
+componente			src/components/home/Contact.tsx
+componente			src/components/home/Footer.tsx
+componente			src/components/home/Header.tsx
+componente			src/components/home/HeaderNavigation.tsx
+componente			src/components/home/Hero.tsx
+componente			src/components/home/Icon.tsx
+componente			src/components/home/MolarViewport.tsx
+componente			src/components/home/SectionReveal.tsx
+componente			src/components/home/Treatments.tsx
+componente			src/components/portal/Auth.tsx
+componente			src/components/portal/Workspace.tsx
+componente			src/components/simulador/Comparison.tsx
+componente			src/components/simulador/Simulator.tsx
+componente			src/components/simulador/decodePhoto.ts
+componente			src/components/simulador/exportPhoto.ts
+componente			src/components/simulador/heif-worker.js
+componente			src/components/simulador/processPhoto.ts
+componente			src/components/simulador/tones.ts
+componente			src/components/tratamentos/Breadcrumb.tsx
+componente			src/components/tratamentos/Catalog.tsx
+componente			src/components/tratamentos/TreatmentCard.tsx

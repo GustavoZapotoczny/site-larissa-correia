@@ -101,6 +101,8 @@ Copilot administrativo com consultas a indicadores autorizados da V22, comparaç
 
 ## V25 — Total Assurance
 
+A execução segue os checkpoints V25.1 a V25.8. A V25.1 concluiu inventário técnico local, recuperação de pendências e correções do executor de testes. A revisão independente permanece pendente. A V25.2 aguarda autorização expressa e inclui a demonstração de isolamento com duas clínicas fictícias. [Estado da V25](V25-STATE.md) · [Inventário](docs/V25-INVENTARIO.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+
 - Auditoria completa do código e regressão integral do produto integrado, incluindo site, agendamento, operação, prontuário, documentos, financeiro e portal. Revisar acessos, matriz de permissões, MFA e recuperação, rede, logs, retenção e privacidade.
 - Refinamentos cadastrais em formato brasileiro de data, endereço estruturado e navegação por históricos extensos.
 - Refinamento anatômico do odontograma com seleção gráfica direta de superfícies, dentição mista e representações gráficas das condições dentárias.
