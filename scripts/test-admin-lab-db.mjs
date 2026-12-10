@@ -22,7 +22,7 @@ function concurrent(s){
 }
 
 assert.equal(sql('select test_environment from booking.clinic_settings'),'t');
-assert.equal(sql('select count(*) from supabase_migrations.schema_migrations'),'20');
+assert.equal(sql("select exists (select 1 from supabase_migrations.schema_migrations where version='20261209000400')"),'t');
 const [today,closed]=JSON.parse(sql("select jsonb_build_array(d,booking.controller_month(d-40)) from (select (now() at time zone 'America/Sao_Paulo')::date d) t"));
 const prof='10000000-0000-4000-8000-000000000001',otherProf='10000000-0000-4000-8000-000000000002';
 const bookingService='20000000-0000-4000-8000-000000000001';

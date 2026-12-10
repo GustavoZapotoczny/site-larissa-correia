@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 9 de dezembro de 2026. **V20 — ICON Lab**, preparada para homologação local com dados fictícios. As 20 migrations foram conferidas no ambiente integrado e os registros das 61 tabelas anteriores verificadas foram preservados. Produção permanece bloqueada.
+Atualizado em 10 de dezembro de 2026. **V21 — ICON CRM**, preparada para homologação local com dados fictícios. As 21 migrations foram conferidas no ambiente integrado. A comparação de 73 tabelas confirmou a preservação dos registros existentes. Produção permanece bloqueada.
 
 ## Referências de recuperação
 
+- Base da V21: `28faad1`, preservada em `snapshot/v20-pre-v21`. Entrega na branch `feature/v21-icon-crm`. [Relatório V21](docs/V21-RELATORIO.md)
 - Base da V20: `5b1744b`, preservada em `snapshot/v19-pre-v20`. Entrega na branch `feature/v20-icon-lab`. [Relatório V20](docs/V20-RELATORIO.md)
 - Base da V19: `12b1b55`, preservada em `snapshot/v18-pre-v19`. Entrega na branch `feature/v19-icon-inventory`. [Relatório V19](docs/V19-RELATORIO.md)
 - Base da V18: `faed168`, preservada em `snapshot/v17-1-pre-v18`. Entrega na branch `feature/v18-icon-controller`. [Relatório V18](docs/V18-RELATORIO.md)
@@ -37,6 +38,8 @@ Atualizado em 9 de dezembro de 2026. **V20 — ICON Lab**, preparada para homolo
 
 - A V20 acrescentou parceiros sobre os fornecedores existentes, catálogo e ordens versionadas, acompanhamento, provas, instalação confirmada pelo profissional, autorização de conta a pagar e reconhecimento de custo na DRE. As referências a anexos são internas. [Relatório V20](docs/V20-RELATORIO.md)
 
+- A V21 acrescentou leads, funil em Kanban e lista, tarefas e lembretes internos, vínculos com Agenda e orçamentos, indicadores comerciais e planejamento de campanhas com consentimento por canal. [Relatório V21](docs/V21-RELATORIO.md)
+
 ## Migrations
 
 As 15 migrations históricas tiveram os hashes conferidos. A migration pendente da V15.1 foi aplicada à base principal. A comparação verificou as 23 tabelas existentes, incluindo 507 agendamentos, 244 pacientes, contas e concessões. A 16ª migration foi aplicada na base isolada.
@@ -57,6 +60,7 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 | `20261209000200` | ICON Controller: classificação, reconhecimento, extratos, conciliação, fechamento, metas e permissões. |
 | `20261209000300` | ICON Inventory: materiais, lotes, compras, movimentos, contagens e integrações com financeiro e DRE. |
 | `20261209000400` | ICON Lab: parceiros, catálogo, ordens, agenda, eventos, consumo e integrações financeiras. |
+| `20261209000500` | ICON CRM: contatos, oportunidades, etapas, follow-ups, consentimento, campanhas e auditoria. |
 
 ## Evidências e pendências
 
@@ -78,6 +82,10 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 - Na V20 passaram lint, TypeScript, build, testes SQL de laboratório, regressão de estoque e fluxo no Chromium com MFA e bloqueio de produção. A revisão de custos, garantias, arquivos e permissões segue para a V25. [Evidências V20](docs/V20-RELATORIO.md)
 
+- Na V21 passaram lint, TypeScript, build, testes SQL do CRM e regressão do laboratório. O Chromium confirmou MFA, operação do funil por arraste e teclado, follow-up, campanhas, segregação, navegação móvel e bloqueio de produção. [Evidências V21](docs/V21-RELATORIO.md)
+
+- A validação do isolamento de dados entre clínicas, do provisionamento de novos clientes, dos backups e da recuperação exercitada é requisito obrigatório de pré-lançamento. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+
 ## Próxima etapa
 
-A **V20** segue para homologação local. A **V21** depende de autorização expressa. O protocolo econômico segue até a **V25 — Total Assurance**, e a **V23** mantém a auditoria específica de segurança e privacidade do Portal do Paciente. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+A **V21** segue para homologação local. A **V22** depende de autorização expressa. O protocolo econômico segue até a **V25 — Total Assurance**, e a **V23** mantém a auditoria específica de segurança e privacidade do Portal do Paciente. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)

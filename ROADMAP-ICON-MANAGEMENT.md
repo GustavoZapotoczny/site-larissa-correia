@@ -19,7 +19,7 @@
 | V18 | ICON Controller. DRE gerencial, plano de contas, centros de custo, conciliação, metas e fechamento para homologação local. |
 | V19 | ICON Inventory. Materiais, lotes, compras, inventário físico, custos e integrações financeiras para homologação local. |
 | V20 | ICON Lab. Parceiros, ordens, agenda, acompanhamento e custos laboratoriais para homologação local. |
-| V21 | CRM. |
+| V21 | ICON CRM. Leads, funil, follow-up, consentimento e planejamento de campanhas para homologação local. |
 | V22 | Business Intelligence. |
 | V23 | Portal do Paciente e auditoria específica de segurança e privacidade. |
 | V24 | ICON Intelligence. |
@@ -76,6 +76,16 @@ Estoque por lote com FEFO, compras e recebimentos parciais, integração autoriz
 ## V20 — ICON Lab
 
 Parceiros vinculados aos fornecedores existentes, ordens versionadas, ocorrências, provas e instalações pela Agenda Pro, vínculos clínicos, consumo autorizado de estoque, contas a pagar e reconhecimento de custos. A V25 inclui homologação de custos, regularização de devoluções e garantias, guarda segura de arquivos e revisão da matriz de permissões. [Relatório V20](docs/V20-RELATORIO.md)
+
+## V21 — ICON CRM
+
+Funil com acompanhamento de solicitações, tarefas, integração com Agenda e orçamentos e indicadores comerciais. Campanhas têm planejamento interno, consentimento por canal, revogação, bloqueio global e prévias agregadas. A integração de envio por WhatsApp, SMS ou e-mail exige etapa própria, autorização expressa e validação de privacidade. [Relatório V21](docs/V21-RELATORIO.md)
+
+## Requisitos obrigatórios de pré-lançamento
+
+- Demonstrar isolamento de dados entre clínicas em rotas, APIs, tabelas, funções, arquivos e backups.
+- Validar o provisionamento de novos clientes, incluindo configuração inicial, concessões, MFA e separação das clínicas.
+- Exercitar backup e restauração com evidências de integridade, recuperação e continuidade. A Total Assurance da V25 deve verificar essas evidências antes da autorização expressa de lançamento.
 
 ## V23 — Auditoria do Portal do Paciente
 
