@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { browser, enroll, fixture, origin, production, showMfa, snapshot, verify } from './admin-browser-fixtures.mjs';
-import { container, sql } from './admin-local-fixtures.mjs';
+import { assertDisposableBrowserTarget, sql } from './admin-local-fixtures.mjs';
 
-assert.equal(container,'supabase_db_icon-v21-homologacao');
+assertDisposableBrowserTarget(21);
 const endpoint='/api/admin/crm',root='/admin/crm';
 const label=(s,name)=>s.getByLabel(name,{exact:true});
 const button=(s,name)=>s.getByRole('button',{name,exact:true});

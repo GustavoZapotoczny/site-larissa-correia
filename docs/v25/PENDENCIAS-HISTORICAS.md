@@ -35,3 +35,7 @@ Este registro conserva os itens identificados no plano inicial, nos relatórios 
 - V25.5. Carga progressiva, continuidade, backups e restauração. Medir RPO, RTO, recurso, latência e integridade conforme ambiente, dados e configuração de cada ensaio.
 - V25.6. Auditoria visual, navegadores, temas, teclado, contraste, leitor de tela, acessibilidade e aparelhos físicos. Manter identidade Quiet Luxury.
 - V25.7 e V25.8. Governança de IA, revisão independente, roteiro humano e revisões odontológica, contábil, jurídica e de privacidade. Implantação por clínica, marca, domínio, papéis, migração, treinamento, custos, atualizações, suporte, recuperação, encerramento, portabilidade e resposta a incidentes. A autorização de uso real e lançamento pertence ao proprietário. [Roadmap](../../ROADMAP-ICON-MANAGEMENT.md)
+
+## Execução da V25.3
+
+Achado 25.1-06 encerrado com comparação independente entre banco, HTTP e interface. Jornada de 23 etapas, 12 lotes SQL e retestes Chromium aprovados. Persistem o reteste bidirecional em duas instalações, a homologação em dispositivos físicos, a revisão independente e as integrações externas. [Matriz](../V25-MATRIZ-FUNCIONAL.md) · [Relatório](../V25-3-RELATORIO.md)

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { browser, enroll, fixture, origin, production, showMfa, snapshot, verify } from './admin-browser-fixtures.mjs';
-import { container, profA, sql } from './admin-local-fixtures.mjs';
+import { assertDisposableBrowserTarget, profA, sql } from './admin-local-fixtures.mjs';
 
-assert.equal(container,'supabase_db_icon-v22-homologacao');
+assertDisposableBrowserTarget(22);
 const route='/admin/indicadores',api='/api/admin/indicadores';
 const all=['bi.read','bi.financial','bi.operations','bi.commercial','bi.inventory','bi.lab','bi.export','bi.goals',
   'controller.export','crm.read','crm.write','crm.values','crm.assign','budgets.read'];

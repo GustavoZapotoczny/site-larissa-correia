@@ -6,6 +6,12 @@ import { createClient } from '@supabase/supabase-js';
 const isolatedContainer = process.env.ICON_QA_DB_CONTAINER;
 if (isolatedContainer) assert.match(isolatedContainer, /^supabase_db_icon-v\d+-homologacao$/);
 export const container = isolatedContainer ?? 'supabase_db_icon-smile-clinic-v12';
+export function assertDisposableBrowserTarget(legacyVersion) {
+  assert.ok([legacyVersion,2511,2512].some((version) => container === 'supabase_db_icon-v'+version+'-homologacao'),
+    'Use a instância descartável da suíte ou uma das clínicas fictícias V25.');
+  if (container.includes('v251')) assert.equal(sql(`select count(*) || ':' || max(version)
+    from supabase_migrations.schema_migrations`), '26:20261210000500');
+}
 export const profA = '10000000-0000-4000-8000-000000000001';
 export const profB = '10000000-0000-4000-8000-000000000002';
 const foundations = ['admin.access', 'admin.settings'];

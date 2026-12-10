@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { browser, enroll, fixture, origin, production, showMfa, snapshot, verify } from './admin-browser-fixtures.mjs';
-import { container, sql } from './admin-local-fixtures.mjs';
+import { assertDisposableBrowserTarget, sql } from './admin-local-fixtures.mjs';
 
-assert.match(container,/^supabase_db_icon-v18-homologacao$/);
+assertDisposableBrowserTarget(18);
 const api='/api/admin/controladoria';
 async function captureScreen(page,name) {
   await page.addStyleTag({content:'nextjs-portal { display: none !important; }'});

@@ -93,7 +93,7 @@ insert into booking.appointments(id,patient_id,professional_id,service_id,starts
     ('${earlier}','${patient}','${operatingEarlier} 09:00:00-03'),('${absent}','${another}','${operatingDay} 10:00:00-03'),
     ('${cancelled}','${another}','${operatingDay} 11:00:00-03')) v(id,patient,start_time);
 update booking.appointments set status='confirmado' where id in ('${visit}','${earlier}','${absent}','${cancelled}');
-update booking.appointments set status='concluido' where id in ('${visit}','${earlier}');
+update booking.appointments set status='concluido' where id='${earlier}';
 update booking.appointments set status='nao-compareceu' where id='${absent}';
 update booking.appointments set status='cancelado' where id='${cancelled}';
 insert into booking.reception_journeys(appointment_id,professional_id,arrived_at,started_at,finished_at)
@@ -138,6 +138,7 @@ assert.equal(metric(ops,'reserved'),'60.00');
 assert.equal(metric(ops,'occupation'),'33.33');
 assert.equal(metric(ops,'attendance'),'50.00');
 assert.equal(metric(ops,'completed'),'1');
+assert.equal(ops.details.rows[0].metrics.completed.value,'1');
 assert.equal(metric(ops,'returning'),'1');
 assert.equal(metric(ops,'cancelled'),'1');
 assert.equal(metric(ops,'duration'),'25.00');

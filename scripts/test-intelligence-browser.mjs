@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { browser, enroll, fixture, origin, production, showMfa, snapshot, verify } from './admin-browser-fixtures.mjs';
-import { container, sql } from './admin-local-fixtures.mjs';
+import { assertDisposableBrowserTarget, sql } from './admin-local-fixtures.mjs';
 
-assert.equal(container, 'supabase_db_icon-v24-homologacao');
+assertDisposableBrowserTarget(24);
 const route = '/admin/intelligence';
 const api = '/api/admin/intelligence';
+const costFixtureDate = '2005-04-19';
 const request = (page, data, from = origin) => page.request.post(origin + api, { headers: { Origin: from }, data });
 const heading = (page, name) => page.getByRole('heading', { name, exact: true });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -26,14 +27,19 @@ async function login(role, grants) {
 }
 
 function seed(actor) {
-  const existing = sql("select id from booking.finance_titles where description='Marcador privado QA'");
+  const existing = sql(`select id from booking.finance_titles where description='Marcador privado QA'
+    and competency='${costFixtureDate}'`);
   if (existing) return existing;
-  const [supplier, category, title] = Array.from({ length: 3 }, () => randomUUID());
+  const title = randomUUID();
   sql(`begin;
-    insert into booking.finance_catalog(id,kind,name) values('${supplier}','supplier','Fornecedor sintético privado'),('${category}','category','Categoria sintética');
-    insert into booking.finance_titles(id,kind,description,supplier_id,category_id,original,discount,surcharge,entry,competency,author_id)
-      values('${title}','payable','Marcador privado QA','${supplier}','${category}',123456,0,0,0,current_date,'${actor}');
-    insert into booking.controller_recognition(title_id,effective_on,reason,actor) values('${title}',current_date,'QA sintético','${actor}');
+    insert into booking.finance_catalog(kind,name) values('supplier','Fornecedor sintético privado'),('category','Categoria sintética')
+      on conflict (kind,name) do nothing;
+    insert into booking.finance_titles(id,kind,description,supplier_id,category_id,original,discount,surcharge,entry,competency,author_id,created_at)
+      select '${title}','payable','Marcador privado QA',s.id,c.id,123456,0,0,0,'${costFixtureDate}','${actor}',
+        '${costFixtureDate} 12:00:00 America/Sao_Paulo'
+      from booking.finance_catalog s cross join booking.finance_catalog c
+      where s.kind='supplier' and s.name='Fornecedor sintético privado' and c.kind='category' and c.name='Categoria sintética';
+    insert into booking.controller_recognition(title_id,effective_on,reason,actor) values('${title}','${costFixtureDate}','QA sintético','${actor}');
     insert into booking.controller_classifications(title_id,account_id,center_id,reason,actor)
       select '${title}',a.id,c.id,'QA sintético','${actor}' from booking.controller_dimensions a,booking.controller_dimensions c
        where a.code='3' and c.kind='center' and c.code='GERAL';
@@ -63,7 +69,7 @@ try {
 
   const question = label(page, 'Pergunta gerencial');
   const ask = button(page, 'Consultar Copilot');
-  await question.fill('Qual foi o custo deste mês?');
+  await question.fill(`Qual foi o custo de ${costFixtureDate} a ${costFixtureDate}?`);
   await ask.focus();
   await page.keyboard.press('Enter');
   await page.getByRole('cell', { name: 'R$ 1.234,56', exact: true }).waitFor();

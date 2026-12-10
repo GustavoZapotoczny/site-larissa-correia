@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { browser, enroll, fixture, origin, production, showMfa, verify } from './admin-browser-fixtures.mjs';
-import { container, profA, sql } from './admin-local-fixtures.mjs';
+import { assertDisposableBrowserTarget, profA, sql } from './admin-local-fixtures.mjs';
 
-assert.match(container, /^supabase_db_icon-v17-homologacao$/);
+assertDisposableBrowserTarget(17);
 const api = origin + '/api/admin/financeiro';
 const root = origin + '/admin/financeiro/';
 const name = 'Paciente V17 Fictício ' + randomUUID().slice(0, 6);

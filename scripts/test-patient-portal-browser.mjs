@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomBytes,randomUUID } from 'node:crypto';
 import { auth,browser,enroll,fixture,origin,otp,production,sensitive,showMfa,snapshot,verify } from './admin-browser-fixtures.mjs';
-import { container,profA,sql } from './admin-local-fixtures.mjs';
+import { assertDisposableBrowserTarget,profA,sql } from './admin-local-fixtures.mjs';
 
-assert.equal(container,'supabase_db_icon-v23-homologacao');
+assertDisposableBrowserTarget(23);
 const portal='/portal',path=portal+'/api/data',session=portal+'/api/session/',staffApi='/api/admin/portal-paciente';
 const label=(scope,name)=>scope.getByLabel(name,{exact:true});
 const button=(scope,name)=>scope.getByRole('button',{name,exact:true});

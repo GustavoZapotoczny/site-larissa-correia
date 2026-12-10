@@ -1,8 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 10 de dezembro de 2026. **V25.2 — Segurança e isolamento entre clínicas**, verificado em duas instalações fictícias. A migration incremental foi aplicada apenas às bases descartáveis. O Copilot segue em demonstração e a produção permanece bloqueada. Revisão independente e homologação de infraestrutura comercial seguem pendentes. [Estado da V25](V25-STATE.md)
+Atualizado em 10 de dezembro de 2026. **V25.3 — ICON Functional Assurance**, com jornada integrada de 23 etapas, 12 lotes SQL e retestes Chromium aprovados na clínica fictícia A. O reteste bidirecional em duas clínicas e a homologação humana seguem pendentes. A produção permanece bloqueada. [Relatório V25.3](docs/V25-3-RELATORIO.md)
 
 ## Referências de recuperação
+
+- Base da V25.3 `b7353dd`, preservada em `snapshot/v25-2-pre-v25-3` na branch `feature/v25-total-assurance`. [Jornada integrada](docs/V25-JORNADA-INTEGRADA.md) · [Matriz](docs/V25-MATRIZ-FUNCIONAL.md)
 
 - Base da V25.2 `b6d6014`, preservada em `snapshot/v25-1-pre-v25-2` na branch `feature/v25-total-assurance`. [Relatório V25.2](docs/V25-2-RELATORIO.md)
 - Base da V25.1 `a0fd0eb`, preservada em `snapshot/v24-pre-v25`. Entrega na branch `feature/v25-total-assurance`. [Inventário técnico](docs/V25-INVENTARIO.md)
@@ -108,4 +110,4 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 ## Próxima etapa
 
-A **V25.3 — Homologação funcional** aguarda autorização expressa. A V25.2 demonstrou isolamento local, corrigiu ACLs e alinhou a navegação do Copilot com o grant efetivo. O perímetro comercial e as demais homologações seguem em aberto. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+Retomar as pendências documentadas da **V25.3** e preservar a base histórica nas 24 migrations. A **V25.4** depende de autorização expressa. O perímetro comercial, a revisão independente e a homologação humana seguem em aberto. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

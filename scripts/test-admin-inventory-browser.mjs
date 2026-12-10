@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { browser, enroll, fixture, origin, production, showMfa, snapshot, verify } from './admin-browser-fixtures.mjs';
-import { container, sql } from './admin-local-fixtures.mjs';
+import { assertDisposableBrowserTarget, sql } from './admin-local-fixtures.mjs';
 
-assert.match(container,/^supabase_db_icon-v19-homologacao$/);
+assertDisposableBrowserTarget(19);
 const api='/api/admin/estoque';
 const unique=randomUUID().slice(0,8);
 const name='Material fictício '+unique;
