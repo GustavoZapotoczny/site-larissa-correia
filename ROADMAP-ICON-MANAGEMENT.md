@@ -18,7 +18,7 @@
 | V17.1 | ICON Management Technical Checkpoint. Verificação direcionada de segurança, integridade financeira e integração. |
 | V18 | ICON Controller. DRE gerencial, plano de contas, centros de custo, conciliação, metas e fechamento para homologação local. |
 | V19 | ICON Inventory. Materiais, lotes, compras, inventário físico, custos e integrações financeiras para homologação local. |
-| V20 | Laboratório. |
+| V20 | ICON Lab. Parceiros, ordens, agenda, acompanhamento e custos laboratoriais para homologação local. |
 | V21 | CRM. |
 | V22 | Business Intelligence. |
 | V23 | Portal do Paciente e auditoria específica de segurança e privacidade. |
@@ -72,6 +72,10 @@ DRE gerencial em caixa e competência, classificação dos títulos da V17, conc
 ## V19 — ICON Inventory
 
 Estoque por lote com FEFO, compras e recebimentos parciais, integração autorizada com contas a pagar e reconhecimento de custos de materiais na DRE. A homologação dos critérios de custo e das rotinas de inventário e devolução integra a V25. A integração de laboratório fica na V20. [Relatório V19](docs/V19-RELATORIO.md)
+
+## V20 — ICON Lab
+
+Parceiros vinculados aos fornecedores existentes, ordens versionadas, ocorrências, provas e instalações pela Agenda Pro, vínculos clínicos, consumo autorizado de estoque, contas a pagar e reconhecimento de custos. A V25 inclui homologação de custos, regularização de devoluções e garantias, guarda segura de arquivos e revisão da matriz de permissões. [Relatório V20](docs/V20-RELATORIO.md)
 
 ## V23 — Auditoria do Portal do Paciente
 

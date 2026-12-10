@@ -937,6 +937,12 @@ isOneToOne: false
 "admin_controller_write":
 { Args: { "p_data": Json,"p_key": string }; Returns: Json
                            },
+"admin_lab_query":
+{ Args: { "p_data": Json }; Returns: Json
+                           },
+"admin_lab_write":
+{ Args: { "p_data": Json,"p_key": string }; Returns: Json
+                           },
 "admin_inventory_query":
 { Args: { "p_data": Json }; Returns: Json
                            },

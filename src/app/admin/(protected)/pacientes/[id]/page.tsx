@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { clinicalPath } from '@/lib/admin/clinical';
 import { notFound } from 'next/navigation';
 import { PatientProfileView } from '@/components/admin/PatientProfile';
@@ -17,6 +18,9 @@ export default async function PatientPage({ params }: { params:Promise<{id:strin
   if (error || !record.success) return <AdminNotice kind="error">O perfil está indisponível. Tente novamente.</AdminNotice>;
   const clinical = permits(profile,'clinical.read')
     ? await authClient(config,token).rpc('admin_clinical_access',{ p_patient:parsed.data }) : null;
-  return <PatientProfileView patient={record.data} canWrite={permits(profile,'patients.write')}
-    clinicalLink={clinical?.data === true ? clinicalPath + '/' + parsed.data : undefined}/>;
+  return <>
+    {permits(profile,'lab.read')&&profile.perfil!=='financeiro'&&<Link className="adm-inline-link" href={'/admin/laboratorio?paciente='+parsed.data}>Histórico laboratorial</Link>}
+    <PatientProfileView patient={record.data} canWrite={permits(profile,'patients.write')}
+    clinicalLink={clinical?.data === true ? clinicalPath + '/' + parsed.data : undefined}/>
+  </>;
 }

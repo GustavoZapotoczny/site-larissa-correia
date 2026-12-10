@@ -478,3 +478,9 @@
 .adm-inventory .adm-finance-panel h3 { margin-block: 12px 8px; }
 .adm-inventory nav.adm-tools { justify-content: flex-start; }
 .adm-inventory .adm-finance-panel > details { margin-block: 8px; }
+
+.adm-lab .adm-finance-panel h2,
+.adm-lab .adm-finance-panel h3 { margin-block: 12px 8px; }
+.adm-lab nav.adm-tools { justify-content: flex-start; }
+.adm-lab .adm-finance-panel > details { margin-block: 8px; }
+.adm-lab textarea { width: 100%; resize: vertical; padding: 8px 11px; border: 1px solid var(--adm-border); border-radius: 8px; background: var(--adm-panel); color: var(--adm-text); }

@@ -3,6 +3,7 @@ import { clinicalPermissions } from './clinical';
 import { documentGrants } from './documents';
 import { treatmentGrants } from './treatment';
 import { controllerGrants } from './controller';
+import { labGrants } from './lab';
 import { inventoryGrants } from './inventory';
 import { financeGrants } from './finance';
 
@@ -16,6 +17,7 @@ const permissionSchema = z.enum([
   ...treatmentGrants,
   ...financeGrants,
   ...inventoryGrants,
+  ...labGrants,
   ...controllerGrants,
   'patients.read', 'patients.write', 'patients.link', 'patients.history',
   'admin.settings', 'admin.audit', 'admin.finance', 'agenda.read',

@@ -23,7 +23,7 @@ function parallel(statement){
 }
 
 assert.equal(sql("select test_environment from booking.clinic_settings"),'t');
-assert.equal(sql("select count(*) from supabase_migrations.schema_migrations"),'19');
+assert.equal(sql("select exists(select 1 from supabase_migrations.schema_migrations where version='20261209000300')"),'t');
 const grants=['inventory.read','inventory.manage','inventory.purchase','inventory.receive','inventory.consume','inventory.adjust','inventory.payable',
   'finance.read','finance.create','finance.pay','finance.manage','controller.read','controller.close','controller.classify'];
 const staff='10000000-0000-4000-8000-000000000001',otherStaff='10000000-0000-4000-8000-000000000002';

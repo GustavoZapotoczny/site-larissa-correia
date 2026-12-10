@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { permits } from '@/lib/admin/permissions';
 import { notFound, redirect } from 'next/navigation';
 import { ClinicalPanel } from '@/components/admin/Clinical';
 import { AdminNotice } from '@/components/admin/Primitives';
@@ -18,6 +20,9 @@ export default async function ClinicalPatientPage({ params, searchParams }: {
   if (!result.success) return <AdminNotice kind="error">Prontuário indisponível. Tente novamente.</AdminNotice>;
   const lineage = (await searchParams).atendimento;
   const appointment = result.data.appointments.find(({ lineage_id }) => lineage_id === lineage)?.id;
-  return <ClinicalPanel data={result.data} permissions={access.profile.permissoes}
-    appointment={appointment} actor={access.user.id}/>;
+  return <>
+    {permits(access.profile,'lab.read')&&<Link className="adm-inline-link" href={'/admin/laboratorio?paciente='+id.data}>Histórico laboratorial</Link>}
+    <ClinicalPanel data={result.data} permissions={access.profile.permissoes}
+    appointment={appointment} actor={access.user.id}/>
+  </>;
 }

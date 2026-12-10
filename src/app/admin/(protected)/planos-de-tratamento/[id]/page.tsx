@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PlanWorkspace } from '@/components/admin/TreatmentPlans';
 import { AdminNotice } from '@/components/admin/Primitives';
@@ -21,6 +22,9 @@ export default async function PlanPage({params}:{params:Promise<{id:string}>}) {
   const data=treatmentPlan.safeParse(plan.data);
   const procedures=procedureList.safeParse(catalog?.data);
   if (!data.success) return <AdminNotice kind="error">Plano indisponível.</AdminNotice>;
-  return <PlanWorkspace key={data.data.id+':'+data.data.version} plan={data.data} canWrite={write}
-    budgetWrite={permits(profile,'budgets.read') && permits(profile,'budgets.write')} procedures={procedures.data ?? []}/>;
+  return <>
+    {permits(profile,'lab.request')&&<Link className="adm-inline-link" href={'/admin/laboratorio?plano='+id.data}>Ordens laboratoriais do plano</Link>}
+    <PlanWorkspace key={data.data.id+':'+data.data.version} plan={data.data} canWrite={write}
+    budgetWrite={permits(profile,'budgets.read') && permits(profile,'budgets.write')} procedures={procedures.data ?? []}/>
+  </>;
 }
