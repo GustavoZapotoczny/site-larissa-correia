@@ -50,7 +50,7 @@ const claim=(user,code,aal)=>sql(call(user,'portal_claim',quote(code),aal));
 const issue=(user,patient,code=secret())=>staff(admin,{op:'issue',patient,account:user.id,code,validated:true,reason:'Conferência fictícia em duas etapas'});
 const newSession=(user)=>sql(`update auth.sessions set created_at=clock_timestamp(),not_after=null where id='${user.sid}';`);
 assert.equal(sql('select test_environment from booking.clinic_settings'),'t');
-assert.equal(sql('select count(*) from supabase_migrations.schema_migrations'),'23');
+assert.equal(sql("select exists (select 1 from supabase_migrations.schema_migrations where version='20261210000200')"),'t');
 for(const role of ['anon','authenticated','service_role']){
   for(const table of ['portal_members','portal_requests','portal_invites','portal_releases','portal_revoked_sessions','portal_audit','portal_rate']){
     sql(`set role ${role}; select * from booking.${table};`,'42501');

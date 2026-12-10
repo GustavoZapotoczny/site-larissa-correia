@@ -36,6 +36,7 @@ const reception = process.argv.includes('--reception');
 const finance = process.argv.includes('--finance');
 const controller = process.argv.includes('--controller');
 const inventory = process.argv.includes('--inventory');
+const intelligence = process.argv.includes('--intelligence');
 const portal = process.argv.includes('--portal');
 const bi = process.argv.includes('--bi');
 const crm = process.argv.includes('--crm');
@@ -47,8 +48,8 @@ const patients = process.argv.includes('--patients');
 run('docker', ['exec', container, 'createdb', '-U', 'postgres', '-T', 'template0', database]);
 try {
   const migrations = readdirSync('supabase/migrations').filter((name) => /^\d{14}_.+\.sql$/.test(name)).sort();
-  const existingHistory = withHistory && (portal || bi || crm || lab || inventory || controller || clinical || patients || reception || process.argv.includes('--agenda'));
-  const agendaStart = portal ? '20261210000200' : bi ? '20261210000100' : crm ? '20261209000500' : lab ? '20261209000400' : inventory ? '20261209000300' : controller ? '20261209000200' : finance ? '20261209000100' : treatment ? '20261208190000' : documents ? '20261208180000' : clinical ? '20261208170000' : patients ? '20261208150000' : reception ? '20261207142422' : '20261204172202';
+  const existingHistory = withHistory && (intelligence || portal || bi || crm || lab || inventory || controller || clinical || patients || reception || process.argv.includes('--agenda'));
+  const agendaStart = intelligence ? '20261210000300' : portal ? '20261210000200' : bi ? '20261210000100' : crm ? '20261209000500' : lab ? '20261209000400' : inventory ? '20261209000300' : controller ? '20261209000200' : finance ? '20261209000100' : treatment ? '20261208190000' : documents ? '20261208180000' : clinical ? '20261208170000' : patients ? '20261208150000' : reception ? '20261207142422' : '20261204172202';
   const baseline = existingHistory ? migrations.filter((name) => name.slice(0, 14) < agendaStart) : migrations;
   const statements = (names) => names.map((name) => readFileSync('supabase/migrations/' + name, 'utf8') +
     "\ninsert into supabase_migrations.schema_migrations values ('" + name.slice(0, 14) + "');\n").join('');
@@ -74,7 +75,7 @@ try {
     console.log('Migrations administrativas aplicadas sobre solicitações históricas, com preenchimento dos IDs lógicos.');
   }
   console.log('Base isolada ' + (withHistory ? 'com ocupação sintética preexistente.' : 'com seed original.'));
-  run(process.execPath, [portal ? 'scripts/test-patient-portal-db.mjs' : bi ? 'scripts/test-admin-bi-db.mjs' : crm ? 'scripts/test-admin-crm-db.mjs' : lab ? 'scripts/test-admin-lab-db.mjs' : inventory ? 'scripts/test-admin-inventory-db.mjs' : controller ? 'scripts/test-admin-controller-db.mjs' : clinical ? 'scripts/test-admin-clinical-db.mjs' : patients ? 'scripts/test-admin-patients-db.mjs' : reception ? 'scripts/test-admin-reception-db.mjs' : process.argv.includes('--agenda') ? 'scripts/test-admin-agenda-db.mjs' : 'scripts/test-booking-db.mjs'], { env: { ...process.env, BOOKING_DB_TEST_DATABASE: database, ICON_TEST_DOCUMENTS: documents ? 'true' : 'false', ICON_TEST_TREATMENT:treatment ? 'true' : 'false', ICON_TEST_FINANCE:finance ? 'true' : 'false' } });
+  run(process.execPath, [intelligence ? 'scripts/test-intelligence-db.mjs' : portal ? 'scripts/test-patient-portal-db.mjs' : bi ? 'scripts/test-admin-bi-db.mjs' : crm ? 'scripts/test-admin-crm-db.mjs' : lab ? 'scripts/test-admin-lab-db.mjs' : inventory ? 'scripts/test-admin-inventory-db.mjs' : controller ? 'scripts/test-admin-controller-db.mjs' : clinical ? 'scripts/test-admin-clinical-db.mjs' : patients ? 'scripts/test-admin-patients-db.mjs' : reception ? 'scripts/test-admin-reception-db.mjs' : process.argv.includes('--agenda') ? 'scripts/test-admin-agenda-db.mjs' : 'scripts/test-booking-db.mjs'], { env: { ...process.env, BOOKING_DB_TEST_DATABASE: database, ICON_TEST_DOCUMENTS: documents ? 'true' : 'false', ICON_TEST_TREATMENT:treatment ? 'true' : 'false', ICON_TEST_FINANCE:finance ? 'true' : 'false' } });
 } finally {
   run('docker', ['exec', container, 'dropdb', '-U', 'postgres', '--if-exists', database]);
 }

@@ -548,3 +548,11 @@
   .adm-bi-panel { padding:.8rem; }
   .adm-bi-bar { grid-template-columns:minmax(3.2rem,auto) minmax(0,1fr) minmax(4.1rem,auto); gap:.35rem; font-size:.78rem; }
 }
+
+.adm-intelligence-history { display:grid; gap:.5rem; padding:0; list-style:none; }
+.adm-intelligence-history li { display:flex; flex-wrap:wrap; gap:.5rem; }
+.adm-intelligence-answer { scroll-margin-top:5rem; }
+.adm-bi textarea { width:100%; min-width:0; resize:vertical; padding:.65rem; color:var(--adm-text); background:var(--adm-panel); border:1px solid var(--adm-border); border-radius:.5rem; }
+.adm-bi dialog:not([open]) { display:none; }
+.adm-bi dialog { margin:auto; width:min(90vw,33rem); color:var(--adm-text); }
+.adm-bi dialog::backdrop { background:#221b1666; }

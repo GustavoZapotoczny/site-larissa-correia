@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 10 de dezembro de 2026. **V23 — ICON Patient & Security Assurance**, em homologação local com dados fictícios. As 23 migrations foram conferidas no ambiente integrado, com preservação dos registros nas 84 tabelas verificadas. Produção permanece bloqueada.
+Atualizado em 10 de dezembro de 2026. **V24 — ICON Intelligence & AI Governance**, em homologação local com dados fictícios. A base integrada tem 24 migrations e os registros das 92 tabelas preexistentes foram preservados. O Copilot usa o adaptador determinístico de demonstração e a produção permanece bloqueada.
 
 ## Referências de recuperação
 
+- Base da V24: `be408f3`, preservada em `snapshot/v23-pre-v24`. Entrega na branch `feature/v24-icon-intelligence`. [Relatório V24](docs/V24-RELATORIO.md)
 - Base da V23: `d9edb00`, preservada em `snapshot/v22-pre-v23`. Entrega na branch `feature/v23-icon-patient`. [Relatório V23](docs/V23-RELATORIO.md)
 - Base da V22: `99ebda4`, preservada em `snapshot/v21-pre-v22`. Entrega na branch `feature/v22-icon-bi`. [Relatório V22](docs/V22-RELATORIO.md)
 - Base da V21: `28faad1`, preservada em `snapshot/v20-pre-v21`. Entrega na branch `feature/v21-icon-crm`. [Relatório V21](docs/V21-RELATORIO.md)
@@ -46,6 +47,8 @@ Atualizado em 10 de dezembro de 2026. **V23 — ICON Patient & Security Assuranc
 
 - A V23 acrescentou o Portal do Paciente com identidade vinculada ao cadastro V14, convite de uso único, MFA, agenda mediada pela clínica, publicações, consultas financeiras, PDFs, comunicação interna e preferências do CRM. [Auditoria V23](docs/V23-SECURITY.md)
 
+- A V24 acrescentou o Copilot gerencial administrativo, análise executiva com fontes da V22, consultas à disponibilidade da Agenda Pro, histórico próprio e política auditada de consumo e retenção. O acesso combina concessões explícitas da V24, AAL2 e permissões das fontes. [Relatório V24](docs/V24-RELATORIO.md)
+
 ## Migrations
 
 As 15 migrations históricas tiveram os hashes conferidos. A migration pendente da V15.1 foi aplicada à base principal. A comparação verificou as 23 tabelas existentes, incluindo 507 agendamentos, 244 pacientes, contas e concessões. A 16ª migration foi aplicada na base isolada.
@@ -69,6 +72,7 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 | `20261209000500` | ICON CRM: contatos, oportunidades, etapas, follow-ups, consentimento, campanhas e auditoria. |
 | `20261210000100` | ICON Business Intelligence: indicadores agregados, recortes autorizados e metas mensais auditadas. |
 | `20261210000200` | Portal do Paciente: identidades, convites, sessões, solicitações, publicações e auditoria. |
+| `20261210000300` | ICON Intelligence: fontes agregadas autorizadas, histórico, consumo, retenção e política auditada. |
 
 ## Evidências e pendências
 
@@ -96,8 +100,10 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 - Na V23 passaram lint, TypeScript, build, SQL do Portal, regressões de Documentos Clínicos, CRM e BI e o fluxo no Chromium com dois pacientes. A revisão registrou correções, testes de segurança e limitações de infraestrutura. [Evidências V23](docs/V23-RELATORIO.md) · [Matriz de segurança](docs/V23-SECURITY.md)
 
+- Na V24 foram validados os indicadores e centavos da V22, a autorização da V23, a defesa da entrada e da saída do adaptador local, orçamento concorrente, retenção, histórico e bloqueio de produção. A homologação de um provedor externo e a validação humana permanecem pendentes. [Evidências V24](docs/V24-RELATORIO.md)
+
 - A validação do isolamento de dados entre clínicas, do provisionamento de novos clientes, dos backups e da recuperação exercitada é requisito obrigatório de pré-lançamento. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
 
 ## Próxima etapa
 
-A **V23** segue para homologação local. A **V24** depende de autorização expressa. O protocolo econômico e as exigências da **V25 — Total Assurance** continuam em vigor. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+A **V24** segue para homologação local. A **V25 — Total Assurance** depende de autorização expressa. O protocolo econômico e todos os requisitos de pré-lançamento continuam em vigor. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)

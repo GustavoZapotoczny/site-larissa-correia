@@ -22,7 +22,7 @@
 | V21 | ICON CRM. Leads, funil, follow-up, consentimento e planejamento de campanhas para homologação local. |
 | V22 | ICON Business Intelligence. Painel executivo, análises autorizadas, metas, alertas e exportações fictícias. |
 | V23 | ICON Patient & Security Assurance. Portal do Paciente, permissões e auditoria direcionada de segurança e privacidade. |
-| V24 | ICON Intelligence. |
+| V24 | ICON Intelligence & AI Governance. Copilot gerencial, análise executiva e demonstração local governada. |
 | V25 | Total Assurance. Auditoria completa e homologação geral, com revisão independente. |
 
 Os requisitos do protótipo orientam a sequência. A homologação do produto integrado usa evidências próprias. A situação atual e a autorização de avanço estão em [PROJECT-STATE.md](PROJECT-STATE.md).
@@ -95,6 +95,10 @@ Central executiva com indicadores financeiros, operacionais, comerciais, de esto
 
 Portal com convites vinculados à identidade conferida pela clínica, AAL2, consultas próprias, solicitações mediadas pela Agenda Pro, publicações e consentimento integrado ao CRM. A auditoria cobre isolamento, privilégios do banco, sessões, documentos, cache, logs e preferências. A recuperação automatizada e a representação por dependentes permanecem bloqueadas. [Relatório V23](docs/V23-RELATORIO.md) · [Auditoria específica](docs/V23-SECURITY.md)
 
+## V24 — ICON Intelligence & AI Governance
+
+Copilot administrativo com consultas a indicadores autorizados da V22, comparação de períodos, metas, alertas, histórico protegido e limites de consumo. O adaptador determinístico funciona em demonstração local. A homologação de qualquer provedor externo depende de autorização expressa e das validações de privacidade, qualidade, segurança e custos da V25. [Relatório V24](docs/V24-RELATORIO.md)
+
 ## V25 — Total Assurance
 
 - Auditoria completa do código e regressão integral do produto integrado, incluindo site, agendamento, operação, prontuário, documentos, financeiro e portal. Revisar acessos, matriz de permissões, MFA e recuperação, rede, logs, retenção e privacidade.
@@ -105,3 +109,4 @@ Portal com convites vinculados à identidade conferida pela clínica, AAL2, cons
 - Testes de carga, compatibilidade entre navegadores, dispositivos físicos, acessibilidade e leitores de tela.
 - Backups, restauração exercitada e evidências de recuperação. Revisões jurídica, clínica e contábil.
 - Homologação humana com a operação e o proprietário, incluindo sessões próprias e validação de MFA. Pacote completo de revisão independente com escopo, matriz de aceite, evidências, resultados, riscos, pendências e decisões. A autorização de produção e de uso de dados reais permanece expressa.
+- Homologação de inteligência gerencial. Validar qualidade, evidências e risco de respostas incorretas com revisão humana. Rever segregação por clínica e profissional, extração de dados, manipulação de entradas e saídas, retenção e backups. Para qualquer provedor externo, validar contratos e base legal, trânsito e residência de dados, retenção pelo fornecedor, credenciais e egress, métricas de custo real, limites financeiros e parada segura.

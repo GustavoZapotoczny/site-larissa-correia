@@ -961,6 +961,21 @@ isOneToOne: false
 "portal_staff_write":
 { Args: { "p_data": Json; "p_key": string }; Returns: Json
                            },
+"intelligence_read":
+{ Args: { "p_op": string }; Returns: Json
+                           },
+"intelligence_start":
+{ Args: { "p_id": string; "p_query": Json }; Returns: Json
+                           },
+"intelligence_finish":
+{ Args: { "p_id": string; "p_state": string }; Returns: boolean
+                           },
+"intelligence_delete":
+{ Args: { "p_id": string | null }; Returns: number
+                           },
+"intelligence_manage":
+{ Args: { "p_data": Json }; Returns: boolean
+                           },
 "admin_bi_query":
 { Args: { "p_data": Json }; Returns: Json
                            },

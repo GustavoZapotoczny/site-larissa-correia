@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  logging: { incomingRequests: { ignore: [/^\/portal(?:[/?]|$)/, /^\/api\/admin\/portal-paciente(?:[/?]|$)/] } },
+  logging: { incomingRequests: { ignore: [/^\/portal(?:[/?]|$)/, /^\/api\/admin\/portal-paciente(?:[/?]|$)/, /^\/api\/admin\/intelligence(?:[/?]|$)/] } },
   serverExternalPackages: ['pdfkit'],
   outputFileTracingIncludes: {
     '/portal/api/data': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
