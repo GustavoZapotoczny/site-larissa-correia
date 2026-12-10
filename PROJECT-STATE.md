@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 10 de dezembro de 2026. **V22 — ICON Business Intelligence**, preparada para homologação local com dados fictícios. As 22 migrations foram conferidas no ambiente integrado, com preservação dos registros nas 83 tabelas verificadas. Produção permanece bloqueada.
+Atualizado em 10 de dezembro de 2026. **V23 — ICON Patient & Security Assurance**, em homologação local com dados fictícios. As 23 migrations foram conferidas no ambiente integrado, com preservação dos registros nas 84 tabelas verificadas. Produção permanece bloqueada.
 
 ## Referências de recuperação
 
+- Base da V23: `d9edb00`, preservada em `snapshot/v22-pre-v23`. Entrega na branch `feature/v23-icon-patient`. [Relatório V23](docs/V23-RELATORIO.md)
 - Base da V22: `99ebda4`, preservada em `snapshot/v21-pre-v22`. Entrega na branch `feature/v22-icon-bi`. [Relatório V22](docs/V22-RELATORIO.md)
 - Base da V21: `28faad1`, preservada em `snapshot/v20-pre-v21`. Entrega na branch `feature/v21-icon-crm`. [Relatório V21](docs/V21-RELATORIO.md)
 - Base da V20: `5b1744b`, preservada em `snapshot/v19-pre-v20`. Entrega na branch `feature/v20-icon-lab`. [Relatório V20](docs/V20-RELATORIO.md)
@@ -43,6 +44,8 @@ Atualizado em 10 de dezembro de 2026. **V22 — ICON Business Intelligence**, pr
 
 - A V22 consolidou análises financeiras, operacionais, comerciais, de estoque e de laboratório. Os indicadores são derivados das fontes originais. Recortes, gráficos e exportações respeitam as permissões de origem. [Relatório V22](docs/V22-RELATORIO.md)
 
+- A V23 acrescentou o Portal do Paciente com identidade vinculada ao cadastro V14, convite de uso único, MFA, agenda mediada pela clínica, publicações, consultas financeiras, PDFs, comunicação interna e preferências do CRM. [Auditoria V23](docs/V23-SECURITY.md)
+
 ## Migrations
 
 As 15 migrations históricas tiveram os hashes conferidos. A migration pendente da V15.1 foi aplicada à base principal. A comparação verificou as 23 tabelas existentes, incluindo 507 agendamentos, 244 pacientes, contas e concessões. A 16ª migration foi aplicada na base isolada.
@@ -65,6 +68,7 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 | `20261209000400` | ICON Lab: parceiros, catálogo, ordens, agenda, eventos, consumo e integrações financeiras. |
 | `20261209000500` | ICON CRM: contatos, oportunidades, etapas, follow-ups, consentimento, campanhas e auditoria. |
 | `20261210000100` | ICON Business Intelligence: indicadores agregados, recortes autorizados e metas mensais auditadas. |
+| `20261210000200` | Portal do Paciente: identidades, convites, sessões, solicitações, publicações e auditoria. |
 
 ## Evidências e pendências
 
@@ -90,8 +94,10 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 - Na V22 passaram lint, TypeScript, build, SQL de indicadores, regressões do CRM e do laboratório e o fluxo no Chromium. A validação incluiu cálculos de referência, escopo de acesso, proteção de CSV, PDF, layout móvel e bloqueio de produção. [Evidências V22](docs/V22-RELATORIO.md)
 
+- Na V23 passaram lint, TypeScript, build, SQL do Portal, regressões de Documentos Clínicos, CRM e BI e o fluxo no Chromium com dois pacientes. A revisão registrou correções, testes de segurança e limitações de infraestrutura. [Evidências V23](docs/V23-RELATORIO.md) · [Matriz de segurança](docs/V23-SECURITY.md)
+
 - A validação do isolamento de dados entre clínicas, do provisionamento de novos clientes, dos backups e da recuperação exercitada é requisito obrigatório de pré-lançamento. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
 
 ## Próxima etapa
 
-A **V22** segue para homologação local. A **V23** depende de autorização expressa e mantém a auditoria específica de segurança e privacidade do Portal do Paciente. O protocolo econômico segue até a **V25 — Total Assurance**. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
+A **V23** segue para homologação local. A **V24** depende de autorização expressa. O protocolo econômico e as exigências da **V25 — Total Assurance** continuam em vigor. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)

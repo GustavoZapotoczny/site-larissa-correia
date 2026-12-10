@@ -23,6 +23,7 @@ const permissionSchema = z.enum([
   ...crmGrants,
   ...biGrants,
   ...controllerGrants,
+  'portal.identity', 'portal.requests', 'portal.publish',
   'patients.read', 'patients.write', 'patients.link', 'patients.history',
   'admin.settings', 'admin.audit', 'admin.finance', 'agenda.read',
   'agenda.create', 'agenda.confirm', 'agenda.cancel', 'agenda.reschedule', 'agenda.blocks', 'agenda.unblock',

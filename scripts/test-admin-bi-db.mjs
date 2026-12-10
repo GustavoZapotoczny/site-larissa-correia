@@ -47,7 +47,7 @@ const [today,month,prior,operatingDay,operatingEarlier,monthEnd]=JSON.parse(sql(
   (date_trunc('month',d)+interval '1 month - 1 day')::date)
   from (select (now() at time zone 'America/Sao_Paulo')::date d) x`));
 assert.equal(sql('select test_environment from booking.clinic_settings'),'t');
-assert.equal(sql('select count(*) from supabase_migrations.schema_migrations'),'22');
+assert.equal(sql("select exists (select 1 from supabase_migrations.schema_migrations where version='20261210000100')"),'t');
 sql(`insert into booking.professionals(id,display_name,active) values
   ('${staff}','Profissional fictício V22',true),('${otherStaff}','Profissional fictício sem eventos',true);`);
 const doctor=user('profissional',['bi.read','bi.operations','bi.lab','patients.read','agenda.read','reception.read','lab.read','clinical.read'],staff);

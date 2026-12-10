@@ -2,8 +2,10 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  logging: { incomingRequests: { ignore: [/^\/portal(?:[/?]|$)/, /^\/api\/admin\/portal-paciente(?:[/?]|$)/] } },
   serverExternalPackages: ['pdfkit'],
   outputFileTracingIncludes: {
+    '/portal/api/data': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
     '/api/admin/indicadores': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
     '/api/admin/controladoria': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
     '/api/admin/orcamentos/*/pdf': ['./src/lib/admin/assets/*.ttf','./public/images/icon-smile-clinic.svg'],
@@ -18,7 +20,7 @@ const nextConfig: NextConfig = {
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; form-action 'self'; base-uri 'self'" },
     ];
-    return ['/admin/:path*', '/api/admin/:path*'].map((source) => ({ source, headers: privateHeaders }));
+    return ['/admin/:path*', '/api/admin/:path*', '/portal/:path*'].map((source) => ({ source, headers: privateHeaders }));
   },
 };
 

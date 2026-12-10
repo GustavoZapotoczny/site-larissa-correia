@@ -937,6 +937,30 @@ isOneToOne: false
 "admin_controller_write":
 { Args: { "p_data": Json,"p_key": string }; Returns: Json
                            },
+"portal_gate":
+{ Args: Record<PropertyKey, never>; Returns: string | null
+                           },
+"portal_claim":
+{ Args: { "p_code": string }; Returns: boolean
+                           },
+"portal_session":
+{ Args: { "p_action": string }; Returns: boolean
+                           },
+"portal_rate_limit":
+{ Args: { "p_digest": string; "p_global": boolean }; Returns: boolean
+                           },
+"portal_read":
+{ Args: { "p_data": Json }; Returns: Json
+                           },
+"portal_write":
+{ Args: { "p_data": Json; "p_key": string }; Returns: Json
+                           },
+"portal_staff_read":
+{ Args: { "p_data": Json }; Returns: Json
+                           },
+"portal_staff_write":
+{ Args: { "p_data": Json; "p_key": string }; Returns: Json
+                           },
 "admin_bi_query":
 { Args: { "p_data": Json }; Returns: Json
                            },

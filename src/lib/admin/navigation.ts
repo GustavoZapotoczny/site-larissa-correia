@@ -19,6 +19,7 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
       { path: 'solicitacoes', name: 'Solicitações', icon: 'plan', permission: 'requests.read' },
       { path: 'lista-de-espera', name: 'Lista de espera', icon: 'menu', permission: 'waiting.read' },
       { path: 'pacientes', name: 'Pacientes', icon: 'heart', permission: 'patients.read' },
+      { path: 'portal-paciente', name: 'Portal do Paciente', icon: 'heart', anyPermission: ['portal.identity','portal.requests','portal.publish'] },
     ],
   },
   {

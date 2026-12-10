@@ -43,7 +43,7 @@ export function localSupabase() {
   const database = new URL(DB_URL);
   assert.equal(database.hostname, '127.0.0.1');
   if (isolatedContainer) {
-    assert.match(process.env.ICON_QA_API_PORT ?? '', /^54\d{3}$/);
+    assert.match(process.env.ICON_QA_API_PORT ?? '', isolatedContainer==='supabase_db_icon-v23-homologacao'?/^55021$/:/^54\d{3}$/);
     assert.equal(api.origin, 'http://127.0.0.1:' + process.env.ICON_QA_API_PORT);
     const bindings = execFileSync('docker', ['port', container, '5432/tcp'], { encoding: 'utf8', timeout: 10000 });
     assert.ok(bindings.trim().split('\n').some((line) => line.endsWith(':' + database.port)));

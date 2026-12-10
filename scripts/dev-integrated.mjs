@@ -56,7 +56,7 @@ try {
 const local = status();
 const origin = 'http://127.0.0.1:' + port;
 const settings = {
-  NODE_ENV: 'development', APP_ENV: 'test', NEXT_PUBLIC_SITE_URL: origin, ADMIN_TEST_ENABLED: 'true',
+  NODE_ENV: 'development', APP_ENV: 'test', NEXT_PUBLIC_SITE_URL: origin, ADMIN_TEST_ENABLED: 'true', PATIENT_TEST_ENABLED: 'true',
   BOOKING_TEST_ENABLED: 'true', BOOKING_DEMO_ENABLED: 'false', SUPABASE_URL: local.API_URL ?? '',
   SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY ?? '', SUPABASE_SECRET_KEY: local.SECRET_KEY ?? '',
   SUPABASE_SERVICE_ROLE_KEY: local.SECRET_KEY ? '' : local.SERVICE_ROLE_KEY ?? '', BOOKING_HMAC_SECRET: localSecret(),

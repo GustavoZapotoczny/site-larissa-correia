@@ -21,7 +21,7 @@
 | V20 | ICON Lab. Parceiros, ordens, agenda, acompanhamento e custos laboratoriais para homologação local. |
 | V21 | ICON CRM. Leads, funil, follow-up, consentimento e planejamento de campanhas para homologação local. |
 | V22 | ICON Business Intelligence. Painel executivo, análises autorizadas, metas, alertas e exportações fictícias. |
-| V23 | Portal do Paciente e auditoria específica de segurança e privacidade. |
+| V23 | ICON Patient & Security Assurance. Portal do Paciente, permissões e auditoria direcionada de segurança e privacidade. |
 | V24 | ICON Intelligence. |
 | V25 | Total Assurance. Auditoria completa e homologação geral, com revisão independente. |
 
@@ -91,9 +91,9 @@ Central executiva com indicadores financeiros, operacionais, comerciais, de esto
 - Validar o provisionamento de novos clientes, incluindo configuração inicial, concessões, MFA e separação das clínicas.
 - Exercitar backup e restauração com evidências de integridade, recuperação e continuidade. A Total Assurance da V25 deve verificar essas evidências antes da autorização expressa de lançamento.
 
-## V23 — Auditoria do Portal do Paciente
+## V23 — ICON Patient & Security Assurance
 
-Audite segurança e privacidade durante a V23. Verifique autenticação, sessão e recuperação de acesso, isolamento entre pacientes, autorização em rotas, APIs, banco e documentos, minimização de dados, consentimento, retenção e trilhas de acesso. Corrija falhas críticas na V23 e registre as evidências para a revisão geral na V25.
+Portal com convites vinculados à identidade conferida pela clínica, AAL2, consultas próprias, solicitações mediadas pela Agenda Pro, publicações e consentimento integrado ao CRM. A auditoria cobre isolamento, privilégios do banco, sessões, documentos, cache, logs e preferências. A recuperação automatizada e a representação por dependentes permanecem bloqueadas. [Relatório V23](docs/V23-RELATORIO.md) · [Auditoria específica](docs/V23-SECURITY.md)
 
 ## V25 — Total Assurance
 

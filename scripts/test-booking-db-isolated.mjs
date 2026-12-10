@@ -7,8 +7,8 @@ const container = 'supabase_db_icon-smile-clinic-v12';
 const database = 'icon_booking_test_' + randomBytes(6).toString('hex');
 const bootstrap = `
 create schema auth;
-create table auth.users(id uuid primary key, aud text, role text, email text);
-create table auth.sessions(id uuid primary key, user_id uuid not null references auth.users(id), not_after timestamptz);
+create table auth.users(id uuid primary key, aud text, role text, email text, email_confirmed_at timestamptz, banned_until timestamptz);
+create table auth.sessions(id uuid primary key, user_id uuid not null references auth.users(id), not_after timestamptz, created_at timestamptz not null default clock_timestamp());
 create function auth.jwt() returns jsonb language sql stable set search_path = '' as $$
   select nullif(current_setting('request.jwt.claims', true), '')::jsonb
 $$;
@@ -36,6 +36,7 @@ const reception = process.argv.includes('--reception');
 const finance = process.argv.includes('--finance');
 const controller = process.argv.includes('--controller');
 const inventory = process.argv.includes('--inventory');
+const portal = process.argv.includes('--portal');
 const bi = process.argv.includes('--bi');
 const crm = process.argv.includes('--crm');
 const lab = process.argv.includes('--lab');
@@ -46,8 +47,8 @@ const patients = process.argv.includes('--patients');
 run('docker', ['exec', container, 'createdb', '-U', 'postgres', '-T', 'template0', database]);
 try {
   const migrations = readdirSync('supabase/migrations').filter((name) => /^\d{14}_.+\.sql$/.test(name)).sort();
-  const existingHistory = withHistory && (bi || crm || lab || inventory || controller || clinical || patients || reception || process.argv.includes('--agenda'));
-  const agendaStart = bi ? '20261210000100' : crm ? '20261209000500' : lab ? '20261209000400' : inventory ? '20261209000300' : controller ? '20261209000200' : finance ? '20261209000100' : treatment ? '20261208190000' : documents ? '20261208180000' : clinical ? '20261208170000' : patients ? '20261208150000' : reception ? '20261207142422' : '20261204172202';
+  const existingHistory = withHistory && (portal || bi || crm || lab || inventory || controller || clinical || patients || reception || process.argv.includes('--agenda'));
+  const agendaStart = portal ? '20261210000200' : bi ? '20261210000100' : crm ? '20261209000500' : lab ? '20261209000400' : inventory ? '20261209000300' : controller ? '20261209000200' : finance ? '20261209000100' : treatment ? '20261208190000' : documents ? '20261208180000' : clinical ? '20261208170000' : patients ? '20261208150000' : reception ? '20261207142422' : '20261204172202';
   const baseline = existingHistory ? migrations.filter((name) => name.slice(0, 14) < agendaStart) : migrations;
   const statements = (names) => names.map((name) => readFileSync('supabase/migrations/' + name, 'utf8') +
     "\ninsert into supabase_migrations.schema_migrations values ('" + name.slice(0, 14) + "');\n").join('');
@@ -73,7 +74,7 @@ try {
     console.log('Migrations administrativas aplicadas sobre solicitações históricas, com preenchimento dos IDs lógicos.');
   }
   console.log('Base isolada ' + (withHistory ? 'com ocupação sintética preexistente.' : 'com seed original.'));
-  run(process.execPath, [bi ? 'scripts/test-admin-bi-db.mjs' : crm ? 'scripts/test-admin-crm-db.mjs' : lab ? 'scripts/test-admin-lab-db.mjs' : inventory ? 'scripts/test-admin-inventory-db.mjs' : controller ? 'scripts/test-admin-controller-db.mjs' : clinical ? 'scripts/test-admin-clinical-db.mjs' : patients ? 'scripts/test-admin-patients-db.mjs' : reception ? 'scripts/test-admin-reception-db.mjs' : process.argv.includes('--agenda') ? 'scripts/test-admin-agenda-db.mjs' : 'scripts/test-booking-db.mjs'], { env: { ...process.env, BOOKING_DB_TEST_DATABASE: database, ICON_TEST_DOCUMENTS: documents ? 'true' : 'false', ICON_TEST_TREATMENT:treatment ? 'true' : 'false', ICON_TEST_FINANCE:finance ? 'true' : 'false' } });
+  run(process.execPath, [portal ? 'scripts/test-patient-portal-db.mjs' : bi ? 'scripts/test-admin-bi-db.mjs' : crm ? 'scripts/test-admin-crm-db.mjs' : lab ? 'scripts/test-admin-lab-db.mjs' : inventory ? 'scripts/test-admin-inventory-db.mjs' : controller ? 'scripts/test-admin-controller-db.mjs' : clinical ? 'scripts/test-admin-clinical-db.mjs' : patients ? 'scripts/test-admin-patients-db.mjs' : reception ? 'scripts/test-admin-reception-db.mjs' : process.argv.includes('--agenda') ? 'scripts/test-admin-agenda-db.mjs' : 'scripts/test-booking-db.mjs'], { env: { ...process.env, BOOKING_DB_TEST_DATABASE: database, ICON_TEST_DOCUMENTS: documents ? 'true' : 'false', ICON_TEST_TREATMENT:treatment ? 'true' : 'false', ICON_TEST_FINANCE:finance ? 'true' : 'false' } });
 } finally {
   run('docker', ['exec', container, 'dropdb', '-U', 'postgres', '--if-exists', database]);
 }

@@ -67,7 +67,13 @@ function patientFixture(name, appointments) {
       protocol,source,privacy_notice_version,status)
       select '${appointment.id}','${id}','${appointment.prof}','${service}', start_at,start_at+interval '30 minutes',
       tstzrange(start_at,start_at+interval '30 minutes','[)'),'TST-'||upper(replace('${appointment.id}','-','')),
-      'seed-teste','qa-v15','solicitado' from (select date_trunc('minute',now())+interval '${appointment.hours} hours' as start_at) fixture;
+      'seed-teste','qa-v15','solicitado' from generate_series(0,6) candidate
+      cross join lateral (select date_trunc('minute',now())+interval '${appointment.hours} hours'+candidate*interval '1 day' as start_at) fixture
+      where not exists(select 1 from booking.appointments a where a.professional_id='${appointment.prof}' and a.status in ('solicitado','confirmado')
+        and a.occupied && tstzrange(start_at,start_at+interval '30 minutes','[)'))
+        and not exists(select 1 from booking.schedule_blocks b where b.active and (b.professional_id is null or b.professional_id='${appointment.prof}')
+          and b.occupied && tstzrange(start_at,start_at+interval '30 minutes','[)'))
+      order by candidate limit 1;
       update booking.appointments set status='confirmado' where id='${appointment.id}' and ${Boolean(appointment.confirmed)};`);
   }
   return id;
