@@ -32,7 +32,7 @@ function user(role,permissions,professional=null){
 const prof='10000000-0000-4000-8000-000000000001', otherProf='10000000-0000-4000-8000-000000000002';
 const service='20000000-0000-4000-8000-000000000001';
 assert.equal(sql('select test_environment from booking.clinic_settings'),'t');
-assert.equal(sql('select count(*) from supabase_migrations.schema_migrations'),'21');
+assert.equal(sql("select exists (select 1 from supabase_migrations.schema_migrations where version='20261209000500')"),'t');
 const today=sql("select (now() at time zone 'America/Sao_Paulo')::date");
 const yesterday=sql(`select '${today}'::date-1`);
 const operations=['crm.read','crm.write','patients.read','patients.link','requests.read','agenda.read','budgets.read'];

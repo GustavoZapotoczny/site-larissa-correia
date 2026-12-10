@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   serverExternalPackages: ['pdfkit'],
   outputFileTracingIncludes: {
+    '/api/admin/indicadores': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
     '/api/admin/controladoria': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
     '/api/admin/orcamentos/*/pdf': ['./src/lib/admin/assets/*.ttf','./public/images/icon-smile-clinic.svg'],
     '/api/admin/documentos/*/pdf': ['./src/lib/admin/assets/*.ttf','./public/images/icon-smile-clinic.svg'],

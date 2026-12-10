@@ -20,7 +20,7 @@
 | V19 | ICON Inventory. Materiais, lotes, compras, inventário físico, custos e integrações financeiras para homologação local. |
 | V20 | ICON Lab. Parceiros, ordens, agenda, acompanhamento e custos laboratoriais para homologação local. |
 | V21 | ICON CRM. Leads, funil, follow-up, consentimento e planejamento de campanhas para homologação local. |
-| V22 | Business Intelligence. |
+| V22 | ICON Business Intelligence. Painel executivo, análises autorizadas, metas, alertas e exportações fictícias. |
 | V23 | Portal do Paciente e auditoria específica de segurança e privacidade. |
 | V24 | ICON Intelligence. |
 | V25 | Total Assurance. Auditoria completa e homologação geral, com revisão independente. |
@@ -80,6 +80,10 @@ Parceiros vinculados aos fornecedores existentes, ordens versionadas, ocorrênci
 ## V21 — ICON CRM
 
 Funil com acompanhamento de solicitações, tarefas, integração com Agenda e orçamentos e indicadores comerciais. Campanhas têm planejamento interno, consentimento por canal, revogação, bloqueio global e prévias agregadas. A integração de envio por WhatsApp, SMS ou e-mail exige etapa própria, autorização expressa e validação de privacidade. [Relatório V21](docs/V21-RELATORIO.md)
+
+## V22 — ICON Business Intelligence
+
+Central executiva com indicadores financeiros, operacionais, comerciais, de estoque e de laboratório. As análises usam a Controladoria e as demais fontes persistentes, com histórico, critérios de cálculo e autorização por origem. A V25 inclui a revisão de atribuição de custos por tratamento, histórico de capacidade e desempenho com volumes maiores. [Relatório V22](docs/V22-RELATORIO.md)
 
 ## Requisitos obrigatórios de pré-lançamento
 

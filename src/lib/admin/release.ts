@@ -1,1 +1,1 @@
-export const adminRelease = 'V21';
+export const adminRelease = 'V22';

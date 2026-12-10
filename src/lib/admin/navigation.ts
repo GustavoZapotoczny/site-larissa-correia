@@ -49,8 +49,7 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
     label: 'Inteligência',
     items: [
       { path: 'crm', name: 'CRM', icon: 'chat', permission: 'crm.read' },
-      { path: 'indicadores', name: 'Indicadores', icon: 'photo', permission: 'admin.plan.intelligence',
-        plan: { phase: 'V22', description: 'A área reunirá indicadores agregados com origem identificada.' } },
+      { path: 'indicadores', name: 'Indicadores', icon: 'photo', permission: 'bi.read' },
       { path: 'intelligence', name: 'ICON Intelligence', icon: 'sparkle', permission: 'admin.plan.intelligence',
         plan: { phase: 'V24', description: 'A área reunirá futuras análises e automações com controles de acesso.' } },
     ],

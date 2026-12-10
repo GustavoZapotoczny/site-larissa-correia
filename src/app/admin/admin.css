@@ -517,3 +517,34 @@
 .adm-crm-template { white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--adm-border); border-radius:.7rem; padding:.8rem; }
 .adm-crm-span { grid-column:1/-1; overflow-wrap:anywhere; }
 .adm-crm textarea { width:100%; font:inherit; border-radius:.6rem; padding:.65rem; border:1px solid var(--adm-border); background:transparent; color:inherit; }
+
+/* ICON Business Intelligence */
+.adm-bi,.adm-bi-panel { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; min-width:0; }
+.adm-bi .adm-heading > div { min-width:0; flex-shrink:1; overflow-wrap:anywhere; }
+.adm-bi-panel { padding:1.2rem; }
+.adm-bi-panel :is(h2,p,dl,ul) { margin:0; }
+.adm-bi-panel summary { cursor:pointer; font-weight:650; }
+.adm-bi-tabs { justify-content:flex-start; }
+.adm-bi-section-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.7rem; align-items:start; }
+.adm-bi-section-head p { padding-top:.3rem; color:var(--adm-muted); }
+.adm-bi-overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap:1rem; }
+.adm-bi-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.7rem; }
+.adm-bi-metrics div { border-top:1px solid var(--adm-border); padding-top:.65rem; overflow-wrap:anywhere; }
+.adm-bi-metrics dt { color:var(--adm-muted); font-size:.82rem; }
+.adm-bi-metrics dd { margin:.35rem 0 0; font-weight:700; font-size:1.2rem; }
+.adm-bi-panel .adm-table-wrap { min-width:0; }
+.adm-bi-panel .adm-table td { white-space:normal; }
+.adm-bi-chart { display:grid; gap:.25rem; }
+.adm-bi-bar { display:grid; grid-template-columns:minmax(4rem,auto) minmax(0,1fr) minmax(5rem,auto); gap:.65rem; align-items:center;
+  min-height:42px; border:1px solid transparent; border-radius:6px; padding:.45rem; text-align:left;
+  color:var(--adm-text); background:var(--adm-subtle); cursor:pointer; font:inherit; }
+.adm-bi-bar[aria-pressed="true"] { border-color:var(--adm-accent); }
+.adm-bi-bar > :last-child { text-align:right; overflow-wrap:anywhere; }
+.adm-bi-track { position:relative; min-height:.73rem; border-radius:.2rem; background:var(--adm-panel); }
+.adm-bi-track::before { content:""; position:absolute; inset:0 auto 0 50%; border-left:1px solid var(--adm-muted); }
+.adm-bi-track span { position:absolute; inset:.09rem auto .09rem 0; min-width:1px; border-radius:.2rem; background:var(--adm-accent); }
+.adm-bi-track span[data-negative="true"] { background:var(--adm-muted); }
+@media (max-width:500px) {
+  .adm-bi-panel { padding:.8rem; }
+  .adm-bi-bar { grid-template-columns:minmax(3.2rem,auto) minmax(0,1fr) minmax(4.1rem,auto); gap:.35rem; font-size:.78rem; }
+}
