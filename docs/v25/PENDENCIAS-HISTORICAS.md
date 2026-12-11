@@ -50,8 +50,12 @@ O isolamento local bidirecional foi revalidado na versão com 27 migrations. TLS
 
 ## Execução da V25.5
 
-Backup cifrado, restauração em instalação independente, renovação de MFA e RPO/RTO locais foram exercitados. A carga revelou competição por recursos e p95 acima do limite com o Caixa em massa grande. Permanecem em aberto restauração de arquivos privados, política e custódia em infraestrutura comercial, WAL/PITR, testes sustentados e escala entre clientes. A V25.6 e os aceites humanos seguem pendentes. [Relatório](../V25-5-RELATORIO.md) · [Backup](../V25-BACKUP-RESTORE.md) · [Capacidade](../V25-CAPACIDADE.md)
+Backup cifrado, restauração em instalação independente, renovação de MFA e RPO/RTO locais foram exercitados. A carga revelou competição por recursos e p95 acima do limite com o Caixa em massa grande. Permanecem em aberto restauração de arquivos privados, política e custódia em infraestrutura comercial, WAL/PITR, testes sustentados e escala entre clientes. Os aceites humanos seguem pendentes. [Relatório](../V25-5-RELATORIO.md) · [Backup](../V25-BACKUP-RESTORE.md) · [Capacidade](../V25-CAPACIDADE.md)
 
 ## Execução da V25.6
 
 Foco do site, Portal e Agenda mensal, transbordamento do cabeçalho e contraste da prévia no tema escuro foram corrigidos e retestados no Chromium. Firefox, WebKit, leitor de tela e aparelhos físicos permanecem em aberto. [Relatório](../V25-6-RELATORIO.md) · [Cobertura por rota](COBERTURA-V25-6.tsv)
+
+## Execução da V25.8
+
+A seleção da avaliação geral no Copilot foi corrigida em migration incremental e o isolamento foi retestado bidirecionalmente nas instalações descartáveis com 29 migrations. O backup maior foi restaurado em terceira instalação e teve 105 impressões coincidentes, revogação, rotação e novo MFA. Continuam em aberto a latência do Caixa, capacidade compartilhada, PITR, infraestrutura comercial e custódia de cópias, revisão independente, Firefox, WebKit, leitores de tela, aparelhos físicos e aceites humanos e especializados. A implantação, a análise econômica e os ritos de suporte estão documentados. O parecer de lançamento é não apto. [Matriz final](../V25-MATRIZ-FINAL.md) · [Relatório final](../V25-RELATORIO-FINAL.md)

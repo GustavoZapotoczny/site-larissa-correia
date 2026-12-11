@@ -42,3 +42,7 @@ Foi documentado o procedimento por instalação, com artefato versionado, domín
 ## E · Viabilidade e operação
 
 Os seis cenários distinguem implantação, recorrência, infraestrutura, despesas, provisão tributária e margem. No cenário de referência, o ponto de equilíbrio recorrente fica em 13 clínicas e sobe para 27 com aumento de 25% dos custos diretos. A documentação oficial do Supabase fornece referências em dólar. As estimativas em reais não constituem cotação. As minutas de escopo e os procedimentos de operação foram registrados. [Custos](V25-CUSTOS-OPERACIONAIS.md) · [Suporte](V25-SUPORTE-E-MANUTENCAO.md) · [Escopo preliminar](V25-COMMERCIAL-READINESS.md)
+
+## F · Consolidação e conclusão
+
+As regressões SQL finais de agendamento, clínica, tratamento e Financeiro passaram com dados fictícios preexistentes. O pacote consolidado inclui o código, os documentos de continuidade e a evidência sanitizada. A matriz final registra o parecer de lançamento **não apto**. Produção e comercialização permanecem bloqueadas. [Relatório final](V25-RELATORIO-FINAL.md) · [Matriz final](V25-MATRIZ-FINAL.md) · [Evidências sanitizadas](v25/V25-8-EVIDENCIAS.json)

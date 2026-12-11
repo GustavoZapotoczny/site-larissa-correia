@@ -1,0 +1,253 @@
+{
+  "version": "V25.8",
+  "scope": "instalações locais descartáveis e dados fictícios",
+  "migrations": {
+    "historical": 28,
+    "current": 29
+  },
+  "cash": {
+    "appointments": 150002,
+    "titles": 300001,
+    "movements": 300000,
+    "baseline": {
+      "profile": "cash-sustained",
+      "workers": 20,
+      "seconds": 60,
+      "sessions": 2,
+      "duration": 70.25250689800001,
+      "n": 121,
+      "p50": 10040.1,
+      "p95": 15003.1,
+      "p99": 15356.9,
+      "errors": 101,
+      "codes": {
+        "200": 20,
+        "403": 16,
+        "503": 74,
+        "timeout": 11
+      },
+      "meanBytes": 739,
+      "rps": 1.72,
+      "successfulP95": 12620
+    },
+    "discardedTrial": {
+      "profile": "cash-sustained",
+      "workers": 20,
+      "seconds": 60,
+      "sessions": 2,
+      "duration": 74.73435916300001,
+      "n": 119,
+      "p50": 10818.8,
+      "p95": 15187.4,
+      "p99": 16052.8,
+      "errors": 108,
+      "codes": {
+        "200": 11,
+        "403": 17,
+        "503": 57,
+        "timeout": 34
+      },
+      "meanBytes": 428,
+      "rps": 1.59,
+      "successfulP95": 14879.3
+    },
+    "identicalResponses": 6
+  },
+  "recovery": {
+    "fingerprintsMatched": 105,
+    "interruptedRestoreRolledBack": true,
+    "localRPOWindowSeconds": 30.83,
+    "restoreSeconds": 20.57,
+    "restoreThroughAccessAndReplaySeconds": 59.33
+  },
+  "accessibility": {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "results": [
+      {
+        "kind": "cenário",
+        "name": "/ em 320px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/agendamento em 320px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/simulador em 320px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/ em 390px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/agendamento em 390px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/simulador em 390px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/ em 768px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/agendamento em 768px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/simulador em 768px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/ em 1024px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/agendamento em 1024px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/simulador em 1024px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/ em 1051px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/agendamento em 1051px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/simulador em 1051px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/ em 1151px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/agendamento em 1151px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/simulador em 1151px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/ em 1440px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/agendamento em 1440px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "/simulador em 1440px",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "agendamento · teclado da data ao horário",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "menu móvel por teclado e retorno de foco",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "axe",
+        "name": "/",
+        "status": "passou",
+        "detail": "[]"
+      },
+      {
+        "kind": "cenário",
+        "name": "atalho de foco /",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "axe",
+        "name": "/agendamento",
+        "status": "passou",
+        "detail": "[]"
+      },
+      {
+        "kind": "cenário",
+        "name": "atalho de foco /agendamento",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "Agenda mensal · indicador de foco dentro da célula",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "cenário",
+        "name": "Agenda mensal · foco no dia aberto pelo teclado",
+        "status": "passou",
+        "detail": ""
+      },
+      {
+        "kind": "axe",
+        "name": "Agenda Pro",
+        "status": "passou",
+        "detail": "[]"
+      }
+    ]
+  },
+  "browserDownloadBlock": [
+    "Firefox HTTP 403",
+    "WebKit HTTP 403"
+  ]
+}

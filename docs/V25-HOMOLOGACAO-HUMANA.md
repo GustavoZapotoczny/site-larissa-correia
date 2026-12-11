@@ -13,7 +13,7 @@ Todos os aceites seguem **não executados** até serem preenchidos pelo avaliado
 | iPad · Safari | Use Agenda com toque e teclado externo. Compare Odontograma e PDF em retrato e paisagem. | Toque e teclado acessam o mesmo conteúdo, a remarcação tem alternativa ao arraste e a arcada rola em sua região. | Posicionamento dos controles, referência do dente e impressão fictícia. | ___ |
 | Android · Chrome · TalkBack | Percorra agendamento, MFA, pedidos, perfil e privacidade do Portal com teclado virtual. | Teclado não esconde a ação, os estados são anunciados e os dados exibidos respeitam o paciente ativo. | Modelo, Android, versão TalkBack e sequência de eventos. | ___ |
 
-Safari físico, WebKit automatizado, emulação móvel, teclado automatizado e leitor de tela real exigem evidências distintas. [Roteiro visual da V25.6](V25-ACEITE-VISUAL.md)
+Safari físico, WebKit automatizado, emulação móvel, teclado automatizado e leitor de tela real exigem evidências distintas. [Auditoria visual da V25.6](V25-6-RELATORIO.md)
 
 ## Percursos por papel
 

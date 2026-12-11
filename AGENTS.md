@@ -24,9 +24,9 @@ Estas regras valem para o site ICON Smile Clinic e para o ICON Management. Leia 
 - A V17.1 é um checkpoint técnico direcionado de segurança, integridade financeira e integração. A autorização para iniciar a V18 permanece explícita.
 - A V23 inclui auditoria específica de segurança e privacidade do Portal do Paciente.
 - A V25 concentra a Total Assurance, com auditoria completa, regressão integral, homologação e revisão independente no escopo descrito no [roadmap](ROADMAP-ICON-MANAGEMENT.md).
-- Na V25, registre escopo, evidências, achados, decisões e pendências em [V25-STATE.md](V25-STATE.md). Vincule cada execução à versão e ao ambiente. Separe verificação técnica, revisão independente e aceite humano conforme as evidências disponíveis.
+- Na V25, registre escopo, evidências, achados, decisões e pendências em [V25-STATE.md](V25-STATE.md). Vincule cada execução à versão e ao ambiente. Preserve as evidências e trate o uso comercial como decisão expressa após os bloqueadores e os aceites da matriz final. Separe verificação técnica, revisão independente e aceite humano conforme as evidências disponíveis.
 
-## Protocolo econômico até a V25
+## Protocolo econômico permanente
 
 - Leia apenas os arquivos relevantes. Reaproveite diagnósticos, decisões, componentes e resultados de testes válidos para o código e o ambiente atuais. Justifique a repetição quando a evidência tiver perdido validade.
 - Prefira mudanças pequenas e snapshots leves em pontos de recuperação úteis. Evite refatorações, leituras integrais do repositório e documentação redundante.
@@ -40,4 +40,4 @@ Estas regras valem para o site ICON Smile Clinic e para o ICON Management. Leia 
 2. Implemente somente o solicitado, execute a validação pertinente e corrija as falhas no escopo.
 3. Atualize [PROJECT-STATE.md](PROJECT-STATE.md) com o estado, as evidências e as pendências. Atualize o roadmap quando o planejamento mudar.
 4. Ao concluir cada versão ou checkpoint, revise os commits quanto a credenciais e segredos, faça commit da entrega e envie a branch de trabalho e o snapshot correspondente ao GitHub. Preserve a história remota e use push sem força.
-5. Consulte as referências no GitHub e confirme que os hashes remotos da branch e do snapshot correspondem aos locais. Registre a branch, o commit final e o resultado da verificação na entrega. Cada avanço de versão depende de autorização expressa.
+5. Consulte as referências no GitHub e confirme que os hashes remotos da branch e do snapshot correspondem aos locais. Registre a branch, o commit final e o resultado da verificação na entrega. Cada avanço de versão depende de autorização expressa. Publique e verifique checkpoints intermediários quando o escopo os definir, antes de avançar para o próximo checkpoint.

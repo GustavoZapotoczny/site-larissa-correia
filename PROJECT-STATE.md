@@ -1,8 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 11 de dezembro de 2026. **V25.7 — ICON AI Governance & Assurance**, com auditoria dos indicadores e controles do Copilot local. A homologação permanece parcial. A produção segue bloqueada. [Relatório V25.7](docs/V25-7-RELATORIO.md)
+Atualizado em 11 de dezembro de 2026. **V25.8 — ICON Final Assurance & Commercial Readiness**, com checkpoints A–F, homologação técnica parcial e parecer de lançamento não apto. Produção e comercialização permanecem bloqueadas. [Relatório final](docs/V25-RELATORIO-FINAL.md)
 
 ## Referências de recuperação
+
+- Base `e0f7250` da V25.7 preservada em `snapshot/v25-7-pre-v25-8`. A V25.8 encerra em `snapshot/v25-8-final`. As 28 migrations históricas permanecem intactas e a migration 29 corrige a seleção da avaliação geral no Copilot. [Estado da V25](V25-STATE.md)
 
 - Base da V25.7 `a61028d`, preservada pelo snapshot `snapshot/v25-6-pre-v25-7` na branch `feature/v25-total-assurance`. As 28 migrations mantiveram seus hashes. [Estado da V25](V25-STATE.md)
 - Base V25.6 `39a290c`, preservada pelo snapshot `snapshot/v25-5-pre-v25-6` na branch `feature/v25-total-assurance`. [Estado da V25](V25-STATE.md)
@@ -124,4 +126,4 @@ Foram preservadas as 27 migrations anteriores. A V25.5 acrescentou a agregação
 
 ## Próxima etapa
 
-Conservar as evidências da V25.6 e V25.7. A V25.8 depende de autorização expressa. Permanecem pendentes as verificações com Firefox, WebKit, leitores de tela e aparelhos físicos. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+Conservar os resultados da V25.8 e resolver os bloqueadores da matriz final. Prioridades abertas são Caixa sob carga, infraestrutura e recuperação comercial, revisão independente, Firefox, WebKit, leitores de tela, aparelhos físicos e aceites humanos e especializados. A V26 aguarda autorização expressa. [Matriz final](docs/V25-MATRIZ-FINAL.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

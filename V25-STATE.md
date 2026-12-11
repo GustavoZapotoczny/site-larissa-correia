@@ -1,6 +1,6 @@
 # V25 — Estado da Total Assurance
 
-V25.7 executada na clínica fictícia A. Base V25.6 `a61028d`, preservada pelo snapshot `snapshot/v25-6-pre-v25-7`. Branch `feature/v25-total-assurance`.
+V25.8 concluída com homologação técnica parcial e parecer de lançamento não apto. Base V25.7 `e0f7250`, preservada pelo snapshot `snapshot/v25-7-pre-v25-8`. Branch `feature/v25-total-assurance`. [Relatório final](docs/V25-RELATORIO-FINAL.md)
 
 ## Checkpoints
 
@@ -13,7 +13,7 @@ V25.7 executada na clínica fictícia A. Base V25.6 `a61028d`, preservada pelo s
 | V25.5 · Performance e recuperação | Entregue com parecer técnico parcial | Carga, ajuste do Caixa, restauração efetiva e RPO/RTO locais. Latência de pico e infraestrutura comercial abertas. [Relatório](docs/V25-5-RELATORIO.md) |
 | V25.6 · UX, acessibilidade e dispositivos | Entregue com parecer técnico parcial | 81 rotas inventariadas, correções de foco, largura e contraste retestadas no Chromium. Firefox, WebKit, leitor de tela e aparelhos físicos pendentes. [Relatório](docs/V25-6-RELATORIO.md) |
 | V25.7 · Inteligência artificial | Entregue com parecer técnico parcial | Cálculos independentes, SQL, Chromium e bloqueio de produção aprovados. Pendentes o reteste em duas instalações e a seleção do serviço de avaliação geral na RPC. [Relatório](docs/V25-7-RELATORIO.md) |
-| V25.8 · Homologação humana e preparação comercial | Em execução | Firefox, WebKit, leitores de tela, aparelhos físicos, implantação, custos, validações humanas e especializadas, matriz de lançamento, relatório final e ZIP sanitizado. |
+| V25.8 · Homologação humana e preparação comercial | Entregue com parecer técnico parcial | Firefox, WebKit, leitores de tela, aparelhos físicos, implantação, custos, validações humanas e especializadas, matriz de lançamento, relatório final e ZIP sanitizado. |
 
 ## V25.8 · Checkpoints de retomada
 
@@ -25,8 +25,8 @@ Base validada `e0f7250` e snapshot `snapshot/v25-7-pre-v25-8`. As 28 migrations 
 | B · Segurança, performance e recuperação | Entregue com parecer parcial | Isolamento bidirecional e restauração da massa maior aprovados em `4fb7db6`. Latência do Caixa, PITR e revisão independente seguem abertos. [Relatório](docs/V25-8-RELATORIO.md) |
 | C · Compatibilidade e homologação | Entregue com parecer parcial | Chromium dirigido aprovado em `8d5373d`. Firefox, WebKit, aparelhos, leitores de tela e aceites especializados continuam em aberto. [Homologação humana](docs/V25-HOMOLOGACAO-HUMANA.md) |
 | D · Implantação e infraestrutura | Documentado, homologação de destino pendente | Procedimento e matriz para 1 a 100 clínicas em `b10075f`. [Implantação](docs/V25-IMPLANTACAO-COMERCIAL.md) |
-| E · Viabilidade e operação | Documentado, contratação pendente | Seis cenários, minuta e procedimentos de operação. [Custos](docs/V25-CUSTOS-OPERACIONAIS.md) |
-| F · Consolidação e pacote | Pendente | Matriz de aprovação, parecer final, pacote sanitizado e snapshot de encerramento. |
+| E · Viabilidade e operação | Documentado, contratação pendente | Seis cenários, minuta e procedimentos de operação em `0746765`. [Custos](docs/V25-CUSTOS-OPERACIONAIS.md) |
+| F · Consolidação e pacote | Entregue | Matriz, parecer de lançamento não apto, pacote sanitizado e tag `snapshot/v25-8-final`. [Relatório final](docs/V25-RELATORIO-FINAL.md) |
 
 ## Retomada
 
