@@ -28,6 +28,18 @@ Base validada `e0f7250` e snapshot `snapshot/v25-7-pre-v25-8`. As 28 migrations 
 | E · Viabilidade e operação | Documentado, contratação pendente | Seis cenários, minuta e procedimentos de operação em `0746765`. [Custos](docs/V25-CUSTOS-OPERACIONAIS.md) |
 | F · Consolidação e pacote | Entregue | Matriz, parecer de lançamento não apto, pacote sanitizado e tag `snapshot/v25-8-final`. [Relatório final](docs/V25-RELATORIO-FINAL.md) |
 
+## V25.9 · Private Edition
+
+A preparação para uso exclusivo da Dra. Larissa Correia parte de `e934270`, preservado pelo snapshot `snapshot/v25-8-pre-v25-9-private`. Prazo-alvo de 18/12/2026. O parecer comercial geral da V25.8 permanece vigente. [Relatório](docs/V25-9-RELATORIO.md)
+
+| Checkpoint | Estado |
+| --- | --- |
+| A · Caixa | Ensaio privado, diagnóstico de disponibilidade e regressão dirigida. [Desempenho](docs/V25-9-PERFORMANCE-CAIXA.md) |
+| B · Configuração individual | Pendente |
+| C · Infraestrutura e segurança | Pendente |
+| D · Homologação prática | Pendente |
+| E · Decisão de implantação | Pendente |
+
 ## Retomada
 
 - A V25.7 preservou os hashes das 28 migrations. A jornada da V25.3 foi reexecutada na V25.5, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)

@@ -25,6 +25,9 @@ const rounds = {
     b: { project: 'icon-v2582-homologacao', api: 54421, db: 54422, shadow: 54420, host: 'localhost', port: 3662 },
     c: { project: 'icon-v2583-homologacao', api: 54431, db: 54432, shadow: 54430, host: '127.0.0.1', port: 3663 },
   },
+  v259: {
+    a: { project: 'icon-v2591-homologacao', api: 54451, db: 54452, shadow: 54450, host: '127.0.0.1', port: 3671 },
+  },
 };
 const options = rounds[process.env.ICON_CLINIC_ROUND ?? 'v252'];
 assert.ok(options,'Rodada descartável não reconhecida.');

@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   const access = await getAccess();
   if (access.kind === 'fechado') return adminError(404, 'Área indisponível.');
   if (access.kind === 'login' || access.kind === 'expirado') return adminError(401, 'Entre novamente.');
+  if (access.kind === 'erro') return adminError(503, 'Não foi possível verificar a sessão. Tente novamente.');
   if (access.kind !== 'autorizado' || request.headers.get('origin') !== access.config.origin
     || ![null, 'same-origin'].includes(request.headers.get('sec-fetch-site'))) return failure('42501');
 

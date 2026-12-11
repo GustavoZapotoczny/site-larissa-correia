@@ -76,7 +76,8 @@ export const getAccess = cache(async (): Promise<Access> => {
   if (!tokens.access_token || !tokens.refresh_token) return { kind: 'login' };
   try {
     const { data: { user }, error } = await authClient(config).auth.getUser(tokens.access_token);
-    if (error || !user) return { kind: error && (error.status ?? 500) >= 500 ? 'erro' : 'expirado' };
+    if (error) return { kind: [400, 401, 403].includes(error.status ?? 0) ? 'expirado' : 'erro' };
+    if (!user) return { kind: 'expirado' };
     const decision = await readAdminContext(config, tokens.access_token);
     if (decision.kind !== 'ok') return decision;
     if (decision.context.estado === 'mfa') return { kind: 'mfa', user, config };
