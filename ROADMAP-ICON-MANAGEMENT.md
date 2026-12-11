@@ -115,4 +115,6 @@ A execução segue os checkpoints V25.1 a V25.8. A V25.1 concluiu o inventário 
 
 A V25.4 acrescentou regressões clínicas e financeiras, cálculos independentes, o refinamento do odontograma e dos documentos, a correção de valoração de estoque e o reteste bidirecional em duas instalações locais com 27 migrations. A homologação técnica permanece parcial. [Relatório](docs/V25-4-RELATORIO.md) · [Matriz](docs/V25-CLINICAL-FINANCE.md)
 
-A V25.5 mediu carga em três massas, reexecutou a jornada integrada, ajustou o Caixa e restaurou uma clínica fictícia em instalação separada. Permanecem em aberto capacidade de pico, recuperação comercial e V25.6, que aguarda autorização expressa. [Relatório](docs/V25-5-RELATORIO.md)
+A V25.5 mediu carga em três massas, reexecutou a jornada integrada, ajustou o Caixa e restaurou uma clínica fictícia em instalação separada. Permanecem em aberto capacidade de pico e recuperação comercial. [Relatório V25.5](docs/V25-5-RELATORIO.md)
+
+A V25.6 auditou as 81 rotas e corrigiu foco, largura e contraste com retestes no Chromium. A homologação com outros navegadores, leitor de tela e dispositivos físicos continua pendente. A V25.7 depende de autorização expressa. [Relatório V25.6](docs/V25-6-RELATORIO.md)

@@ -49,3 +49,7 @@ O isolamento local bidirecional foi revalidado na versão com 27 migrations. TLS
 ## Execução da V25.5
 
 Backup cifrado, restauração em instalação independente, renovação de MFA e RPO/RTO locais foram exercitados. A carga revelou competição por recursos e p95 acima do limite com o Caixa em massa grande. Permanecem em aberto restauração de arquivos privados, política e custódia em infraestrutura comercial, WAL/PITR, testes sustentados e escala entre clientes. A V25.6 e os aceites humanos seguem pendentes. [Relatório](../V25-5-RELATORIO.md) · [Backup](../V25-BACKUP-RESTORE.md) · [Capacidade](../V25-CAPACIDADE.md)
+
+## Execução da V25.6
+
+Foco do site, Portal e Agenda mensal, transbordamento do cabeçalho e contraste da prévia no tema escuro foram corrigidos e retestados no Chromium. Firefox, WebKit, leitor de tela e aparelhos físicos permanecem em aberto. [Relatório](../V25-6-RELATORIO.md) · [Cobertura por rota](COBERTURA-V25-6.tsv)

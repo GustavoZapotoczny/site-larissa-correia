@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 10 de dezembro de 2026. **V25.3 — ICON Functional Assurance**, com jornada integrada de 23 etapas, 12 lotes SQL e retestes Chromium aprovados na clínica fictícia A. O reteste bidirecional em duas clínicas e a homologação humana seguem pendentes. A produção permanece bloqueada. [Relatório V25.3](docs/V25-3-RELATORIO.md)
+Atualizado em 11 de dezembro de 2026. **V25.6 — ICON Design, UX & Accessibility Assurance**, com correções de foco, largura e contraste verificadas no Chromium. A homologação permanece parcial pelas limitações de navegador, leitor de tela e aparelhos físicos. A produção segue bloqueada. [Relatório V25.6](docs/V25-6-RELATORIO.md)
 
 ## Referências de recuperação
 
+- Base V25.6 `39a290c`, preservada pelo snapshot `snapshot/v25-5-pre-v25-6` na branch `feature/v25-total-assurance`. [Estado da V25](V25-STATE.md)
 - Base da V25.3 `b7353dd`, preservada em `snapshot/v25-2-pre-v25-3` na branch `feature/v25-total-assurance`. [Jornada integrada](docs/V25-JORNADA-INTEGRADA.md) · [Matriz](docs/V25-MATRIZ-FUNCIONAL.md)
 
 - Base da V25.2 `b6d6014`, preservada em `snapshot/v25-1-pre-v25-2` na branch `feature/v25-total-assurance`. [Relatório V25.2](docs/V25-2-RELATORIO.md)
@@ -122,4 +123,4 @@ Foram preservadas as 27 migrations anteriores. A V25.5 acrescentou a agregação
 
 ## Próxima etapa
 
-V25.6 aguarda autorização expressa. Produção segue bloqueada. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+Conservar as evidências da V25.6 e as pendências de homologação. A V25.7 depende de autorização expressa. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

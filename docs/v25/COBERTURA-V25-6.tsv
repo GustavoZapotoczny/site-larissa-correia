@@ -1,0 +1,82 @@
+tipo	rota	métodos	verificação	instâncias	observação
+pagina	/	GET	renderizou	1	—
+pagina	/admin	GET	renderizou	1	—
+pagina	/admin/[...module]	GET	not-found esperado	1	HTTP 200
+pagina	/admin/acesso-negado	GET	renderizou	1	—
+pagina	/admin/agenda	GET	renderizou	1	—
+pagina	/admin/auditoria	GET	renderizou	1	—
+pagina	/admin/configuracoes	GET	renderizou	1	—
+pagina	/admin/controladoria	GET	renderizou	1	—
+pagina	/admin/controladoria/conciliacao	GET	renderizou	1	—
+pagina	/admin/crm	GET	renderizou	1	—
+pagina	/admin/crm/[id]	GET	renderizou	1	—
+pagina	/admin/crm/campanhas	GET	renderizou	1	—
+pagina	/admin/crm/follow-up	GET	renderizou	1	—
+pagina	/admin/documentos-clinicos	GET	renderizou	1	—
+pagina	/admin/documentos-clinicos/[id]	GET	renderizou	1	—
+pagina	/admin/estoque	GET	renderizou	1	—
+pagina	/admin/estoque/compras	GET	renderizou	1	—
+pagina	/admin/estoque/movimentacoes	GET	renderizou	1	—
+pagina	/admin/financeiro/cartoes	GET	renderizou	1	—
+pagina	/admin/financeiro/contas-a-pagar	GET	renderizou	1	—
+pagina	/admin/financeiro/contas-a-receber	GET	renderizou	1	—
+pagina	/admin/financeiro/dre	GET	renderizou	1	—
+pagina	/admin/financeiro/fluxo-de-caixa	GET	renderizou	1	—
+pagina	/admin/indicadores	GET	renderizou	1	—
+pagina	/admin/indisponivel	GET	renderizou	1	—
+pagina	/admin/intelligence	GET	renderizou	1	—
+pagina	/admin/laboratorio	GET	renderizou	1	—
+pagina	/admin/laboratorio/[id]	GET	renderizou	1	—
+pagina	/admin/laboratorio/parceiros	GET	renderizou	1	—
+pagina	/admin/lista-de-espera	GET	renderizou	1	—
+pagina	/admin/login	GET	renderizou	1	—
+pagina	/admin/mfa	GET	renderizou	1	—
+pagina	/admin/orcamentos	GET	renderizou	1	—
+pagina	/admin/orcamentos/[id]	GET	renderizou	1	—
+pagina	/admin/pacientes	GET	renderizou	1	—
+pagina	/admin/pacientes/[id]	GET	renderizou	1	—
+pagina	/admin/pacientes/novo	GET	renderizou	1	—
+pagina	/admin/planos-de-tratamento	GET	renderizou	1	—
+pagina	/admin/planos-de-tratamento/[id]	GET	renderizou	1	—
+pagina	/admin/portal-paciente	GET	renderizou	1	—
+pagina	/admin/procedimentos	GET	renderizou	1	—
+pagina	/admin/prontuarios	GET	renderizou	1	—
+pagina	/admin/prontuarios/[id]	GET	renderizou	1	—
+pagina	/admin/prontuarios/atendimento/[id]	GET	renderizou	1	—
+pagina	/admin/recepcao	GET	renderizou	1	—
+pagina	/admin/solicitacoes	GET	renderizou	1	—
+pagina	/agendamento	GET	renderizou	1	—
+handler	/api/admin/agenda	GET,POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/clinico	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/context	GET	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/controladoria	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/crm	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/documentos	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/documentos/[id]/pdf	GET	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/estoque	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/financeiro	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/indicadores	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/intelligence	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/laboratorio	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/operacoes	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/orcamentos	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/orcamentos/[id]/pdf	GET	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/pacientes	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/portal-paciente	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/admin/session/[action]	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/agendamento/disponibilidade	GET	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/agendamento/servicos	GET	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/api/agendamento/solicitacoes	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+pagina	/blog	GET	renderizou	1	—
+pagina	/blog/[slug]	GET	renderizou	6	Rascunhos editoriais em prévia local
+pagina	/contato	GET	renderizou	1	—
+pagina	/molar-3d	GET	renderizou	1	—
+pagina	/portal	GET	renderizou	1	—
+pagina	/portal/[view]	GET	renderizou	10	—
+handler	/portal/api/data	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+handler	/portal/api/session/[action]	POST	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+pagina	/simulador	GET	renderizou	1	—
+handler	/simulador/modelo/[asset]	GET	inventariado	—	Arquivo e métodos verificados. Limites HTTP no relatório
+pagina	/sobre	GET	renderizou	1	—
+pagina	/tratamentos	GET	renderizou	1	—
+pagina	/tratamentos/[slug]	GET	renderizou	12	—

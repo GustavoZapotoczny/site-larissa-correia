@@ -3,7 +3,7 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 import { chromium, firefox, webkit } from 'playwright';
-import { container, localSupabase, makeAccount, sql } from '../admin-local-fixtures.mjs';
+import { container, localSupabase, makeAccount, profA, sql } from '../admin-local-fixtures.mjs';
 
 const origin = new URL(process.env.ICON_UX_URL ?? 'http://127.0.0.1:3611');
 assert.equal(origin.hostname, '127.0.0.1');
@@ -491,6 +491,10 @@ async function browsePrivate() {
   await axe(ownerPage, 'Admin em tema escuro');
   await open(ownerPage, '/admin/agenda');
   await axe(ownerPage, 'Agenda Pro');
+  await auditPortal(patient, visitor);
+}
+
+async function auditPortal(patient, visitor) {
   const patientPage = await screen(patient.context, { width: 390, height: 844 });
   const pending = await screen(patient.pending);
   for (const path of ['/portal/entrar', '/portal/seguranca', '/portal/recuperar', '/portal', '/portal/agenda', '/portal/tratamento',
@@ -507,12 +511,13 @@ async function browsePrivate() {
     });
     await axe(page, path);
   }
+  await patientPage.getByRole('heading', { name: 'Preferências de comunicação' }).waitFor();
   await capture(patientPage, '01-portal-foco');
 }
 
 async function touchAgenda() {
   const auth = qa();
-  const { context } = await admin(auth, 'administrador', [], { browser: { hasTouch: true, isMobile: engine !== 'firefox' } });
+  const { context, client } = await admin(auth, 'administrador', [], { browser: { hasTouch: true, isMobile: engine !== 'firefox' } });
   const page = await screen(context, { width: 390, height: 844 });
   await check('Agenda Pro · toque em consulta, remarcação e retorno', async () => {
     await open(page, '/admin/agenda');
@@ -535,20 +540,36 @@ async function touchAgenda() {
     await button(page.getByRole('dialog', { name: 'Nova consulta' }), 'Fechar painel').tap();
   });
   if (engine === 'chromium') await check('Agenda Pro · gesto de arraste por toque', async () => {
-    await open(page, '/admin/agenda');
-    await button(page, 'Semana').tap();
-    const handle = page.locator('.adm-cal-event[data-status="confirmado"] .adm-drag-handle').first();
+    const selection = sql(`with slots as (
+      select * from booking.available_slots(booking.online_service('avaliacao-geral'),booking.test_clinic(),
+        current_date+1,current_date+20,now(),'${profA}') where extract(minute from starts_at) in (0,30)
+    ) select jsonb_build_object('date',a.day,'service',(booking.online_service('avaliacao-geral')).id,
+      'time',to_char(a.starts_at at time zone 'America/Sao_Paulo','HH24:MI'),
+      'target',to_char(b.starts_at at time zone 'America/Sao_Paulo','HH24:MI'))
+      from slots a join slots b on b.day=a.day and lower(b.occupied)>=upper(a.occupied)
+        and b.starts_at<=a.starts_at+interval '90 minutes' order by a.starts_at,b.starts_at limit 1`);
+    assert.ok(selection, 'Duas vagas fictícias próximas para o gesto');
+    const { date, service, time, target } = JSON.parse(selection);
+    const created = await client.rpc('admin_agenda_command', { p_key: randomUUID(), p_payload: {
+      op: 'create', professionalId: profA, date, time, serviceId: service,
+      name: 'Paciente fictício de toque', phone: '+5510000002571',
+    } });
+    assert.ok(!created.error && created.data?.id, 'Consulta fictícia para o gesto');
+    await open(page, `/admin/agenda?data=${date}`);
+    await label(page, 'Profissional').selectOption(profA);
+    const handle = page.locator(`.adm-cal-event[data-id="${created.data.id}"] .adm-drag-handle`);
     await handle.scrollIntoViewIfNeeded();
-    const gesture = await handle.evaluate((node) => {
+    const gesture = await handle.evaluate((node, targetTime) => {
+      const scroll = node.closest('.adm-cal-scroll');
+      scroll.scrollTop += node.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 130;
       const from = node.getBoundingClientRect();
-      const scroll = node.closest('.adm-cal-scroll').getBoundingClientRect();
-      const x = from.left + from.width / 2;
-      const y = from.top + from.height / 2;
-      const target = [...node.closest('.adm-cal-track').querySelectorAll('.adm-cal-cell button')].map((element) => element.getBoundingClientRect())
-        .map((rect) => rect.top + rect.height / 2).find((value) => Math.abs(value - y) >= 14 && value > scroll.top + 79 && value < Math.min(scroll.bottom, innerHeight - 2));
-      if (target === undefined) throw new Error('Sem destino visível no mesmo trilho');
-      return { x, y, target };
-    });
+      const destination = [...node.closest('.adm-cal-track').querySelectorAll('.adm-cal-cell button')]
+        .find((element) => element.getAttribute('aria-label')?.endsWith(` às ${targetTime}`));
+      if (!destination) return null;
+      const bounds = destination.getBoundingClientRect();
+      return { x: from.left + from.width / 2, y: from.top + from.height / 2, target: bounds.top + bounds.height / 2 };
+    }, target);
+    assert.ok(gesture && gesture.y > 0 && gesture.target < 844, 'Origem e destino devem caber na janela móvel');
     const device = await context.newCDPSession(page);
     try {
       const input = (type, y) => device.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: gesture.x, y }] });
@@ -573,6 +594,12 @@ try {
   if (run('booking')) await bookingKeyboard(publicContext);
   if (run('media')) await media(publicContext);
   if (run('private')) await check('execução do painel e Portal', browsePrivate);
+  if (groups.has('portal') && !groups.has('private')) await check('execução independente do Portal', async () => {
+    const auth = qa();
+    const owner = await admin(auth, 'administrador', operationalGrants);
+    const patient = await patientPortal(auth, owner.client);
+    await auditPortal(patient, await screen(publicContext));
+  });
   if (run('touch')) await touchAgenda();
 } finally {
   if (output) await writeFile(output, JSON.stringify({ engine, version: browser.version(), results }, null, 2) + '\n');
