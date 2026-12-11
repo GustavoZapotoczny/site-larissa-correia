@@ -33,7 +33,17 @@ const controller = ['controller.read','controller.classify','controller.reconcil
 const inventory = ['inventory.read','inventory.manage','inventory.purchase','inventory.receive',
   'inventory.consume','inventory.adjust','inventory.payable'];
 const labOperations = ['lab.read','lab.manage','lab.operate','lab.receive','lab.inspect','lab.finance','lab.schedule'];
+export const privateEditionGrants = {
+  owner: ['admin.access', 'admin.audit', 'agenda.read', ...agendaOperations,
+    ...receptionReads, ...receptionWrites, 'reception.correct', 'requests.read', ...patientGrants,
+    'procedures.write', 'budgets.read', 'budgets.write', 'budgets.decide', 'budgets.cancel', ...finance],
+  dentist: ['admin.access', 'agenda.read', ...receptionReads, 'reception.start', 'reception.finish',
+    'patients.read', 'clinical.read', 'clinical.create', 'clinical.draft.edit', 'clinical.finalize',
+    'clinical.addendum', 'plans.read', 'plans.write', 'budgets.read', 'budgets.write'],
+};
 const scope = {
+  'private-owner': ['proprietario', null, privateEditionGrants.owner],
+  'private-dentist': ['profissional', profA, privateEditionGrants.dentist],
   administrador: ['proprietario', null, [...foundations, ...labOperations, ...inventory, ...finance, ...controller, 'controller.reopen', 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants, 'reception.correct', 'admin.audit', 'admin.finance', 'admin.plan.operations', 'admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support', 'admin.plan.intelligence']],
   recepcao: ['recepcao', null, [...foundations, 'lab.read', 'lab.operate', 'lab.receive', 'lab.schedule', 'inventory.read', 'inventory.receive', 'finance.receivables', 'finance.receive', 'agenda.read', ...agendaOperations, ...operationalGrants, ...patientGrants.filter((grant)=>grant!=='patients.history'), 'admin.plan.operations']],
   dentista: ['profissional', profA, [...foundations, 'lab.read', 'lab.request', 'lab.inspect', 'lab.install', 'inventory.read', 'inventory.consume', 'agenda.read', ...receptionReads, 'patients.read', 'reception.start','reception.finish','admin.plan.clinical', 'admin.plan.documents', 'admin.plan.support']],
@@ -68,6 +78,7 @@ export function localSupabase() {
 
 export async function makeAccount(supabase, profile) {
   assert.ok(Object.hasOwn(scope, profile) || ['inativo', 'sem-perfil'].includes(profile), 'Perfil de teste inválido.');
+  if (profile.startsWith('private-')) assert.equal(container, 'supabase_db_icon-v2592-homologacao');
   const email = 'foundation-' + randomBytes(7).toString('hex') + '@example.invalid';
   const password = randomBytes(30).toString('base64url') + '7aT!';
   const { data, error } = await supabase.privileged.auth.admin.createUser({ email, password, email_confirm: true });

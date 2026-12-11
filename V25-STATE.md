@@ -35,7 +35,7 @@ A preparação para uso exclusivo da Dra. Larissa Correia parte de `e934270`, pr
 | Checkpoint | Estado |
 | --- | --- |
 | A · Caixa | Ensaio privado, diagnóstico de disponibilidade e regressão dirigida. [Desempenho](docs/V25-9-PERFORMANCE-CAIXA.md) |
-| B · Configuração individual | Pendente |
+| B · Configuração individual | Ensaio local aprovado em banco exclusivo, com dois perfis AAL2, catálogo e navegação do agendamento, Caixa e oito restrições validadas na API e no banco. [Configuração](docs/V25-9-RELATORIO.md#b--configuração-individual) |
 | C · Infraestrutura e segurança | Pendente |
 | D · Homologação prática | Pendente |
 | E · Decisão de implantação | Pendente |

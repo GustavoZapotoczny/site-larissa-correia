@@ -95,10 +95,10 @@ function loginApi(page, user, extra = {}) {
     headers: { Origin: origin, ...extra }, data: { email: user.email, password: user.password },
   });
 }
-function rpc(name, token) {
+function rpc(name, token, args = {}) {
   return fetch(auth.url + '/rest/v1/rpc/' + name, {
     method: 'POST', headers: { apikey: auth.publishable, Authorization: 'Bearer ' + token,
-      'Content-Profile': 'booking_api', 'Content-Type': 'application/json' }, body: '{}',
+      'Content-Profile': 'booking_api', 'Content-Type': 'application/json' }, body: JSON.stringify(args),
   });
 }
 

@@ -14,6 +14,7 @@ const args = process.argv.slice(2);
 const port = args.length === 0 ? '3560' : args.length === 2 && args[0] === '--port' ? args[1] : '';
 const siteHost = process.env.ICON_TEST_HOST ?? '127.0.0.1';
 const expectedClinic = process.env.ICON_CLINIC_ID;
+const privateEdition = process.env.ICON_PRIVATE_EDITION === 'true';
 
 function stop(message) {
   console.error(message);
@@ -27,6 +28,7 @@ if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production
   stop('O modo integrado só pode ser iniciado em um ambiente de desenvolvimento local.');
 }
 if (!['127.0.0.1', 'localhost'].includes(siteHost)) stop('A origem do modo integrado precisa usar o loopback.');
+if (privateEdition && !expectedClinic) stop('A edição privada precisa do identificador da clínica fictícia.');
 if (expectedClinic !== undefined && (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(expectedClinic)
   || !process.env.SUPABASE_STATUS_ENV || !process.env.BOOKING_HMAC_SECRET)) {
   stop('Uma clínica identificada precisa de UUID local, status privado e segredo de agendamento próprios.');
@@ -63,7 +65,8 @@ try {
 const local = status();
 const origin = `http://${siteHost}:${port}`;
 const settings = {
-  NODE_ENV: 'development', APP_ENV: 'test', NEXT_PUBLIC_SITE_URL: origin, ADMIN_TEST_ENABLED: 'true', PATIENT_TEST_ENABLED: 'true',
+  NODE_ENV: 'development', APP_ENV: 'test', NEXT_PUBLIC_SITE_URL: origin, ADMIN_TEST_ENABLED: 'true',
+  PATIENT_TEST_ENABLED: privateEdition ? 'false' : 'true',
   BOOKING_TEST_ENABLED: 'true', BOOKING_DEMO_ENABLED: 'false', SUPABASE_URL: local.API_URL ?? '',
   SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY ?? '', SUPABASE_SECRET_KEY: local.SECRET_KEY ?? '',
   SUPABASE_SERVICE_ROLE_KEY: local.SECRET_KEY ? '' : local.SERVICE_ROLE_KEY ?? '', BOOKING_HMAC_SECRET: localSecret(),

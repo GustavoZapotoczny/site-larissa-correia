@@ -1,6 +1,6 @@
 # ICON Management — estado do projeto
 
-Atualizado em 11 de dezembro de 2026. **V25.8 — ICON Final Assurance & Commercial Readiness**, com checkpoints A–F, homologação técnica parcial e parecer de lançamento não apto. Produção e comercialização permanecem bloqueadas. [Relatório final](docs/V25-RELATORIO-FINAL.md)
+Atualizado em 11 de dezembro de 2026. **V25.9 — ICON Private Edition**, em preparação e homologação fictícia. A V25.8 mantém o parecer de lançamento geral não apto. O uso real permanece bloqueado. [Estado da V25](V25-STATE.md) · [Relatório da edição privada](docs/V25-9-RELATORIO.md)
 
 ## Referências de recuperação
 

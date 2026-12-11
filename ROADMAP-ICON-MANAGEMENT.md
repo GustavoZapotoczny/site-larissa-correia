@@ -122,3 +122,7 @@ A V25.6 auditou as 81 rotas e corrigiu foco, largura e contraste com retestes no
 A V25.7 auditou os cálculos e as permissões do Copilot local, corrigiu a interpretação ambígua e documentou requisitos de privacidade, operação e custo para eventual integração externa. A V25.8 consolidou os checkpoints autorizados. [Relatório V25.7](docs/V25-7-RELATORIO.md) · [Provedor externo](docs/V25-7-PROVEDOR-EXTERNO.md)
 
 A V25.8 corrigiu a avaliação geral no Copilot, retestou isolamento e recuperação local, registrou o resultado reprovado do Caixa sob carga e preparou documentação de lançamento, custos e suporte. O parecer de lançamento é não apto enquanto persistirem os bloqueadores da matriz. O planejamento da V26 depende de autorização expressa. [Matriz final](docs/V25-MATRIZ-FINAL.md) · [Relatório final](docs/V25-RELATORIO-FINAL.md)
+
+### V25.9 · Edição privada
+
+O trabalho autorizado abrange configuração individual, preparação da infraestrutura, homologação com dados fictícios e decisão de implantação para uso exclusivo da Dra. Larissa Correia. A meta de 18/12/2026 depende da infraestrutura de destino, dos resultados de homologação e da autorização específica para uso real. [Checkpoints](V25-STATE.md#v259--private-edition)

@@ -5,3 +5,16 @@ A preparação parte de `e934270639016aa42a89055efa9b2f8a83a5c2b5`, preservado n
 ## A · Caixa
 
 A rota Financeiro devolve indisponibilidade quando a verificação de sessão falha. As recusas por MFA, concessão ou origem permanecem específicas. Os saldos e as regras de autorização continuam calculados pelas mesmas funções. As amostras privadas usaram massas fictícias de 12 mil e 60 mil movimentos. [Diagnóstico, métricas e limites](V25-9-PERFORMANCE-CAIXA.md)
+
+## B · Configuração individual
+
+O provisionamento `ICON_CLINIC_ROUND=v259 node scripts/provision-clinic-local.mjs private` cria a homologação fictícia em banco exclusivo, com API e PostgreSQL em loopback, credenciais próprias e assinatura ES256. O `app.env` gerado fixa a identidade do banco e desativa o Portal do Paciente. O servidor integrado mantém as condições locais de teste da V25.
+
+| Perfil existente | Jornada da edição privada |
+| --- | --- |
+| Administrador | Agenda, Recepção, Solicitações, Pacientes, catálogo, decisões de orçamento, contas a pagar e receber, baixas, Caixa e auditoria. |
+| Dentista | Agenda e atendimento no próprio escopo, Pacientes vinculados, Prontuário, Odontograma, Planos e preparação de orçamentos. |
+
+O PostgreSQL limita o perfil, o escopo profissional e as concessões na instalação fictícia. Cada perfil admite uma conta ativa. O Portal fica sem vínculos habilitáveis. A API e a navegação usam as concessões efetivas de cada sessão AAL2. Documentos Clínicos, Lista de Espera, Controladoria, Estoque, Laboratório, CRM, Indicadores, Copilot e Portal não recebem concessões privadas. A aprovação de orçamentos passa pelo perfil administrativo. Os dois perfis permitem separar funções para uso individual sem ampliar um papel clínico ou financeiro.
+
+O ensaio dirigido `scripts/v25/private-edition.mjs` confirmou AAL1 recusado, MFA AAL2 nos dois perfis, menus, Caixa, contas a pagar e receber e oito módulos recusados na API e nas RPCs. Os três links de tratamento e simulador preservaram o motivo no agendamento. Os fatores de teste foram removidos após a verificação. A base histórica e as migrations existentes ficam fora do provisionamento. As contas em `conta.json` e `dentista.json` são exclusivamente fictícias. A ativação real segue sujeita aos requisitos do checkpoint E.

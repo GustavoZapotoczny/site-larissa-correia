@@ -27,6 +27,7 @@ const rounds = {
   },
   v259: {
     a: { project: 'icon-v2591-homologacao', api: 54451, db: 54452, shadow: 54450, host: '127.0.0.1', port: 3671 },
+    private: { project: 'icon-v2592-homologacao', api: 54461, db: 54462, shadow: 54460, host: '127.0.0.1', port: 3674 },
   },
 };
 const options = rounds[process.env.ICON_CLINIC_ROUND ?? 'v252'];
@@ -36,6 +37,7 @@ assert.ok(Object.hasOwn(options, label ?? '') && !extra.length
   && (!resumeFlag || (resumeFlag === '--resume' && typeof resumeFolder === 'string')), 'Escolha uma clínica fictícia da rodada.');
 assert.ok(process.env.APP_ENV !== 'production' && process.env.NODE_ENV !== 'production');
 const profile = options[label];
+const privateEdition = label === 'private';
 if (resumeFolder) assert.ok(resumeFolder.startsWith(join(tmpdir(), `icon-clinic-${label}-`)) && resolve(resumeFolder) === resumeFolder);
 const folder = resumeFolder ?? mkdtempSync(join(tmpdir(), `icon-clinic-${label}-`));
 const configDir = join(folder, 'supabase');
@@ -126,15 +128,33 @@ writeFileSync(statusPath, newStatus + '\n', { mode: 0o600 });
 
 Object.assign(process.env, { DOCKER_HOST: runtime.DOCKER_HOST, DOCKER_CONTEXT: '', SUPABASE_STATUS_ENV: statusPath,
   ICON_QA_DB_CONTAINER: container, ICON_QA_API_PORT: String(profile.api) });
-const { localSupabase, makeAccount, sql } = await import('./admin-local-fixtures.mjs');
+const { localSupabase, makeAccount, privateEditionGrants, profA, sql } = await import('./admin-local-fixtures.mjs');
 assert.equal(sql('select count(*) from auth.users'), '0');
 assert.equal(sql("select count(*) from supabase_migrations.schema_migrations where version='20261210000400'"), '1');
-const owner = await makeAccount(localSupabase(), 'administrador');
+if (privateEdition) {
+  const grants = (permissions) => permissions.map((permission) => "'" + permission + "'").join(',');
+  sql(`begin;
+    alter table booking.admin_users add constraint private_edition_grants check (
+      (role='proprietario' and professional_id is null and permissions <@ array[${grants(privateEditionGrants.owner)}])
+      or (role='profissional' and professional_id is not distinct from '${profA}'::uuid
+        and permissions <@ array[${grants(privateEditionGrants.dentist)}])
+    );
+    create unique index private_edition_active_roles on booking.admin_users(role) where active;
+    alter table booking.portal_members add constraint private_edition_portal_disabled check (false);
+    commit;`);
+}
+const auth = localSupabase();
+const owner = await makeAccount(auth, privateEdition ? 'private-owner' : 'administrador');
 writeFileSync(join(folder, 'conta.json'), JSON.stringify(owner), { mode: 0o600 });
+if (privateEdition) {
+  const dentist = await makeAccount(auth, 'private-dentist');
+  writeFileSync(join(folder, 'dentista.json'), JSON.stringify(dentist), { mode: 0o600 });
+}
 const appEnv = { ...profile, label, origin, clinic, folder, container, network, statusPath, BOOKING_HMAC_SECRET: randomBytes(32).toString('hex') };
 writeFileSync(join(folder, 'clinic.json'), JSON.stringify(appEnv), { mode: 0o600 });
 writeFileSync(join(folder, 'app.env'), [
   `ICON_CLINIC_ID=${clinic}`, `ICON_TEST_HOST=${profile.host}`, `SUPABASE_STATUS_ENV=${statusPath}`,
   `BOOKING_HMAC_SECRET=${appEnv.BOOKING_HMAC_SECRET}`,
+  ...(privateEdition ? ['ICON_PRIVATE_EDITION=true'] : []),
 ].join('\n') + '\n', { mode: 0o600 });
 console.log(JSON.stringify({ clinic: label, origin, folder, bindings: '127.0.0.1' }));
