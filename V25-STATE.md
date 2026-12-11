@@ -12,7 +12,7 @@ V25.6 executada na clínica fictícia A. Base V25.5 `39a290c`, preservada pelo s
 | V25.4 · Integridade clínica e financeira | Entregue com parecer técnico parcial | Odontograma, PDFs, valoração de estoque, correções de lint SQL, regressões e isolamento local bidirecional. Aceites especializados e operações sem política em aberto. [Relatório](docs/V25-4-RELATORIO.md) |
 | V25.5 · Performance e recuperação | Entregue com parecer técnico parcial | Carga, ajuste do Caixa, restauração efetiva e RPO/RTO locais. Latência de pico e infraestrutura comercial abertas. [Relatório](docs/V25-5-RELATORIO.md) |
 | V25.6 · UX, acessibilidade e dispositivos | Entregue com parecer técnico parcial | 81 rotas inventariadas, correções de foco, largura e contraste retestadas no Chromium. Firefox, WebKit, leitor de tela e aparelhos físicos pendentes. [Relatório](docs/V25-6-RELATORIO.md) |
-| V25.7 · Inteligência artificial | Em execução | Base da V25.6 confirmada e snapshot preservado. Auditoria das fontes, adaptador local e governança iniciada. [Relatório](docs/V25-7-RELATORIO.md) |
+| V25.7 · Inteligência artificial | Em execução | Snapshot confirmado no remoto. Corrigida a interpretação de pedidos ambíguos e de períodos sem suporte, com regressão do adaptador local aprovada. Validação integrada em andamento. [Relatório](docs/V25-7-RELATORIO.md) |
 | V25.8 · Homologação humana e preparação comercial | Programado | Implantação, custos, validações humanas e especializadas, matriz de lançamento, relatório final e ZIP sanitizado. |
 
 ## Retomada

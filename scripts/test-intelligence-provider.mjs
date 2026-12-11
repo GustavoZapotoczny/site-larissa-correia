@@ -32,6 +32,14 @@ try {
     'Receita de pessoa@example.invalid', 'Receita do CPF 00000000000', 'Receita e ocupação', 'Desconhecido', 'Receita de 2026-02-30 a 2026-03-08']) {
     assert.equal(parseQuestion(question), null, question);
   }
+  for (const question of ['Receita e custo deste mês', 'Custo de ontem', 'Receita do ano passado', 'Ocupação da última semana',
+    'Custo deste trimestre e do mês passado', 'Receita em caixa e competência',
+    'Horários livres neste mês', 'Diagnostique a partir da ocupação deste mês']) {
+    assert.equal(parseQuestion(question), null, question);
+  }
+  assert.equal(parseQuestion('Qual foi a receita do mês anterior?').period, 'previous');
+  assert.equal(parseQuestion('Qual foi o custo do trimestre atual?').period, 'quarter');
+  assert.equal(parseQuestion('Quais os horários livres dos próximos 7 dias?').metric, 'availability');
 
   const facts = evidence.parse({ sections: [{ section: 'financial', from: '2026-07-01', to: '2026-07-30',
     previousFrom: '2026-06-01', previousTo: '2026-06-30', goals: [],
