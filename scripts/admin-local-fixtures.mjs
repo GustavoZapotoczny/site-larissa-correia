@@ -7,13 +7,14 @@ const isolatedContainer = process.env.ICON_QA_DB_CONTAINER;
 if (isolatedContainer) assert.match(isolatedContainer, /^supabase_db_icon-v\d+-homologacao$/);
 export const container = isolatedContainer ?? 'supabase_db_icon-smile-clinic-v12';
 export function assertDisposableBrowserTarget(legacyVersion) {
-  assert.ok([legacyVersion,2511,2512,2541,2542,2551,2552,2553].some((version) => container === 'supabase_db_icon-v'+version+'-homologacao'),
+  assert.ok([legacyVersion,2511,2512,2541,2542,2551,2552,2553,2581,2582].some((version) => container === 'supabase_db_icon-v'+version+'-homologacao'),
     'Use a instância descartável da suíte ou uma das clínicas fictícias V25.');
-  const version = container.match(/-v(25[145][123])-homologacao$/)?.[1];
+  const version = container.match(/-v(25[1458][123])-homologacao$/)?.[1];
   if (version) {
     const installed=sql(`select count(*) || ':' || max(version) from supabase_migrations.schema_migrations`);
     const expected=version.startsWith('251') ? ['26:20261210000500','28:20261211000200'] :
-      version.startsWith('254') ? ['27:20261211000100'] : ['27:20261211000100','28:20261211000200'];
+      version.startsWith('254') ? ['27:20261211000100'] :
+      version.startsWith('258') ? ['29:20261211000300'] : ['27:20261211000100','28:20261211000200'];
     assert.ok(expected.includes(installed),'Catálogo da clínica descartável inesperado.');
   }
 }

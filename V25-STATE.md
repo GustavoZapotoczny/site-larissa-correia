@@ -13,7 +13,20 @@ V25.7 executada na clínica fictícia A. Base V25.6 `a61028d`, preservada pelo s
 | V25.5 · Performance e recuperação | Entregue com parecer técnico parcial | Carga, ajuste do Caixa, restauração efetiva e RPO/RTO locais. Latência de pico e infraestrutura comercial abertas. [Relatório](docs/V25-5-RELATORIO.md) |
 | V25.6 · UX, acessibilidade e dispositivos | Entregue com parecer técnico parcial | 81 rotas inventariadas, correções de foco, largura e contraste retestadas no Chromium. Firefox, WebKit, leitor de tela e aparelhos físicos pendentes. [Relatório](docs/V25-6-RELATORIO.md) |
 | V25.7 · Inteligência artificial | Entregue com parecer técnico parcial | Cálculos independentes, SQL, Chromium e bloqueio de produção aprovados. Pendentes o reteste em duas instalações e a seleção do serviço de avaliação geral na RPC. [Relatório](docs/V25-7-RELATORIO.md) |
-| V25.8 · Homologação humana e preparação comercial | Aguardando autorização | Firefox, WebKit, leitores de tela, aparelhos físicos, implantação, custos, validações humanas e especializadas, matriz de lançamento, relatório final e ZIP sanitizado. |
+| V25.8 · Homologação humana e preparação comercial | Em execução | Firefox, WebKit, leitores de tela, aparelhos físicos, implantação, custos, validações humanas e especializadas, matriz de lançamento, relatório final e ZIP sanitizado. |
+
+## V25.8 · Checkpoints de retomada
+
+Base validada `e0f7250` e snapshot `snapshot/v25-7-pre-v25-8`. As 28 migrations da base continuam intactas.
+
+| Checkpoint | Estado | Evidência ou condição |
+| --- | --- | --- |
+| A · Correções técnicas | Entregue | Resolução da avaliação geral pelo slug canônico, regressão SQL e verificação entre clínicas fictícias. [Relatório](docs/V25-8-RELATORIO.md) |
+| B · Segurança, performance e recuperação | Pendente | Revalidação bidirecional, Caixa sob carga, recuperação e revisão independente. |
+| C · Compatibilidade e homologação | Pendente | Navegadores, acessibilidade, testes físicos, perfis e aceites especializados. |
+| D · Implantação e infraestrutura | Pendente | Procedimento de provisionamento comercial e matriz de capacidade. |
+| E · Viabilidade e operação | Pendente | Custos, propostas, suporte e manutenção. |
+| F · Consolidação e pacote | Pendente | Matriz de aprovação, parecer final, pacote sanitizado e snapshot de encerramento. |
 
 ## Retomada
 

@@ -33,8 +33,10 @@ function user(role,grants,staff=null){
 const admin=user('proprietario',['intelligence.read','intelligence.manage','bi.read','bi.financial','finance.read','controller.read','bi.inventory','inventory.read','inventory.manage']);
 const basic=user('proprietario',['intelligence.read','bi.read','bi.financial','finance.read','controller.read']);
 const noGrant=user('proprietario',['bi.read','bi.financial','finance.read','controller.read']);
-const dentist=user('profissional',['patients.read','agenda.read','reception.read','bi.read','bi.operations','intelligence.read'],
-  '10000000-0000-4000-8000-000000000001');
+const availabilityGrants=['patients.read','agenda.read','reception.read','bi.read','bi.operations','intelligence.read'];
+const dentist=user('profissional',availabilityGrants,'10000000-0000-4000-8000-000000000001');
+const dentistB=user('profissional',availabilityGrants,'10000000-0000-4000-8000-000000000002');
+const noAgenda=user('proprietario',availabilityGrants.filter((grant)=>grant!=='agenda.read'));
 const commercial=user('proprietario',['intelligence.read','bi.read','bi.commercial','bi.goals','patients.read','crm.read','crm.write','crm.values','budgets.read']);
 const ctx=(actor,aal='aal2')=>`set request.jwt.claims=${quote(JSON.stringify({sub:actor.id,session_id:actor.sid,aal}))};set role authenticated;`;
 const statement=(actor,name,args='',aal)=>ctx(actor,aal)+`select booking_api.intelligence_${name}(${args});`;
@@ -166,15 +168,59 @@ assert.equal(finish(commercial,masked.id),'t');
 const total=start(admin,{...q,section:'executive',metric:'goals'});
 assert.deepEqual(total.facts.sections.map((section)=>section.section),['financial','inventory']);
 assert.equal(finish(admin,total.id),'t');
-const avail=start(dentist,{...q,section:'operations',metric:'availability'});
-assert.ok(avail.facts.availability.length<=7);
-assert.equal('professional' in (avail.facts.availability[0]??{}),false);
-// The seeded public service has a slug and no treatment slug. The current RPC can omit valid slots.
-assert.equal(sql(`select exists(select 1 from booking.available_slots(booking.online_service('avaliacao-geral'),
-  booking.test_clinic(),(now() at time zone 'America/Sao_Paulo')::date,
-  (now() at time zone 'America/Sao_Paulo')::date+6,now(),'${staffA}'));`),'t');
-assert.deepEqual(avail.facts.availability,[]);
-assert.equal(finish(dentist,avail.id),'t');
+const availabilityQuery={...q,section:'operations',metric:'availability'};
+function availability(actor) {
+  const response=start(actor,availabilityQuery);
+  assert.equal(finish(actor,response.id),'t');
+  return response.facts.availability;
+}
+const service="booking.online_service('avaliacao-geral')";
+const today=sql("select (statement_timestamp() at time zone (booking.test_clinic()).timezone)::date;");
+const idSql=`select (${service}).id`;
+const configuredService=sql(idSql);
+const general="where slug='avaliacao-geral'";
+const clinicAvailability=availability(operations);
+const professionalAvailability=availability(dentist);
+assert.ok(professionalAvailability.length>0&&professionalAvailability.length<=7);
+assert.ok(professionalAvailability.every((entry)=>Object.keys(entry).sort().join(',')==='day,times'));
+assert.deepEqual(availability(dentistB),[]);
+start(noAgenda,availabilityQuery,undefined,'42501');
+
+const futureDay=professionalAvailability.find(({day})=>day>today)?.day;
+assert.ok(futureDay);
+const publicSlots=JSON.parse(sql(`select booking_api.availability('avaliacao-geral','${futureDay}','${futureDay}',false);`));
+assert.deepEqual(clinicAvailability.find(({day})=>day===futureDay)?.times,publicSlots.map(({inicio})=>inicio));
+const scheduler=user('proprietario',['agenda.read','agenda.create']);
+const agenda=JSON.parse(sql(ctx(scheduler)+
+  `select booking_api.admin_agenda_availability(('${configuredService}')::uuid,'${staffA}','${futureDay}',null);`));
+assert.deepEqual(professionalAvailability.find(({day})=>day===futureDay)?.times,agenda);
+
+// Another active service can have this treatment slug. It is irrelevant to the exact public slug.
+sql(`insert into booking.services(slug,display_name,treatment_slug,duration_minutes,active,online)
+  values('outra-avaliacao','Outra avaliação fictícia','avaliacao-geral',80,true,true);`);
+sql(`insert into booking.services(slug,display_name,duration_minutes,active,online)
+  values('avaliacao-geral','Duplicata fictícia',30,true,true);`,'23505');
+assert.deepEqual(availability(dentist).filter(({day})=>day>today),professionalAvailability.filter(({day})=>day>today));
+for(const [change,restore] of [['online=false','online=true'],['active=false','active=true'],
+  ["slug='avaliacao-geral-desconfigurada'","slug='avaliacao-geral'"]]){
+  sql(`update booking.services set ${change} ${general};`);
+  assert.deepEqual(availability(dentist),[]);
+  sql(idSql,'BK002');
+  sql(`update booking.services set ${restore} where id='${configuredService}';`);
+}
+
+const block=sql(`insert into booking.schedule_blocks(professional_id,starts_at,ends_at,kind)
+  select professional_id,lower(occupied),upper(occupied),'indisponibilidade'
+  from booking.available_slots(${service},booking.test_clinic(),'${futureDay}','${futureDay}',now(),'${staffA}')
+  order by starts_at limit 1 returning id;`);
+assert.ok(block);
+const blocked=availability(dentist).find(({day})=>day===futureDay)?.times??[];
+assert.ok(blocked.length<agenda.length);
+assert.ok(blocked.every((time)=>agenda.includes(time)));
+sql(`update booking.clinic_settings set booking_enabled=false;`);
+start(dentist,availabilityQuery,undefined,'BK001');
+sql(`update booking.clinic_settings set booking_enabled=true;`);
+console.log('Disponibilidade geral conferida no Copilot, na Agenda e no agendamento público.');
 
 const options=read(admin,'options'),policy=options.policy;
 call(basic,'manage',json(policy),'42501');

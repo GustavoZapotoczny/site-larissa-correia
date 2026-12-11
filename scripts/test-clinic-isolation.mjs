@@ -12,7 +12,8 @@ const uuid = (index) => '25200000-0000-4000-8000-' + String(index).padStart(12, 
 const fixture = readFileSync(new URL('./clinic-security-fixture.sql', import.meta.url), 'utf8');
 const headers = { 'Content-Type': 'application/json' };
 const [folderA, folderB, ...extra] = process.argv.slice(2);
-assert.ok(folderA && folderB && !extra.length, 'Informe os diretórios privados de A e B.');
+const availabilityOnly = extra.length === 1 && extra[0] === '--availability-only';
+assert.ok(folderA && folderB && (!extra.length || availabilityOnly), 'Informe os diretórios privados de A e B.');
 
 function local(folder, label, number, api, origin, amount, exclusive) {
   const instance = JSON.parse(readFileSync(join(folder, 'clinic.json'), 'utf8'));
@@ -30,15 +31,18 @@ const profiles = {
   v252: [[2511,54821,'http://127.0.0.1:3611'],[2512,54921,'http://localhost:3612']],
   v254: [[2541,54831,'http://127.0.0.1:3631'],[2542,54931,'http://localhost:3632']],
   v255: [[2551,54631,'http://127.0.0.1:3641'],[2552,54731,'http://localhost:3642']],
+  v258: [[2581,54411,'http://127.0.0.1:3661'],[2582,54421,'http://localhost:3662']],
 };
 assert.ok(Object.hasOwn(profiles,round));
+assert.ok(!availabilityOnly || round === 'v258');
 const current = round !== 'v252';
 const a = local(folderA, 'A', ...profiles[round][0], '182345', uuid(10));
 const b = local(folderB, 'B', ...profiles[round][1], '297654', uuid(11));
 if (current) for (const clinic of [a,b]) {
   const installed=sql(clinic,`select count(*) || ':' || max(version) || ':' ||
     count(*) filter(where version='20261210000500') from supabase_migrations.schema_migrations`);
-  const expected=round==='v255'?['27:20261211000100:1','28:20261211000200:1']:['27:20261211000100:1'];
+  const expected=round==='v258'?['29:20261211000300:1']:
+    round==='v255'?['27:20261211000100:1','28:20261211000200:1']:['27:20261211000100:1'];
   assert.ok(expected.includes(installed),'Catálogo da clínica descartável inesperado.');
 }
 for (const key of ['API_URL', 'DB_URL', 'PUBLISHABLE_KEY', 'SECRET_KEY', 'JWT_SECRET']) {
@@ -180,6 +184,32 @@ async function moduleReads(checks, own, other) {
   const results = await Promise.allSettled(checks.map(async ([response, label, value]) => marked(await response, own, other, label, value)));
   const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason.message] : []);
   assert.equal(failures.length, 0, failures.join('\n'));
+}
+
+if (round === 'v258' && availabilityOnly) {
+  const path = '/api/admin/intelligence';
+  const query = { action: 'ask', question: 'Quais os horários livres dos próximos 7 dias?' };
+  for (const [index, own] of clinics.entries()) {
+    const other = clinics[1 - index];
+    const ask = async (clinic) => {
+      const response = status(await http(clinic, path, query, clinic.sessions.owner.aal2), 200, 'Disponibilidade do Copilot');
+      privateResponse(response, 'Disponibilidade do Copilot');
+      return (await response.json()).facts.availability.filter(({day})=>day>date);
+    };
+    status(await http(own, path, query, other.sessions.owner.aal2), 401, 'Disponibilidade vedada à sessão da outra clínica');
+    assert.ok((await ask(own)).length > 0);
+    const previous = await ask(other);
+    assert.ok(previous.length > 0);
+    sql(own, "update booking.services set online=false where slug='avaliacao-geral';");
+    try {
+      assert.deepEqual(await ask(own), []);
+      assert.deepEqual(await ask(other), previous);
+    } finally {
+      sql(own, "update booking.services set online=true where slug='avaliacao-geral';");
+    }
+    console.log(`Disponibilidade ${own.label} → ${other.label}: configuração e sessão permanecem isoladas.`);
+  }
+  process.exit(0);
 }
 
 for (const [index, own] of clinics.entries()) {
