@@ -7,10 +7,11 @@ const isolatedContainer = process.env.ICON_QA_DB_CONTAINER;
 if (isolatedContainer) assert.match(isolatedContainer, /^supabase_db_icon-v\d+-homologacao$/);
 export const container = isolatedContainer ?? 'supabase_db_icon-smile-clinic-v12';
 export function assertDisposableBrowserTarget(legacyVersion) {
-  assert.ok([legacyVersion,2511,2512].some((version) => container === 'supabase_db_icon-v'+version+'-homologacao'),
+  assert.ok([legacyVersion,2511,2512,2541,2542].some((version) => container === 'supabase_db_icon-v'+version+'-homologacao'),
     'Use a instância descartável da suíte ou uma das clínicas fictícias V25.');
-  if (container.includes('v251')) assert.equal(sql(`select count(*) || ':' || max(version)
-    from supabase_migrations.schema_migrations`), '26:20261210000500');
+  const version = container.match(/-v(25[14][12])-homologacao$/)?.[1];
+  if (version) assert.equal(sql(`select count(*) || ':' || max(version)
+    from supabase_migrations.schema_migrations`), version.startsWith('254') ? '27:20261211000100' : '26:20261210000500');
 }
 export const profA = '10000000-0000-4000-8000-000000000001';
 export const profB = '10000000-0000-4000-8000-000000000002';

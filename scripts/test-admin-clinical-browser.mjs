@@ -39,7 +39,7 @@ async function wire(page, action, expected) {
 try {
   seed();
   const context = await browser.newContext({viewport:{width:1440,height:980},locale:'pt-BR',reducedMotion:'reduce'});
-  context.setDefaultTimeout(12000);
+  context.setDefaultTimeout(25000);
   const page = await context.newPage();
   watch(page);
   dentist = await fixture('dentista');
@@ -112,7 +112,14 @@ try {
   await tooth16.focus();
   await page.keyboard.press('Enter');
   await heading(page,'Histórico do dente 16').waitFor();
-  await page.getByLabel('Oclusal',{exact:true}).check();
+  const oclusal = page.getByRole('group',{name:'Mapa de superfícies do dente 16'}).getByRole('button',{name:'Oclusal',exact:true});
+  await oclusal.focus();
+  await page.keyboard.press('Space');
+  assert.equal(await oclusal.getAttribute('aria-pressed'),'true');
+  assert.ok(await page.getByRole('checkbox',{name:'Oclusal',exact:true}).isChecked());
+  await button(page,'Mista').click();
+  assert.equal(await page.locator('[data-dentition="permanent"] .adm-tooth').count(),32);
+  assert.equal(await page.locator('[data-dentition="primary"] .adm-tooth').count(),20);
   await wire(page,'Salvar registro do dente',200);
   await page.getByText('Cárie · Observado',{exact:true}).waitFor();
   await page.getByRole('combobox',{name:/^Situação/}).selectOption('planned');
@@ -120,7 +127,7 @@ try {
   await page.getByText('Cárie · Planejado',{exact:true}).waitFor();
   await button(page,'Decídua').click();
   await button(page,'Dente 55').click();
-  await page.getByLabel('Oclusal',{exact:true}).check();
+  await page.getByRole('checkbox',{name:'Oclusal',exact:true}).check();
   await wire(page,'Salvar registro do dente',200);
   await page.getByText('Cárie · Planejado',{exact:true}).waitFor();
   await page.reload();
@@ -128,9 +135,15 @@ try {
   await button(page,'Odontograma').click();
   await button(page,/^Dente 16/).click();
   await page.getByText('Cárie · Observado',{exact:true}).waitFor();
+  await page.getByLabel('Filtrar histórico por superfície').selectOption('M');
+  await page.getByText('Sem registros para esta seleção.').waitFor();
+  await page.getByLabel('Filtrar histórico por superfície').selectOption('O');
+  await page.getByText('Cárie · Observado',{exact:true}).waitFor();
   assert.equal(sql(`select status from booking.appointments where id='${appointment}';`),'confirmado');
   assert.equal(sql(`select state||':'||version from booking.clinical_records where appointment_id='${appointment}' and state='final' and parent_id is null;`),'final:3');
-  await snapshot(page,'03-odontograma');
+  await button(page,'Mista').click();
+  await page.locator('#clinical-teeth').scrollIntoViewIfNeeded();
+  await snapshot(page,'03-odontograma',[page.locator('.adm-profile')]);
 
   await button(page,'Ativar tema escuro').click();
   await button(page,'Ativar tema claro').waitFor();
@@ -145,7 +158,7 @@ try {
   assert.equal(deniedOrigin.status(),403);
 
   const forbidden = await browser.newContext();
-  forbidden.setDefaultTimeout(12000);
+  forbidden.setDefaultTimeout(25000);
   const privatePage = await forbidden.newPage();
   watch(privatePage);
   owner = await fixture('administrador');

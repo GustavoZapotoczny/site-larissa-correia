@@ -6,10 +6,18 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 
-const options = {
-  a: { project: 'icon-v2511-homologacao', api: 54821, db: 54822, shadow: 54820, host: '127.0.0.1', port: 3611 },
-  b: { project: 'icon-v2512-homologacao', api: 54921, db: 54922, shadow: 54920, host: 'localhost', port: 3612 },
+const rounds = {
+  v252: {
+    a: { project: 'icon-v2511-homologacao', api: 54821, db: 54822, shadow: 54820, host: '127.0.0.1', port: 3611 },
+    b: { project: 'icon-v2512-homologacao', api: 54921, db: 54922, shadow: 54920, host: 'localhost', port: 3612 },
+  },
+  v254: {
+    a: { project: 'icon-v2541-homologacao', api: 54831, db: 54832, shadow: 54830, host: '127.0.0.1', port: 3631 },
+    b: { project: 'icon-v2542-homologacao', api: 54931, db: 54932, shadow: 54930, host: 'localhost', port: 3632 },
+  },
 };
+const options = rounds[process.env.ICON_CLINIC_ROUND ?? 'v252'];
+assert.ok(options,'Rodada descartável não reconhecida.');
 const [label, resumeFlag, resumeFolder, ...extra] = process.argv.slice(2);
 assert.ok(Object.hasOwn(options, label ?? '') && !extra.length
   && (!resumeFlag || (resumeFlag === '--resume' && typeof resumeFolder === 'string')), 'Escolha a clínica fictícia a ou b.');

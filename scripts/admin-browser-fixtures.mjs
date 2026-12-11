@@ -21,7 +21,9 @@ const accounts = [];
 const sensitive = [];
 const observed = [];
 const allowedErrors = new Set([400, 401, 403, 404, 409, 422, 429, 503]);
-const snapshot = (page, name, mask = []) => process.env.ADMIN_SKIP_CAPTURES === '1' ? Promise.resolve() : page.screenshot({
+const selectedCapture = process.env.ADMIN_CAPTURE_ONLY;
+const snapshot = (page, name, mask = []) => process.env.ADMIN_SKIP_CAPTURES === '1'
+  || (selectedCapture && selectedCapture !== name) ? Promise.resolve() : page.screenshot({
   path: out + '/' + name + '.png', fullPage: true, animations: 'disabled', caret: 'initial', mask, maskColor: '#e8ddcc',
 });
 

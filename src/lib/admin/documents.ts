@@ -77,15 +77,21 @@ export type DocumentEncounters = z.infer<typeof documentEncounters>;
 export type DocumentRows = z.infer<typeof documentRows>;
 export type DocumentFilters = z.infer<typeof documentFilters>;
 
+const durationList = new Intl.ListFormat('pt-BR',{type:'conjunction'});
 function duration(seconds:number) {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  return hours + ' h ' + minutes + ' min ' + (seconds % 60) + ' s';
+  const units = [
+    [Math.floor(seconds / 3600),'hora','horas'],
+    [Math.floor(seconds % 3600 / 60),'minuto','minutos'],
+    [seconds % 60,'segundo','segundos'],
+  ] as const;
+  return durationList.format(units.flatMap(([value,singular,plural]) =>
+    value ? [value + ' ' + (value===1?singular:plural)] : [])) || '0 segundos';
 }
 export const documentDateTime = (value:string) =>
   new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(value));
 export function documentSections(doc:DocumentDetail['document']) {
   const base = [['Paciente',doc.facts.patient],['Profissional responsável',doc.facts.professional],
+    ['CRO e UF','Identificação de teste sem registro profissional informado'],
     ['Data de atendimento ou comparecimento',doc.facts.visitDate.split('-').reverse().join('/')]];
   if (doc.issuedAt) base.push(['Emissão interna de teste',documentDateTime(doc.issuedAt)]);
   switch (doc.kind) {
@@ -98,7 +104,8 @@ export function documentSections(doc:DocumentDetail['document']) {
     case 'prescription':
       return [{title:'Identificação',fields:base},
         ...doc.content.medications.map((item,index) => ({
-          title:'Medicamento ' + (index + 1),fields:medicationKeys.map((key) => [medicationFields[key],item[key]]),
+          title:'Medicamento ' + (index + 1),
+          fields:medicationKeys.map((key) => [medicationFields[key],item[key]]), pairedRows:[1,4],
         })), ...(doc.content.notes ? [{title:'Orientações complementares',fields:[['Orientações',doc.content.notes]]}] : [])];
   }
 }

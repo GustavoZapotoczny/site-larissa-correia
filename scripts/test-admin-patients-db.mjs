@@ -137,7 +137,11 @@ assert.equal(firstPage.rows.length,20);
 assert.equal(firstPage.more,true);
 assert.equal(nextPage.rows.length,2);
 assert.equal(nextPage.more,false);
-sql(booking({op:'create',professionalId:profA,date:slots[1].date,time:slots[1].time,serviceId:service,patientId:created.id}),'BK009');
+const freeAfterBooking=JSON.parse(sql(`select jsonb_build_object('date',day,'time',to_char(starts_at at time zone 'America/Sao_Paulo','HH24:MI'))
+  from booking.available_slots(booking.online_service('avaliacao-geral'), booking.test_clinic(), current_date+1,current_date+15,now(),'${profA}')
+  order by starts_at limit 1;`));
+assert.ok(freeAfterBooking);
+sql(booking({op:'create',professionalId:profA,date:freeAfterBooking.date,time:freeAfterBooking.time,serviceId:service,patientId:created.id}),'BK009');
 sql(booking({op:'create',professionalId:profB,date,time,serviceId:service,patientId:created.id},'dentist'),'42501');
 sql(`update booking.patients set full_name=null,phone=null,email=null,anonymized_at=clock_timestamp() where id='${created.id}';`);
 assert.equal(sql(`select num_nonnulls(birth_date,address,cpf,administrative_notes,registration_completed_at) from booking.patients where id='${created.id}';`),'0');

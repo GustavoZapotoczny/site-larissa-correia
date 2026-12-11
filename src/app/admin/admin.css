@@ -556,3 +556,18 @@
 .adm-bi dialog:not([open]) { display:none; }
 .adm-bi dialog { margin:auto; width:min(90vw,33rem); color:var(--adm-text); }
 .adm-bi dialog::backdrop { background:#221b1666; }
+
+.adm-tooth-dentition { display: grid; gap: 5px; }
+.adm-tooth-dentition + .adm-tooth-dentition { border-top: 1px solid var(--adm-border); padding-top: 10px; }
+.adm-tooth-svg .adm-tooth-ridge { fill: none; opacity: .7; }
+.adm-tooth-svg .adm-tooth-symbol { fill: #332c25; stroke: none; paint-order: stroke; font-size: 12px; font-weight: 800; }
+.adm-tooth-conditions { margin-top: 6px; }
+.adm-tooth-conditions summary { cursor: pointer; min-height: 44px; display: list-item; align-content: center; }
+.adm-tooth-map { display: block; margin: 8px auto; width: min(100%, 252px); }
+.adm-tooth-map-region path { fill: var(--adm-panel); stroke: var(--adm-muted); stroke-width: .35; }
+.adm-tooth-map-region path[data-stage] { fill: var(--tooth-stage); stroke: #544831; }
+.adm-tooth-map-region[role="button"] { cursor: pointer; }
+.adm-tooth-map-region[aria-pressed="true"] path, .adm-tooth-map-region:focus-visible path { stroke: var(--adm-text); stroke-width: .9; }
+.adm-tooth-map-region text { font-size: 2.25px; fill: var(--adm-text); font-weight: 760; pointer-events: none; }
+.adm-tooth-map-region path[data-stage] ~ text { fill: #332c25; }
+.adm-tooth-map-region .adm-tooth-map-condition { font-size: 2px; }

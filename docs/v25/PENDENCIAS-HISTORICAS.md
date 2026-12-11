@@ -39,3 +39,8 @@ Este registro conserva os itens identificados no plano inicial, nos relatórios 
 ## Execução da V25.3
 
 Achado 25.1-06 encerrado com comparação independente entre banco, HTTP e interface. Jornada de 23 etapas, 12 lotes SQL e retestes Chromium aprovados. Persistem o reteste bidirecional em duas instalações, a homologação em dispositivos físicos, a revisão independente e as integrações externas. [Matriz](../V25-MATRIZ-FUNCIONAL.md) · [Relatório](../V25-3-RELATORIO.md)
+
+
+## Execução da V25.4
+
+O isolamento local bidirecional foi revalidado na versão com 27 migrations. TLS, provisionamento comercial, recuperação e pareceres continuam em aberto. A rodada corrigiu a entrada a custo zero por inventário com saldo zerado, os avisos SQL selecionados, as durações e a apresentação dos documentos. O novo odontograma aguarda validação anatômica e de toque em dispositivo físico. Repasses múltiplos, chargebacks, estornos parciais, reconhecimento em etapas, regras fiscais de estoque e compensações de laboratório permanecem pendentes. [Relatório](../V25-4-RELATORIO.md) · [Roteiro clínico](../V25-ACEITE-CLINICO.md) · [Roteiro contábil](../V25-ACEITE-CONTABIL.md)

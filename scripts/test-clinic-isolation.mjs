@@ -25,8 +25,15 @@ function local(folder, label, number, api, origin, amount, exclusive) {
   return { ...instance, status, owner, marker: `CLINICA-${label}-252`, amount, exclusive };
 }
 
-const a = local(folderA, 'A', 2511, 54821, 'http://127.0.0.1:3611', '182345', uuid(10));
-const b = local(folderB, 'B', 2512, 54921, 'http://localhost:3612', '297654', uuid(11));
+const round = process.env.ICON_CLINIC_ROUND ?? 'v252';
+assert.ok(round==='v252'||round==='v254');
+const current = round==='v254';
+const a = local(folderA, 'A', current?2541:2511, current?54831:54821, current?'http://127.0.0.1:3631':'http://127.0.0.1:3611', '182345', uuid(10));
+const b = local(folderB, 'B', current?2542:2512, current?54931:54921, current?'http://localhost:3632':'http://localhost:3612', '297654', uuid(11));
+if (current) for (const clinic of [a,b]) {
+  assert.equal(sql(clinic,`select count(*) || ':' || max(version) || ':' ||
+    count(*) filter(where version='20261210000500') from supabase_migrations.schema_migrations`),'27:20261211000100:1');
+}
 for (const key of ['API_URL', 'DB_URL', 'PUBLISHABLE_KEY', 'SECRET_KEY', 'JWT_SECRET']) {
   assert.ok(a.status[key] && b.status[key] && a.status[key] !== b.status[key], `Configuração independente: ${key}`);
 }

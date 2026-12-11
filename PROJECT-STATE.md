@@ -108,6 +108,14 @@ As 15 migrations históricas tiveram os hashes conferidos. A migration pendente 
 
 - A validação do isolamento de dados entre clínicas, do provisionamento de novos clientes, dos backups e da recuperação exercitada é requisito obrigatório de pré-lançamento. [Roadmap](ROADMAP-ICON-MANAGEMENT.md)
 
+## V25.3 · homologação funcional
+
+A V25.3 permanece parcial, com 31 cenários aprovados, um parcial, dois bloqueados e um não executado. A jornada de 23 etapas e os 12 lotes SQL iniciais passaram. O isolamento bidirecional não foi reexecutado naquela rodada e foi revalidado localmente na V25.4. [Relatório da V25.3](docs/V25-3-RELATORIO.md)
+
+## V25.4 · integridade clínica e financeira
+
+O snapshot `snapshot/v25-3-pre-v25-4` preserva a base `6623e54`. A 27ª migration `20261211000100_icon_clinical_financial_integrity.sql` preserva as 26 anteriores. A V25.4 corrigiu a valoração de contagens de estoque sem base de custo, refinou odontograma e documentos e aprovou o reteste local bidirecional com as migrations atuais. Os aceites humano, clínico, contábil e jurídico estão pendentes. [Relatório](docs/V25-4-RELATORIO.md)
+
 ## Próxima etapa
 
-Retomar as pendências documentadas da **V25.3** e preservar a base histórica nas 24 migrations. A **V25.4** depende de autorização expressa. O perímetro comercial, a revisão independente e a homologação humana seguem em aberto. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+V25.5 aguarda autorização expressa. Produção segue bloqueada. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

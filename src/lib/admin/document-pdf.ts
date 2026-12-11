@@ -19,11 +19,11 @@ export function makeDocumentPdf(detail:DocumentDetail) {
   const document = detail.document;
   const stamp = detail.current==='cancelled' ? 'CANCELADO' : detail.substituted ? 'SUBSTITUÍDO'
     : document.state==='draft' ? 'RASCUNHO' : 'FINALIZAÇÃO INTERNA DE TESTE';
-  return makeIconPdf({title:documentKinds[document.kind],stamp,version:document.version,sections:documentSections(document)});
+  return makeIconPdf({title:documentKinds[document.kind],stamp,version:document.version,sections:[...documentSections(document),{title:'Assinatura profissional',fields:[['Espaço reservado para assinatura','Modelo de teste sem assinatura, carimbo ou certificação.']]}]});
 }
 
 export async function makeIconPdf({title,stamp,version,sections}:{
-  title:string;stamp:string;version:number;sections:readonly {title:string;fields:readonly string[][]}[];
+  title:string;stamp:string;version:number;sections:readonly {title:string;fields:readonly string[][];pairedRows?:readonly number[]}[];
 }) {
   const brand = await loadBrand();
   const pdf = new PDFDocument({size:'A4',margins:{top:119,left:54,right:54,bottom:55},autoFirstPage:false,bufferPages:true,
@@ -60,11 +60,33 @@ export async function makeIconPdf({title,stamp,version,sections}:{
     if (pdf.y>pdf.page.height-125) pdf.addPage();
     style('Editorial',18,ink).text(section.title);
     pdf.moveDown(.25);
-    for (const [label,value] of section.fields) {
-      if (pdf.y>pdf.page.height-105) pdf.addPage();
-      style('Body',10,gold).text(label);
-      style('Body',12,ink).text(value,{lineGap:3});
-      pdf.moveDown(.55);
+    for (let row=0; row<section.fields.length; row++) {
+      const [label,value] = section.fields[row];
+      const [secondLabel,secondValue] = section.pairedRows?.includes(row) ? section.fields[++row] : [];
+      const column = (pdf.page.width - 108 - 18) / 2;
+      const firstHeight = secondLabel ? style('Body',12,ink).heightOfString(value,{width:column,lineGap:3}) : 0;
+      const secondHeight = secondValue === undefined ? 0 : pdf.heightOfString(secondValue,{width:column,lineGap:3});
+      if (secondLabel && secondValue !== undefined && Math.max(firstHeight,secondHeight)<200) {
+        if (pdf.y+Math.max(firstHeight,secondHeight)+29>pdf.page.height-55) pdf.addPage();
+        const y = pdf.y;
+        style('Body',10,gold).text(label,54,y,{width:column});
+        const valuesY = pdf.y;
+        style('Body',12,ink).text(value,54,valuesY,{width:column,lineGap:3});
+        const firstEnd = pdf.y;
+        style('Body',10,gold).text(secondLabel,72+column,y,{width:column});
+        style('Body',12,ink).text(secondValue,72+column,pdf.y,{width:column,lineGap:3});
+        pdf.y = Math.max(firstEnd,pdf.y);
+        pdf.x = 54;
+        pdf.moveDown(.55);
+      } else {
+        const fields = secondLabel && secondValue !== undefined ? [[label,value],[secondLabel,secondValue]] : [[label,value]];
+        for (const [field,content] of fields) {
+          if (pdf.y>pdf.page.height-105) pdf.addPage();
+          style('Body',10,gold).text(field);
+          style('Body',12,ink).text(content,{lineGap:3});
+          pdf.moveDown(.55);
+        }
+      }
     }
     pdf.moveDown(.4);
   }

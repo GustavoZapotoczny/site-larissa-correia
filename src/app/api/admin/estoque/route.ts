@@ -3,7 +3,10 @@ import { inventoryGrant, inventoryRequest, inventoryResults } from '@/lib/admin/
 import { permits } from '@/lib/admin/permissions';
 import { authClient, getAccess } from '@/lib/admin/session';
 
-function failure(code?:string) {
+function failure(code?:string,message?:string) {
+  if (code==='BK008'&&message==='inventory_initial_valuation_required') {
+    return adminError(422,'O estoque está zerado. Registre uma entrada com custo documentado antes de aprovar esse ajuste.');
+  }
   switch(code){
     case '42501':return adminError(403,'Acesso negado.');
     case 'BK009':return adminError(404,'Material, lote ou atendimento indisponível.');
@@ -30,7 +33,7 @@ export async function POST(request:Request) {
       || (input.command.op==='payable'&&(!permits(access.profile,'finance.read')||!permits(access.profile,'finance.create')))) return failure('42501');
     const {data,error}=await db.rpc('admin_inventory_write',{p_key:input.key,p_data:input.command});
     const parsed=inventoryResults.write.safeParse(data);
-    return error||!parsed.success ? failure(error?.code) : adminJson(parsed.data);
+    return error||!parsed.success ? failure(error?.code,error?.message) : adminJson(parsed.data);
   }
   const op=input.query.op, p=access.profile;
   if ((op==='orders'&&!(['inventory.purchase','inventory.receive','inventory.payable'] as const).some((grant)=>permits(p,grant)))

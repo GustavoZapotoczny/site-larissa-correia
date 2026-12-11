@@ -88,7 +88,7 @@ async function pdf(context,id,token,minimumPages=1,version='') {
 }
 async function capture(page,name) {
   await page.evaluate(()=>window.scrollTo(0,0));
-  await snapshot(page,name);
+  await snapshot(page,name,[page.locator('.adm-profile')]);
 }
 
 try {
@@ -107,8 +107,14 @@ try {
   await page.waitForURL(/documentos-clinicos\/[a-f\d-]{36}$/);
   const prescriptionId=new URL(page.url()).pathname.split('/').at(-1);
   await page.getByRole('article',{name:'Prévia de impressão'}).waitFor();
-  await pdf(context,prescriptionId,'Medicamento Fictício 2',2);
-  await capture(page,'01-receituario-previa');
+  const prescription=await pdf(context,prescriptionId,'Medicamento Fictício 2',2);
+  for (const label of ['CRO e UF','Concentração','Apresentação','Via de administração','Duração','Quantidade','Assinatura profissional']) {
+    assert.ok(prescription.includes(label),label);
+  }
+  if (process.env.ADMIN_CAPTURE_ONLY==='01-receituario-pdf' && process.env.ADMIN_SCREENSHOTS_DIR) {
+    execFileSync('pdftoppm',['-f','1','-l','1','-r','135','-singlefile','-png',join(working,prescriptionId+'.pdf'),
+      join(process.env.ADMIN_SCREENSHOTS_DIR,'01-receituario-pdf')]);
+  } else await capture(page,'01-receituario-previa');
   await button(page,'Finalizar para teste').click();
   await write(page,'Confirmar finalização');
   await page.getByRole('button',{name:'Cancelar documento'}).waitFor();
@@ -143,7 +149,8 @@ try {
   await write(receptionist.page,'Confirmar finalização');
   await receptionist.page.getByText('Finalizado para teste · Versão 2',{exact:true}).waitFor();
   const attendancePdf=await pdf(receptionist.context,attendanceId,'Permanência efetiva');
-  assert.match(attendancePdf,/0 h 30 min 0 s/);
+  assert.match(attendancePdf,/30 minutos/);
+  assert.doesNotMatch(attendancePdf,/0 h|0 s(?!egundos)/);
   assert.equal((await receptionist.context.request.get(origin+api+'/'+prescriptionId+'/pdf')).status(),404);
   assert.equal((await receptionist.context.request.get(origin+api+'/'+certificateId+'/pdf')).status(),404);
   await capture(receptionist.page,'03-declaracao-previa');
