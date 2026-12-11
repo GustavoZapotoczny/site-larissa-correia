@@ -14,8 +14,10 @@ function local(folder,number,port) {
   assert.equal(env.API_URL,'http://127.0.0.1:'+port);
   return env;
 }
-const a=local(sourcePath,2552,54731);
-const b=local(targetPath,2553,54531);
+const round=process.env.ICON_CLINIC_ROUND??'v255';
+assert.ok(round==='v255'||round==='v258');
+const a=round==='v258'?local(sourcePath,2582,54421):local(sourcePath,2552,54731);
+const b=round==='v258'?local(targetPath,2583,54431):local(targetPath,2553,54531);
 assert.notEqual(a.PUBLISHABLE_KEY,b.PUBLISHABLE_KEY);
 assert.notEqual(a.JWT_SECRET,b.JWT_SECRET);
 const auth=(env,privileged=false)=>createClient(env.API_URL,privileged?env.SECRET_KEY:env.PUBLISHABLE_KEY,
@@ -32,7 +34,7 @@ const login=await recovered.signInWithPassword({email:owner.email,password:owner
 assert.equal(login.data.user?.id,owner.id,'A identidade precisa vir de backup.');
 assert.ok(login.data.session);
 assert.equal((await recovered.mfa.listFactors()).data?.all.length,0,'Exigir novo fator depois do failover.');
-const origin='http://127.0.0.1:3643';
+const origin=round==='v258'?'http://127.0.0.1:3663':'http://127.0.0.1:3643';
 const api=(path,session,payload)=>fetch(origin+path,{
   method:payload?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',
     Cookie:'icon_admin_access='+session.access_token+'; icon_admin_refresh='+session.refresh_token},

@@ -11,3 +11,20 @@ A suíte SQL passou sobre uma solicitação fictícia preexistente. Conferiu hor
 O ensaio HTTP em duas instalações confirmou em ambas as direções que uma sessão da outra clínica é recusada. Desativar a oferta em uma clínica esvaziou somente a disponibilidade daquela instalação. O fluxo do Copilot passou no Chromium com MFA e exibição dos horários. Lint, TypeScript e build passaram. A build local fechada retornou Home 200, Administração, Copilot e Portal 404 e envio de agendamento 503.
 
 A disponibilidade da agenda é o achado material corrigido neste checkpoint. Retestes de segurança, desempenho e recuperação seguem no B. Compatibilidade e aceites seguem no C. Os critérios clínicos, contábeis, jurídicos e de privacidade dos relatórios anteriores permanecem em aberto. [Relatório V25.7](V25-7-RELATORIO.md) · [Pendências anteriores](v25/PENDENCIAS-HISTORICAS.md)
+
+## B · Segurança, performance e recuperação
+
+As duas clínicas descartáveis executaram o mesmo código com 29 migrations e chaves ES256 distintas. Passaram os cenários bidirecionais HTTP de MFA, sessão e cookie, UUID coincidente, Agenda, Recepção, prontuário, documentos, orçamentos, financeiro, estoque, laboratório, CRM, BI, Copilot, CSV, PDF e escrita do Portal. Chromium confirmou a separação dos cookies por hostname, menu conforme concessão e processamento local da fotografia fictícia. Catálogo de ACL e RLS, cabeçalhos privados, bind do banco e do gateway e logs foram verificados. As evidências anteriores de isolamento físico compartilhado continuam aplicáveis ao planejamento, sem homologação comercial.
+
+A massa da clínica B tinha 150.002 consultas, 300.001 títulos e 300.000 movimentos financeiros. O ensaio foi local no modo de desenvolvimento, com 20 trabalhadores e duas sessões AAL2 distintas, com emissão durante 60 s seguida da drenagem dos pedidos. O precedente da V25.5 foi de carga mista e serve como histórico. [V25.5](V25-5-RELATORIO.md)
+
+| Caixa | Pedidos | HTTP 200 | HTTP 403 | HTTP 503 | Timeout | p95 total | p95 dos sucessos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| V25.5 com migration 28 | 121 | 20 | 16 | 74 | 11 | 15,00 s | 12,62 s |
+| Ensaio sem materialização e com corte pela data final | 119 | 11 | 17 | 57 | 34 | 15,19 s | 14,88 s |
+
+O PostgreSQL registrou leituras e escritas temporárias expressivas na RPC. A causa de cada falha HTTP sob concorrência não foi isolada. Seis respostas completas coincidiram antes e depois, incluindo recortes, conta e paginação. A candidata piorou disponibilidade e latência e foi retirada da instalação descartável. O Caixa segue como bloqueador de capacidade comercial até novo ensaio representativo na infraestrutura de destino.
+
+O backup cifrado AES-256 de 76,7 MB foi gerado em 13,36 s. A restauração em C foi concluída em 20,57 s. A interrupção de leitura durante um restore em banco de ensaio abortou a transação antes de deixar o esquema restaurado. O restore completo reproduziu 105 impressões de dados, permissões e definições. A escrita sintética 30,83 s após o início do backup ficou fora do restore. Essa é a janela observada no ensaio local, com um único marcador.
+
+A aplicação recuperada completou o ensaio 59,33 s após o início do restore, incluindo comparação, troca de base, novo login e MFA. A troca de base levou 1,79 s. As sessões anteriores foram revogadas, a senha foi rotacionada, os tokens da origem foram recusados e a escrita idempotente foi aprovada. Uma sonda pública da clínica A retornou 200 nas 45 amostras coletadas durante o backup e após a restauração. Interferência física sustentada, PITR, arquivos clínicos privados, custódia externa e revisão independente continuam pendentes. [Disaster recovery da V25.5](V25-DISASTER-RECOVERY.md)

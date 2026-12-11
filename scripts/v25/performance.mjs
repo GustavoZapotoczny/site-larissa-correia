@@ -8,14 +8,14 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { parseEnv } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
 
-const [folder, profile, peerFolder, planned='1,5,10,15,25,50'] = process.argv.slice(2);
-assert.ok(folder && ['cold','small','medium','large','closed','peer','import','cash-only','cash-parity'].includes(profile ?? ''));
+const [folder, profile, peerFolder, planned] = process.argv.slice(2);
+assert.ok(folder && ['cold','small','medium','large','closed','peer','import','cash-only','cash-parity','cash-sustained'].includes(profile ?? ''));
 function clinic(path) {
   const meta = JSON.parse(readFileSync(join(path,'clinic.json'),'utf8'));
   const env = parseEnv(readFileSync(join(path,'status.env'),'utf8'));
-  assert.ok(/^supabase_db_icon-v255[123]-homologacao$/.test(meta.container));
-  assert.match(meta.origin,/^http:\/\/(127\.0\.0\.1|localhost):364[123]$/);
-  assert.match(env.API_URL ?? '',/^http:\/\/127\.0\.0\.1:54[567]31$/);
+  assert.ok(/^supabase_db_icon-v25[58][123]-homologacao$/.test(meta.container));
+  assert.match(meta.origin,/^http:\/\/(127\.0\.0\.1|localhost):36[46][123]$/);
+  assert.match(env.API_URL ?? '',/^http:\/\/127\.0\.0\.1:(54[567]31|544[123]1)$/);
   return { ...meta, env, accounts:JSON.parse(readFileSync(join(path,'security-accounts.json'),'utf8')) };
 }
 const a = clinic(folder);
@@ -74,10 +74,10 @@ const options=[
   end('copilot','/api/admin/intelligence',{action:'history'}),
 ];
 const tokens={};
-if (profile!=='closed') {
+if (profile!=='closed'&&profile!=='cash-sustained') {
   for (const user of ['owner','clinician','portal']) tokens[user]=await session(a,user);
 }
-async function request(c, endpoint, auth=tokens, origin=c.origin) {
+async function request(c, endpoint, auth=tokens, origin=c.origin, timeout=8000) {
   const started=performance.now();
   try {
     const headers={};
@@ -90,7 +90,7 @@ async function request(c, endpoint, auth=tokens, origin=c.origin) {
     }
     if (endpoint.label==='disponibilidade') headers['X-Booking-Service']='avaliacao-geral';
     const response=await fetch(origin+endpoint.path,{redirect:'manual',method:endpoint.body?'POST':'GET',headers,
-      body:endpoint.body?JSON.stringify(endpoint.body):undefined,signal:AbortSignal.timeout(8000)});
+      body:endpoint.body?JSON.stringify(endpoint.body):undefined,signal:AbortSignal.timeout(timeout)});
     const bytes=(await response.arrayBuffer()).byteLength;
     return {label:endpoint.label,ms:performance.now()-started,bytes,status:response.status,expected:endpoint.expected??200};
   } catch(error) {
@@ -141,7 +141,28 @@ if (process.env.ICON_PERF_DIAGNOSTIC==='1') {
   }
   process.exit(0);
 }
-if (profile==='cash-parity') {
+if (profile==='cash-sustained') {
+  const [workers,seconds]=(planned??'20,60').split(',').map(Number);
+  assert.ok(Number.isInteger(workers)&&workers>=1&&workers<=50&&Number.isInteger(seconds)&&seconds>=30&&seconds<=300);
+  assert.ok(a.container.startsWith('supabase_db_icon-v258'));
+  const endpoint=options.find(({label})=>label==='caixa');
+  const sessions=[];
+  for(const account of ['owner','cashier']) sessions.push({owner:await session(a,account)});
+  const sessionIds=sessions.map(({owner})=>JSON.parse(Buffer.from(owner.access_token.split('.')[1],'base64url')).session_id);
+  assert.equal(new Set(sessionIds).size,sessions.length);
+  for(const auth of sessions) assert.equal((await request(a,endpoint,auth,a.origin,15000)).status,200);
+  resources();
+  const started=performance.now();
+  const deadline=started+seconds*1000;
+  const results=[];
+  await Promise.all(Array.from({length:workers},async (_,i)=>{
+    while(performance.now()<deadline) results.push(await request(a,endpoint,sessions[i%sessions.length],a.origin,15000));
+  }));
+  const duration=(performance.now()-started)/1000;
+  const successful=results.filter((result)=>result.status===result.expected);
+  console.log(JSON.stringify({profile,workers,seconds,sessions:sessions.length,duration,
+    ...metrics(results,duration),successfulP95:successful.length?metrics(successful,duration).p95:null}));
+} else if (profile==='cash-parity') {
   const bank=sql(a,"select id from booking.finance_catalog where code='bank'");
   const endpoint='/api/admin/financeiro';
   const cases=[{}, {from:saturday,to:today}, {from:saturday,to:today,account:bank},
@@ -199,7 +220,7 @@ if (profile==='cash-parity') {
   await sample('B-referencia',publicPaths,2,24,b,{},b.origin);
   await Promise.all([sample('A-carga-compartilhada',options,15,75),sample('B-sob-carga-de-A',publicPaths,2,24,b,{},b.origin)]);
 } else {
-  const levels=planned.split(',').map(Number);
+  const levels=(planned??'1,5,10,15,25,50').split(',').map(Number);
   assert.ok(levels.every(v=>[1,5,10,15,25,50].includes(v)));
   for (const level of levels) {
     const routes=profile==='cash-only'?options.filter(endpoint=>endpoint.label==='caixa'):options;

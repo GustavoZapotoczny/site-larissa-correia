@@ -21,8 +21,8 @@ Base validada `e0f7250` e snapshot `snapshot/v25-7-pre-v25-8`. As 28 migrations 
 
 | Checkpoint | Estado | Evidência ou condição |
 | --- | --- | --- |
-| A · Correções técnicas | Entregue | Resolução da avaliação geral pelo slug canônico, regressão SQL e verificação entre clínicas fictícias. [Relatório](docs/V25-8-RELATORIO.md) |
-| B · Segurança, performance e recuperação | Pendente | Revalidação bidirecional, Caixa sob carga, recuperação e revisão independente. |
+| A · Correções técnicas | Entregue | Resolução da avaliação geral pelo slug canônico, regressão SQL e isolamento dirigido em `1f48461`. [Relatório](docs/V25-8-RELATORIO.md) |
+| B · Segurança, performance e recuperação | Entregue com parecer parcial | Isolamento bidirecional e restauração da massa maior aprovados. Latência do Caixa, PITR e revisão independente seguem abertos. [Relatório](docs/V25-8-RELATORIO.md) |
 | C · Compatibilidade e homologação | Pendente | Navegadores, acessibilidade, testes físicos, perfis e aceites especializados. |
 | D · Implantação e infraestrutura | Pendente | Procedimento de provisionamento comercial e matriz de capacidade. |
 | E · Viabilidade e operação | Pendente | Custos, propostas, suporte e manutenção. |

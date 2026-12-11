@@ -17,7 +17,12 @@ key=$(realpath "$4")
 
 container=$(jq -er '.container' "$clinic_dir/clinic.json")
 clinic=$(jq -er '.clinic' "$clinic_dir/clinic.json")
-[[ $container =~ ^supabase_db_icon-v255[123]-homologacao$ && $clinic =~ ^[a-f0-9-]{36}$ ]] || usage
+[[ $clinic =~ ^[a-f0-9-]{36}$ ]] || usage
+[[ $container =~ ^supabase_db_icon-(v25[58])[123]-homologacao$ ]] || usage
+round=${BASH_REMATCH[1]}
+restore_db="icon_${round}_restore"
+initial_db="icon_${round}_c_initial"
+target_project="icon-${round}3-homologacao"
 sql() {
   docker exec -i "$container" psql -U supabase_admin -d "$1" -XqAt -v ON_ERROR_STOP=1
 }
@@ -25,7 +30,7 @@ identity_query="select id from booking.clinic_settings where test_environment"
 [[ $(sql postgres <<<"$identity_query") == "$clinic" ]] || usage
 [[ $(docker port "$container" 5432/tcp) =~ ^127\.0\.0\.1:[0-9]+$ ]] || usage
 
-gpg_private=$(mktemp -d /tmp/icon-v255-gpg.XXXXXX)
+gpg_private=$(mktemp -d /tmp/icon-recovery-gpg.XXXXXX)
 trap 'rm -rf -- "$gpg_private"' EXIT
 gpg_command=(gpg --homedir "$gpg_private" --batch --pinentry-mode loopback --passphrase-file "$key")
 cipher='clinic.pgdump.gpg'
@@ -42,25 +47,28 @@ if [[ $action == backup ]]; then
   jq -n --arg source "$clinic" --arg digest "$digest" --arg created "$(date -u +%FT%TZ)" \
     '{source:$source,sha256:$digest,created:$created}' >"$bundle/manifest.json"
 elif [[ $action == restore ]]; then
-  [[ $container == supabase_db_icon-v2553-homologacao ]] || usage
+  [[ $container == "supabase_db_$target_project" ]] || usage
   source=$(jq -er '.source' "$bundle/manifest.json")
   [[ $source =~ ^[a-f0-9-]{36}$ && $source != "$clinic" ]] || usage
   digest=$(jq -er '.sha256' "$bundle/manifest.json")
   printf '%s  %s\n' "$digest" "$bundle/$cipher" | sha256sum --check --status
   # Authenticate the encrypted stream before making any database changes.
   "${gpg_command[@]}" --decrypt "$bundle/$cipher" >/dev/null
-  [[ $(sql postgres <<<"select count(*) from pg_database where datname='icon_v255_restore'") == 0 ]] || usage
-  docker exec "$container" createdb -U supabase_admin -T template0 icon_v255_restore
-  "${gpg_command[@]}" --decrypt "$bundle/$cipher" |
-    docker exec -i "$container" pg_restore -U supabase_admin -d icon_v255_restore --exit-on-error --single-transaction
-  [[ $(sql icon_v255_restore <<<"$identity_query") == "$source" ]]
+  [[ $(sql postgres <<<"select count(*) from pg_database where datname='$restore_db'") == 0 ]] || usage
+  docker exec "$container" createdb -U supabase_admin -T template0 "$restore_db"
+  if ! "${gpg_command[@]}" --decrypt "$bundle/$cipher" |
+    docker exec -i "$container" pg_restore -U supabase_admin -d "$restore_db" --exit-on-error --single-transaction; then
+    docker exec "$container" dropdb -U supabase_admin "$restore_db"
+    exit 1
+  fi
+  [[ $(sql "$restore_db" <<<"$identity_query") == "$source" ]]
 else
-  [[ $container == supabase_db_icon-v2553-homologacao ]] || usage
+  [[ $container == "supabase_db_$target_project" ]] || usage
   source=$(jq -er '.source' "$bundle/manifest.json")
-  [[ $(sql icon_v255_restore <<<"$identity_query") == "$source" && $source != "$clinic" ]] || usage
-  [[ $(sql postgres <<<"select count(*) from pg_database where datname='icon_v255_c_initial'") == 0 ]] || usage
+  [[ $(sql "$restore_db" <<<"$identity_query") == "$source" && $source != "$clinic" ]] || usage
+  [[ $(sql postgres <<<"select count(*) from pg_database where datname='$initial_db'") == 0 ]] || usage
   # Revocation is intentional and follows the pre-activation fingerprint comparison.
-  sql icon_v255_restore <<'SQL'
+  sql "$restore_db" <<'SQL'
 begin;
 delete from auth.refresh_tokens;
 delete from auth.sessions;
@@ -68,13 +76,13 @@ delete from auth.mfa_factors;
 commit;
 SQL
   project=$(jq -er '.project' "$clinic_dir/clinic.json")
-  [[ $project == icon-v2553-homologacao ]] || usage
+  [[ $project == "$target_project" ]] || usage
   docker stop --time 5 "supabase_auth_$project" "supabase_rest_$project" >/dev/null
-  sql template1 <<'SQL'
+  sql template1 <<SQL
 alter database postgres allow_connections false;
 select pg_terminate_backend(pid) from pg_stat_activity where datname='postgres';
-alter database postgres rename to icon_v255_c_initial;
-alter database icon_v255_restore rename to postgres;
+alter database postgres rename to $initial_db;
+alter database $restore_db rename to postgres;
 SQL
   docker start "supabase_auth_$project" "supabase_rest_$project" >/dev/null
   [[ $(sql postgres <<<"$identity_query") == "$source" ]]
