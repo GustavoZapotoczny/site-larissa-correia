@@ -18,7 +18,7 @@ export default async function Layout({children}:{children:React.ReactNode}){
         alt="" width={163} height={53} unoptimized priority/></Link>
       <Link href="/portal">Portal do Paciente</Link>
     </div></header>
-    <main id="conteudo-portal" className="pt-main">{children}</main>
+    <main id="conteudo-portal" tabIndex={-1} className="pt-main">{children}</main>
     <footer className="pt-footer">ICON Smile Clinic · Portal fictício de homologação</footer>
   </div>;
 }

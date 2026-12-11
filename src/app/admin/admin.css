@@ -251,6 +251,7 @@
 .adm-month > span { text-align: center; background: var(--adm-subtle); color: var(--adm-muted); padding: 8px; font-size: .82rem; }
 .adm-month button { min-height: 80px; border: 1px solid var(--adm-border); border-left: 0; border-top: 0; display: grid; justify-items: start; align-content: start; padding: 9px; text-align: left; }
 .adm-month button[aria-current], .adm-month button:hover { background: var(--adm-gold-soft); }
+.adm-month button:focus-visible { outline-offset: -3px; }
 .adm-month button[data-outside='true'] { color: var(--adm-muted); }
 .adm-month small { color: var(--adm-accent); font-size: .73rem; }
 @media (max-width: 1020px) {
@@ -441,6 +442,7 @@
   width: min(100%, 820px); justify-self: center; padding: clamp(20px, 5vw, 54px);
   border: 1px solid #e8ddcc; border-radius: 12px; background: #fbf8f2; color: #332c25;
 }
+.adm-document-sheet :is(h2,h3) { color: inherit; }
 .adm-document-letterhead {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
   padding-bottom: 16px; margin-bottom: 22px; border-bottom: 1px solid #e8ddcc;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/home/Icon';
 import { dataPorExtenso, diaDaSemana, diasDoMes, inicioDoMes, mesDe, nomeDoMes, somarDias, somarMeses } from '@/lib/agendamento/calendar';
 import type { DateKey } from '@/lib/agendamento/types';
@@ -77,6 +77,7 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
   const [selectedView, setSelectedView] = useState<View | undefined>(initialDate ? 'dia' : undefined);
   const view = selectedView ?? preference ?? (mobile ? 'dia' : 'semana');
   const [focusDate, setFocusDate] = useState(initialDate ?? today);
+  const dayViewButton = useRef<HTMLButtonElement>(null);
   const [step, setStep] = useState(30);
   const [professional, setProfessional] = useState(profile.profissionalId ?? '');
   const [search, setSearch] = useState('');
@@ -116,6 +117,12 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
   function chooseView(value: View) {
     setSelectedView(value);
     try { localStorage.setItem(viewKey, value); } catch { /* Preferences for this tab still work. */ }
+  }
+
+  function openDay(date: DateKey) {
+    dayViewButton.current?.focus();
+    setFocusDate(date);
+    setSelectedView('dia');
   }
 
   function movePeriod(amount: number) {
@@ -177,7 +184,8 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
           <strong aria-live="polite" className="adm-period">{label}</strong>
         </div>
         <div className="adm-tools-group" role="group" aria-label="Visualização da agenda">
-          {(Object.keys(views) as View[]).map((key) => <AdminButton key={key} aria-pressed={view === key} onClick={() => chooseView(key)}>{views[key]}</AdminButton>)}
+          {(Object.keys(views) as View[]).map((key) => <AdminButton key={key} ref={key === 'dia' ? dayViewButton : undefined}
+            aria-pressed={view === key} onClick={() => chooseView(key)}>{views[key]}</AdminButton>)}
         </div>
       </div>
       <form className="adm-tools adm-filter" onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setQuery(search.trim()); }}>
@@ -212,7 +220,7 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
           {count === 0 && <AdminEmpty title={query || status ? 'Nenhum resultado' : 'Agenda vazia neste período'}
             description={query || status ? 'Tente outro termo ou limpe os filtros.' : 'Use a grade ou a navegação de datas para consultar horários.'}/>}
           {columns.length > 0 && (view === 'mes'
-            ? <MonthGrid dates={dates} date={focusDate} today={dateNow} events={shown} selectDay={(date) => { setFocusDate(date); setSelectedView('dia'); }}/>
+            ? <MonthGrid dates={dates} date={focusDate} today={dateNow} events={shown} selectDay={openDay}/>
             : <AgendaTimeline columns={columns} events={shown} occupied={occupied} windows={windows} step={step} today={dateNow} now={data.now}
               onSelect={(record) => { command.clearMessage(); setPanel({ kind: 'event', record }); setAnnouncement(''); }}
               empty={writes && permits(profile, 'agenda.create') ? (target) => startForm('create', target) : undefined}

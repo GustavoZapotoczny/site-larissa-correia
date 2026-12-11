@@ -1,6 +1,6 @@
 # V25.6 — ICON Design, UX & Accessibility Assurance
 
-**Checkpoint de interface pública.** Auditoria em andamento na branch `feature/v25-total-assurance`, com produção bloqueada.
+**Checkpoint de correções.** Auditoria em andamento na branch `feature/v25-total-assurance`, com produção bloqueada.
 
 ## Base e escopo
 
@@ -20,4 +20,16 @@
 - O atalho transferia a navegação até a âncora com o foco ainda fora do conteúdo principal. As páginas públicas tornaram o `main` programaticamente focável. Chromium confirmou Tab e Enter na Home, no catálogo e no agendamento.
 - O cabeçalho ultrapassava o viewport em 2 px a 1024 px e em 45 px a 1051 px na Home. O menu compacto passou a cobrir a faixa estreita e a navegação de desktop adjacente recebeu espaçamento mais contido. O reteste de Home, agendamento e simulador passou em 1024, 1051, 1151 e 1440 px.
 - Menu móvel com Escape e retorno de foco aprovado. A análise axe-core 4.11.1 na Home, no catálogo, no agendamento e no contato ficou sem violações reportadas no recorte. O simulador abriu uma imagem de teste e manteve a interação offline, com zero envios HTTP de fotografia. O molar voltou da apresentação estática por movimento reduzido ao modelo interativo.
-- Uma abertura do simulador em 768 px falhou durante a atualização do servidor de desenvolvimento. Reteste isolado ainda em andamento.
+- Uma abertura do simulador em 768 px falhou durante a atualização do servidor de desenvolvimento. O reteste isolado passou. O fallback com WebGL indisponível também passou.
+
+## Achados do painel e do Portal
+
+- Os atalhos no login e no perfil do Portal tinham a mesma perda de foco do site. O `main` recebeu o mesmo ajuste.
+- A primeira célula da Agenda mensal tinha o contorno cortado pelo contêiner de rolagem. O contorno passou para dentro da célula. Ao abrir um dia, o foco acompanha o controle de visão diária, que fica disponível mesmo durante o carregamento da grade.
+- A prévia de atestado atingia 1,07:1 nos títulos em tema escuro. Os títulos passaram a herdar a tinta escura do papel da prévia, preservando as cores do painel e o PDF.
+
+## Limites da execução
+
+- Chromium 156.0.8078.79 no Linux, com teclado e emulação de toque. Firefox e WebKit do Playwright tiveram HTTP 403 nos hosts de download. O Firefox ESR 153.8.0, obtido do Debian, iniciou com erro `EROFS` na inicialização do sandbox e o GeckoDriver ficou sem sessão até o limite de 42 s. WebKit local estava ausente.
+- Leitor de tela e aparelhos físicos ficaram fora do recorte disponível. O axe-core e os testes de teclado cobrem as superfícies indicadas neste relatório. O Portal usa o tema claro existente.
+- A carga, a restauração, o isolamento bidirecional e a jornada completa aproveitam os resultados da V25.5. O próximo checkpoint depende de autorização.

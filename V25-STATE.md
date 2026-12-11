@@ -11,7 +11,7 @@ V25.5 executada em instalações fictícias independentes. Base V25.4 `bf26103`,
 | V25.3 · Homologação funcional | Parcial | Jornada de 23 etapas, 12 lotes SQL e retestes Chromium aprovados. Sem reteste bidirecional naquela rodada. A V25.4 revalidou o isolamento na versão atual. Homologação humana em aberto. [Relatório](docs/V25-3-RELATORIO.md) · [Matriz](docs/V25-MATRIZ-FUNCIONAL.md) |
 | V25.4 · Integridade clínica e financeira | Entregue com parecer técnico parcial | Odontograma, PDFs, valoração de estoque, correções de lint SQL, regressões e isolamento local bidirecional. Aceites especializados e operações sem política em aberto. [Relatório](docs/V25-4-RELATORIO.md) |
 | V25.5 · Performance e recuperação | Entregue com parecer técnico parcial | Carga, ajuste do Caixa, restauração efetiva e RPO/RTO locais. Latência de pico e infraestrutura comercial abertas. [Relatório](docs/V25-5-RELATORIO.md) |
-| V25.6 · UX, acessibilidade e dispositivos | Em execução | 81 rotas inventariadas. Foco e largura do site corrigidos, com cobertura privada em andamento. [Relatório](docs/V25-6-RELATORIO.md) |
+| V25.6 · UX, acessibilidade e dispositivos | Em execução | Correções de foco, largura e contraste publicadas. Reteste das áreas privadas em andamento. [Relatório](docs/V25-6-RELATORIO.md) |
 | V25.7 · Inteligência artificial | Programado | Avaliação do adaptador local, segregação e requisitos para eventual provedor. |
 | V25.8 · Homologação humana e preparação comercial | Programado | Implantação, custos, validações humanas e especializadas, matriz de lançamento, relatório final e ZIP sanitizado. |
 
