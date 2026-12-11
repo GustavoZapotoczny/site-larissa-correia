@@ -11,13 +11,13 @@ V25.5 executada em instalações fictícias independentes. Base V25.4 `bf26103`,
 | V25.3 · Homologação funcional | Parcial | Jornada de 23 etapas, 12 lotes SQL e retestes Chromium aprovados. Sem reteste bidirecional naquela rodada. A V25.4 revalidou o isolamento na versão atual. Homologação humana em aberto. [Relatório](docs/V25-3-RELATORIO.md) · [Matriz](docs/V25-MATRIZ-FUNCIONAL.md) |
 | V25.4 · Integridade clínica e financeira | Entregue com parecer técnico parcial | Odontograma, PDFs, valoração de estoque, correções de lint SQL, regressões e isolamento local bidirecional. Aceites especializados e operações sem política em aberto. [Relatório](docs/V25-4-RELATORIO.md) |
 | V25.5 · Performance e recuperação | Entregue com parecer técnico parcial | Carga, ajuste do Caixa, restauração efetiva e RPO/RTO locais. Latência de pico e infraestrutura comercial abertas. [Relatório](docs/V25-5-RELATORIO.md) |
-| V25.6 · UX, acessibilidade e dispositivos | Aguardando autorização | Navegadores, temas, teclado, leitor de tela e distinção entre emulação e aparelhos reais. |
+| V25.6 · UX, acessibilidade e dispositivos | Em execução | Fast-forward e inventário de 81 rotas confirmados. Auditoria e testes direcionados em andamento. [Relatório](docs/V25-6-RELATORIO.md) |
 | V25.7 · Inteligência artificial | Programado | Avaliação do adaptador local, segregação e requisitos para eventual provedor. |
 | V25.8 · Homologação humana e preparação comercial | Programado | Implantação, custos, validações humanas e especializadas, matriz de lançamento, relatório final e ZIP sanitizado. |
 
 ## Retomada
 
-- A V25.6 aguarda autorização expressa. As 27 migrations anteriores permanecem intactas. A V25.5 introduziu a 28ª para a consulta de Caixa. A jornada da V25.3 foi reexecutada com sucesso, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)
+- A V25.6 parte de `39a290c`, com snapshot `snapshot/v25-5-pre-v25-6` e hashes das 28 migrations conferidos. A jornada da V25.3 foi reexecutada na V25.5, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)
 
 - Preserve a base integrada fictícia nas 24 migrations e use instâncias descartáveis para escopo adicional. A migration V25.2 foi exercitada somente nas clínicas fictícias. Use as chaves e processos separados de cada instância. [Hashes históricos](docs/v25/migrations.sha256) · [Matriz de isolamento](docs/V25-ISOLAMENTO.md)
 - Reaproveite lint, TypeScript, build, configuração, bloqueio de produção, regressões SQL direcionadas e matriz HTTP conforme revisão da versão. Use evidência da V25.3 para a jornada funcional e os cenários de exceção. [Validação V25.1](docs/v25/VALIDACAO-V25-1.md) · [Relatório V25.2](docs/V25-2-RELATORIO.md)
