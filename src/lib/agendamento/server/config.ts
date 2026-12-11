@@ -1,11 +1,13 @@
 import 'server-only';
 import { z } from 'zod';
+import { adminConfig } from '../../admin/config.ts';
 
 export type TestBookingConfig = {
   supabaseUrl: string;
   supabaseKey: string;
   origin: string;
   hmacSecret: string;
+  remoteClinic?: string;
 };
 
 type BookingMode =
@@ -44,6 +46,16 @@ const testConfig = z.object({
 }).refine(({ secretKey, legacyKey }) => !!secretKey !== !!legacyKey);
 
 export function bookingMode(): BookingMode {
+  const admin = adminConfig();
+  if (admin?.remote && process.env.BOOKING_TEST_ENABLED === 'true' && process.env.BOOKING_DEMO_ENABLED === 'false') {
+    const supabaseKey = process.env.SUPABASE_SECRET_KEY;
+    const hmacSecret = process.env.BOOKING_HMAC_SECRET;
+    if (supabaseKey && /^sb_secret_[\w-]{16,480}$/.test(supabaseKey)
+      && !process.env.SUPABASE_SERVICE_ROLE_KEY && hmacSecret && /^[0-9a-f]{64}$/i.test(hmacSecret)) {
+      return { kind: 'teste', config: { supabaseUrl: admin.url, origin: admin.origin, supabaseKey, hmacSecret, remoteClinic: admin.remote.clinic } };
+    }
+    return { kind: 'indisponivel', reason: 'configuracao' };
+  }
   if (process.env.NODE_ENV !== 'development' || process.env.APP_ENV === 'production') {
     return { kind: 'indisponivel', reason: 'fechada' };
   }
@@ -72,4 +84,9 @@ export function bookingMode(): BookingMode {
   return demo === 'true' && process.env.APP_ENV === 'development'
     ? { kind: 'demonstracao' }
     : { kind: 'indisponivel', reason: 'fechada' };
+}
+
+export function isPreviewContact(contact: { nome: string; telefone: string; email: string }) {
+  const id = /^paciente-([1-9]\d{2,5})@example\.invalid$/.exec(contact.email)?.[1];
+  return contact.nome === 'Paciente Fictício' && !!id && contact.telefone === '10' + id.padStart(8, '0');
 }

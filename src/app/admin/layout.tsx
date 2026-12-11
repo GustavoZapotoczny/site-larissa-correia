@@ -9,6 +9,9 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await portalConfig();
-  return <div className="adm-root">{children}</div>;
+  const config = await portalConfig();
+  return <div className="adm-root">
+    {config.remote && <p className="adm-notice">Homologação privada. Use somente dados fictícios.</p>}
+    {children}
+  </div>;
 }

@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { adminConfig } from '../src/lib/admin/config.ts';
+import { homologationDatabase, permitsPreviewProfile, safePreviewAuthSettings } from '../src/lib/admin/remote-preview.ts';
+import { privateEditionGrants } from '../src/lib/admin/private-grants.mjs';
+import { bookingMode, isPreviewContact } from '../src/lib/agendamento/server/config.ts';
+import { contatoSchema } from '../src/lib/agendamento/validation.ts';
+
+const ids = ['1', '2', '3', '4'].map((id) => `10000000-0000-4000-8000-00000000000${id}`);
+const valid = {
+  NODE_ENV: 'production', APP_ENV: 'homologation', VERCEL: '1', VERCEL_ENV: 'preview',
+  VERCEL_GIT_PROVIDER: 'github', VERCEL_GIT_REPO_OWNER: 'GustavoZapotoczny', VERCEL_GIT_REPO_SLUG: 'site-larissa-correia',
+  VERCEL_GIT_COMMIT_REF: 'feature/v25-total-assurance', VERCEL_BRANCH_URL: 'icon-private-example.vercel.app',
+  ICON_REMOTE_PREVIEW_ENABLED: 'true', ICON_REMOTE_PREVIEW_ORIGIN: 'https://icon-private-example.vercel.app',
+  ICON_HOMOLOGATION_OWNER_ID: ids[0], ICON_HOMOLOGATION_DENTIST_ID: ids[1],
+  ICON_HOMOLOGATION_PROFESSIONAL_ID: ids[2], ICON_HOMOLOGATION_CLINIC_ID: ids[3],
+  SUPABASE_URL: homologationDatabase, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_' + 'x'.repeat(24),
+  SUPABASE_SECRET_KEY: 'sb_secret_' + 'x'.repeat(24), BOOKING_HMAC_SECRET: 'a'.repeat(64),
+  SUPABASE_SERVICE_ROLE_KEY: undefined, BOOKING_TEST_ENABLED: 'true', BOOKING_DEMO_ENABLED: 'false',
+};
+
+function modes(patch = {}) {
+  const values = { ...valid, ...patch };
+  const previous = Object.entries(values).map(([key, value]) => {
+    const saved = process.env[key];
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+    return [key, saved];
+  });
+  try {
+    return { admin: adminConfig(), booking: bookingMode() };
+  } finally {
+    for (const [key, saved] of previous) {
+      if (saved === undefined) delete process.env[key];
+      else process.env[key] = saved;
+    }
+  }
+}
+
+test('somente o Preview Git da branch autorizada aceita o backend remoto e cookies Secure', () => {
+  const { admin, booking } = modes();
+  assert.equal(admin?.secure, true);
+  assert.equal(admin?.origin, valid.ICON_REMOTE_PREVIEW_ORIGIN);
+  assert.equal(booking.config.remoteClinic, ids[3]);
+  for (const invalid of [
+    { APP_ENV: 'production' }, { APP_ENV: 'test' }, { VERCEL_ENV: 'production' },
+    { VERCEL: undefined }, { ICON_REMOTE_PREVIEW_ENABLED: undefined },
+    { VERCEL_GIT_COMMIT_REF: 'main' }, { VERCEL_GIT_REPO_OWNER: 'other' },
+    { VERCEL_GIT_REPO_SLUG: 'other' }, { VERCEL_GIT_PROVIDER: 'gitlab' },
+    { ICON_REMOTE_PREVIEW_ORIGIN: 'http://icon-private-example.vercel.app' },
+    { VERCEL_BRANCH_URL: 'icon-private-example.vercel.app.evil.invalid' },
+    { SUPABASE_URL: 'https://different.supabase.co' }, { ICON_HOMOLOGATION_CLINIC_ID: '' },
+    { ICON_HOMOLOGATION_DENTIST_ID: ids[0] }, { ICON_HOMOLOGATION_OWNER_ID: 'inválido' },
+  ]) {
+    assert.equal(modes(invalid).admin, null);
+    assert.equal(modes(invalid).booking.kind, 'indisponivel');
+  }
+});
+
+test('agendamento exige opt-in próprio e chaves distintas por finalidade', () => {
+  for (const invalid of [
+    { BOOKING_TEST_ENABLED: 'false' }, { BOOKING_DEMO_ENABLED: 'true' },
+    { SUPABASE_SECRET_KEY: undefined }, { BOOKING_HMAC_SECRET: 'curto' },
+    { SUPABASE_SECRET_KEY: valid.SUPABASE_PUBLISHABLE_KEY }, { SUPABASE_SERVICE_ROLE_KEY: 'legacy' },
+  ]) assert.equal(modes(invalid).booking.kind, 'indisponivel');
+});
+
+test('perfis remotos recusam outra identidade, outro escopo e privilégios fora da edição', () => {
+  assert.equal(privateEditionGrants.owner.length, 36);
+  assert.equal(privateEditionGrants.dentist.length, 15);
+  const config = modes().admin.remote;
+  const owner = { estado: 'autorizado', perfil: 'administrador', profissionalId: null, permissoes: ['finance.read'] };
+  const dentist = { estado: 'autorizado', perfil: 'dentista', profissionalId: ids[2], permissoes: ['clinical.read'] };
+  assert.equal(permitsPreviewProfile(config, ids[0], owner), true);
+  assert.equal(permitsPreviewProfile(config, ids[1], dentist), true);
+  assert.equal(permitsPreviewProfile(config, ids[3], owner), false);
+  assert.equal(permitsPreviewProfile(config, ids[1], owner), false);
+  assert.equal(permitsPreviewProfile(config, ids[1], { ...dentist, profissionalId: ids[3] }), false);
+  for (const grant of ['documents.clinical', 'inventory.read', 'portal.publish', 'lab.read', 'crm.read',
+    'controller.read', 'bi.read', 'intelligence.read', 'waiting.read']) {
+    assert.equal(permitsPreviewProfile(config, ids[0], { ...owner, permissoes: [grant] }), false, grant);
+  }
+});
+
+test('agendamento remoto aceita somente o formato da fixture fictícia', () => {
+  const fixture = contatoSchema.parse({ nome: 'Paciente Fictício', telefone: '(10) 0000-0123',
+    email: 'paciente-123@example.invalid', ciente: true });
+  assert.equal(isPreviewContact(fixture), true);
+  for (const invalid of [{ nome: 'Nome Real' }, { email: 'paciente-123@example.com' }, { telefone: '1100000123' }]) {
+    assert.equal(isPreviewContact({ ...fixture, ...invalid }), false);
+  }
+});
+
+test('o login de Preview depende do cadastro público e anônimo fechados no Auth', () => {
+  const valid = { disable_signup: true, external: { email: true, anonymous_users: false } };
+  assert.equal(safePreviewAuthSettings(valid), true);
+  assert.equal(safePreviewAuthSettings({ ...valid, disable_signup: false }), false);
+  assert.equal(safePreviewAuthSettings({ ...valid, external: { email: true, anonymous_users: true } }), false);
+  assert.equal(safePreviewAuthSettings({ ...valid, external: { email: true } }), false);
+});

@@ -39,6 +39,7 @@ A preparação para uso exclusivo da Dra. Larissa Correia parte de `e934270`, pr
 | C · Infraestrutura e segurança | Instruções e custos registrados. Backup AES-256 restaurado na segunda instalação fictícia, com 105 verificações e controles privados coincidentes. Aceite no destino em aberto. [Infraestrutura](docs/V25-9-INFRAESTRUTURA.md) |
 | D · Homologação prática | Bancada fictícia em loopback, roteiro de um dia, teste Chromium em duas larguras e fichas por aparelho preparados. Acesso compartilhado, aparelhos físicos e aceites humanos pendentes. [Homologação](docs/V25-9-HOMOLOGACAO.md) |
 | E · Decisão de implantação | Matriz, manual e checklist entregues. Parecer restrito à preparação da homologação fictícia. Uso real depende de destino, aceites, validação operacional e autorização específica. [Decisão](docs/V25-9-LIBERACAO.md) |
+| F · Homologação remota | Candidato de Preview privado, auditoria SQL e roteiro de publicação preparados. A comprovação no Supabase remoto, acesso Vercel dos dois avaliadores e MFA individual permanecem pendentes. [Checkpoint F](docs/V25-9-HOMOLOGACAO-REMOTA.md) |
 
 ## Retomada
 

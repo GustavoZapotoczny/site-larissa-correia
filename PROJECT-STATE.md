@@ -4,6 +4,8 @@ Atualizado em 11 de dezembro de 2026. **V25.9 — ICON Private Edition**, em pre
 
 A edição privada tem uma bancada fictícia local e uma restauração cifrada comprovada em instância separada. A matriz final exige infraestrutura definitiva, homologação com Larissa e autorização expressa antes de uso real. [Decisão da V25.9](docs/V25-9-LIBERACAO.md)
 
+O checkpoint F prepara um Preview Git privado para homologação com o Supabase fictício designado. A publicação, a auditoria no destino, o acesso dos dois avaliadores e o MFA individual seguem pendentes. [Homologação remota](docs/V25-9-HOMOLOGACAO-REMOTA.md)
+
 ## Referências de recuperação
 
 - Base `e0f7250` da V25.7 preservada em `snapshot/v25-7-pre-v25-8`. A V25.8 encerra em `snapshot/v25-8-final`. As 28 migrations históricas permanecem intactas e a migration 29 corrige a seleção da avaliação geral no Copilot. [Estado da V25](V25-STATE.md)

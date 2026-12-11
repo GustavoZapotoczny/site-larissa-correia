@@ -13,7 +13,8 @@ const refreshName='icon_patient_refresh';
 
 export function patientConfig(){
   if(process.env.PATIENT_TEST_ENABLED!=='true')return null;
-  return adminConfig();
+  const config = adminConfig();
+  return config?.remote ? null : config;
 }
 export function allowRequest(request:Request,config:AdminConfig){
   return request.headers.get('host')===config.host&&request.headers.get('origin')===config.origin

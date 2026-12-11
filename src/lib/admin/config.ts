@@ -1,4 +1,5 @@
 import 'server-only';
+import { homologationDatabase, remotePreview } from './remote-preview.ts';
 
 export function localOrigin(value: string | undefined) {
   if (!value) return null;
@@ -15,12 +16,15 @@ export function localOrigin(value: string | undefined) {
 }
 
 export function adminConfig() {
+  const publishable = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!publishable || !/^sb_publishable_[\w-]{16,150}$/.test(publishable)) return null;
+  const remote = remotePreview();
+  if (remote) return { origin: remote.origin, host: remote.host, url: homologationDatabase, publishable, secure: true, remote };
   if (process.env.NODE_ENV !== 'development' || process.env.APP_ENV !== 'test' || process.env.ADMIN_TEST_ENABLED !== 'true') return null;
   const origin = localOrigin(process.env.NEXT_PUBLIC_SITE_URL);
   const url = localOrigin(process.env.SUPABASE_URL);
-  const publishable = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!origin || !url || !publishable || !/^sb_publishable_[\w-]{16,150}$/.test(publishable)) return null;
-  return { origin, host: new URL(origin).host, url, publishable, secure: origin.startsWith('https:') };
+  if (!origin || !url) return null;
+  return { origin, host: new URL(origin).host, url, publishable, secure: origin.startsWith('https:'), remote: null };
 }
 
 export type AdminConfig = NonNullable<ReturnType<typeof adminConfig>>;

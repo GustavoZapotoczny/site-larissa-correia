@@ -9,6 +9,7 @@ import { clinica } from '@/content/clinica';
 import { agendaHref, contatoAvaliacaoHref, formularioAgendaHref } from '@/content/tratamento-links';
 import { tratamentos } from '@/content/tratamentos';
 import { hojePaulista } from '@/lib/agendamento/calendar';
+import { requireAdmin } from '@/lib/admin/session';
 import { FalhaAgenda } from '@/lib/agendamento/protocolo-api';
 import { bookingMode } from '@/lib/agendamento/server/config';
 import { consultarCatalogo, limitar } from '@/lib/agendamento/server/database';
@@ -70,7 +71,8 @@ async function BookingFlow({ searchParams, mode }: Props & { mode: BookingMode }
     return <BookingDemo key={`${tema ?? ''}/${cenarioValidado ?? ''}`} hoje={hojePaulista()} motivos={motivos}
       motivoInicial={tema ?? ''} cenario={cenarioValidado}/>;
   }
-  if (process.env.NODE_ENV !== 'development' || mode.kind !== 'teste') return <Unavailable mensagem="O envio online está indisponível."/>;
+  if (mode.kind !== 'teste') return <Unavailable mensagem="O envio online está indisponível."/>;
+  if (mode.config.remoteClinic) await requireAdmin();
 
   try {
     await limitar(mode.config, 'catalog');
@@ -82,6 +84,10 @@ async function BookingFlow({ searchParams, mode }: Props & { mode: BookingMode }
     const motivo = indicado || (outros ? outros.id : '');
     const { BookingTest } = await import('@/components/agendamento/BookingTest');
     return <>
+      {mode.config.remoteClinic && <p className="frame agenda-status-note">
+        Use apenas dados fictícios. Exemplo para o ensaio, com nome Paciente Fictício, e-mail paciente-123@example.invalid
+        e telefone (10) 0000-0123.
+      </p>}
       {semAgendaPropria && <p className="frame agenda-status-note" role="status">
         Motivo selecionado · {semAgendaPropria}. {outros
           ? 'Nesta agenda de testes, a avaliação usa a opção Outros cuidados.'

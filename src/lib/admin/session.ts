@@ -6,6 +6,7 @@ import { cache } from 'react';
 import type { Database } from '@/lib/agendamento/server/database.types';
 import { adminConfig, type AdminConfig } from './config';
 import { adminContextSchema, permits, type AdminProfile, type Permission } from './permissions';
+import { permitsPreviewProfile } from './remote-preview';
 
 const accessCookie = 'icon_admin_access';
 const refreshCookie = 'icon_admin_refresh';
@@ -55,12 +56,16 @@ export async function portalConfig() {
   return config;
 }
 
-export async function readAdminContext(config: AdminConfig, token: string) {
+export async function readAdminContext(config: AdminConfig, token: string, userId: string) {
+  if (config.remote && userId !== config.remote.owner && userId !== config.remote.dentist) return { kind: 'negado' } as const;
   const { data, error } = await authClient(config, token).rpc('admin_context');
   if (error) return { kind: 'erro' } as const;
   if (data === null) return { kind: 'negado' } as const;
   const result = adminContextSchema.safeParse(data);
   if (!result.success) return { kind: 'erro' } as const;
+  if (config.remote && result.data.estado === 'autorizado' && !permitsPreviewProfile(config.remote, userId, result.data)) {
+    return { kind: 'negado' } as const;
+  }
   return { kind: 'ok', context: result.data } as const;
 }
 
@@ -78,7 +83,7 @@ export const getAccess = cache(async (): Promise<Access> => {
     const { data: { user }, error } = await authClient(config).auth.getUser(tokens.access_token);
     if (error) return { kind: [400, 401, 403].includes(error.status ?? 0) ? 'expirado' : 'erro' };
     if (!user) return { kind: 'expirado' };
-    const decision = await readAdminContext(config, tokens.access_token);
+    const decision = await readAdminContext(config, tokens.access_token, user.id);
     if (decision.kind !== 'ok') return decision;
     if (decision.context.estado === 'mfa') return { kind: 'mfa', user, config };
     return { kind: 'autorizado', profile: decision.context, user, config, token: tokens.access_token };

@@ -3,6 +3,7 @@ import { adminConfig } from '@/lib/admin/config';
 import { adminError, adminJson, readAdminBody } from '@/lib/admin/http';
 import { authClient, clearSession, getAccess, readAdminContext, saveSession, sessionTokens } from '@/lib/admin/session';
 import { revokeAdminSession } from '@/lib/admin/logout';
+import { safePreviewAuthSettings } from '@/lib/admin/remote-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,10 +30,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     if (action === 'login') {
       const payload = await readAdminBody(request, loginSchema);
       if (!payload) return adminError(400, 'Confira o e-mail e a senha informados.');
+      if (config.remote) {
+        const settings = await fetch(config.url + '/auth/v1/settings', {
+          headers: { apikey: config.publishable }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000),
+        });
+        if (!settings.ok || !safePreviewAuthSettings(await settings.json())) {
+          return adminError(503, 'A configuração de autenticação da homologação está indisponível.');
+        }
+      }
       const client = authClient(config);
       const { data, error } = await client.auth.signInWithPassword(payload);
-      if (error || !data.session) return authError(error?.status) ?? adminError(401, 'E-mail ou senha inválidos.');
-      const decision = await readAdminContext(config, data.session.access_token);
+      if (error || !data.session || !data.user) return authError(error?.status) ?? adminError(401, 'E-mail ou senha inválidos.');
+      const decision = await readAdminContext(config, data.session.access_token, data.user.id);
       if (decision.kind !== 'ok') {
         await client.auth.signOut({ scope: 'local' });
         await clearSession(config);
@@ -91,7 +100,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     }
     const { data, error } = await client.auth.mfa.challengeAndVerify({ factorId: payload.factor, code: payload.code });
     if (error || !data) return authError(error?.status) ?? adminError(422, 'Código inválido ou expirado. Use um código atual do autenticador.');
-    const decision = await readAdminContext(config, data.access_token);
+    const decision = await readAdminContext(config, data.access_token, access.user.id);
     if (decision.kind !== 'ok' || decision.context.estado !== 'autorizado') {
       await clearSession(config);
       return adminError(403, 'Não foi possível autorizar esta sessão. Entre novamente.');

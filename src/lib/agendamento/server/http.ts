@@ -4,6 +4,7 @@ import { avisoSchema, diaSchema, FalhaAgenda, instanteSchema, slugSchema } from 
 import { contatoSchema } from '../validation';
 import { bookingMode, type TestBookingConfig } from './config';
 import { limitar } from './database';
+import { getAccess } from '../../admin/session';
 
 const maxBytes = 4096;
 const baseHeaders = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -84,6 +85,10 @@ export async function bookingResponse(
     if ((request.method === 'POST' || origin !== null) && origin !== mode.config.origin
       || ['cross-site', 'same-site'].includes(request.headers.get('sec-fetch-site') ?? '')) {
       throw new FalhaAgenda('origem_invalida');
+    }
+    if (mode.config.remoteClinic && (await getAccess()).kind !== 'autorizado') {
+      return Response.json({ erro: 'acesso_indisponivel', mensagem: 'Entre com MFA para testar o agendamento.' },
+        { headers: baseHeaders, status: 403 });
     }
     await limitar(mode.config, scope);
     return Response.json(await handle(mode.config), { headers: baseHeaders });

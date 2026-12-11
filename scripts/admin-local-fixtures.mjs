@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { privateEditionGrants } from '../src/lib/admin/private-grants.mjs';
+
+export { privateEditionGrants };
 
 const isolatedContainer = process.env.ICON_QA_DB_CONTAINER;
 if (isolatedContainer) assert.match(isolatedContainer, /^supabase_db_icon-v\d+-homologacao$/);
@@ -33,14 +36,6 @@ const controller = ['controller.read','controller.classify','controller.reconcil
 const inventory = ['inventory.read','inventory.manage','inventory.purchase','inventory.receive',
   'inventory.consume','inventory.adjust','inventory.payable'];
 const labOperations = ['lab.read','lab.manage','lab.operate','lab.receive','lab.inspect','lab.finance','lab.schedule'];
-export const privateEditionGrants = {
-  owner: ['admin.access', 'admin.audit', 'agenda.read', ...agendaOperations,
-    ...receptionReads, ...receptionWrites, 'reception.correct', 'requests.read', ...patientGrants,
-    'procedures.write', 'budgets.read', 'budgets.write', 'budgets.decide', 'budgets.cancel', ...finance],
-  dentist: ['admin.access', 'agenda.read', ...receptionReads, 'reception.start', 'reception.finish',
-    'patients.read', 'clinical.read', 'clinical.create', 'clinical.draft.edit', 'clinical.finalize',
-    'clinical.addendum', 'plans.read', 'plans.write', 'budgets.read', 'budgets.write'],
-};
 const scope = {
   'private-owner': ['proprietario', null, privateEditionGrants.owner],
   'private-dentist': ['profissional', profA, privateEditionGrants.dentist],

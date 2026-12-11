@@ -45,6 +45,10 @@ async function consultar(call: (signal: AbortSignal) => PromiseLike<RpcResult>) 
 }
 
 export async function limitar(config: TestBookingConfig, scope: RateScope) {
+  if (config.remoteClinic) {
+    const clinic = await consultar((signal) => api(config).rpc('clinic_instance').abortSignal(signal));
+    if (clinic !== config.remoteClinic) throw new FalhaAgenda('configuracao_incompleta');
+  }
   // The test deployment shares a bucket. Never trust a client-supplied forwarding header.
   const subject = digest(config, 'rate', config.origin);
   const allowed = await consultar((signal) => api(config).rpc('consume_rate_limit', {
