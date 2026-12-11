@@ -22,8 +22,8 @@ Base validada `e0f7250` e snapshot `snapshot/v25-7-pre-v25-8`. As 28 migrations 
 | Checkpoint | Estado | Evidência ou condição |
 | --- | --- | --- |
 | A · Correções técnicas | Entregue | Resolução da avaliação geral pelo slug canônico, regressão SQL e isolamento dirigido em `1f48461`. [Relatório](docs/V25-8-RELATORIO.md) |
-| B · Segurança, performance e recuperação | Entregue com parecer parcial | Isolamento bidirecional e restauração da massa maior aprovados. Latência do Caixa, PITR e revisão independente seguem abertos. [Relatório](docs/V25-8-RELATORIO.md) |
-| C · Compatibilidade e homologação | Pendente | Navegadores, acessibilidade, testes físicos, perfis e aceites especializados. |
+| B · Segurança, performance e recuperação | Entregue com parecer parcial | Isolamento bidirecional e restauração da massa maior aprovados em `4fb7db6`. Latência do Caixa, PITR e revisão independente seguem abertos. [Relatório](docs/V25-8-RELATORIO.md) |
+| C · Compatibilidade e homologação | Entregue com parecer parcial | Chromium dirigido aprovado. Firefox, WebKit, aparelhos, leitores de tela e aceites especializados continuam em aberto. [Homologação humana](docs/V25-HOMOLOGACAO-HUMANA.md) |
 | D · Implantação e infraestrutura | Pendente | Procedimento de provisionamento comercial e matriz de capacidade. |
 | E · Viabilidade e operação | Pendente | Custos, propostas, suporte e manutenção. |
 | F · Consolidação e pacote | Pendente | Matriz de aprovação, parecer final, pacote sanitizado e snapshot de encerramento. |

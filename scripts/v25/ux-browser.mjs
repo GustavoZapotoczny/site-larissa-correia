@@ -146,7 +146,7 @@ async function browsePublic(context) {
 
 async function responsive(context) {
   const page = await screen(context);
-  for (const [width, height] of [[390, 844], [768, 1024], [1024, 900], [1051, 900], [1151, 900], [1440, 900]]) {
+  for (const [width, height] of [[320, 800], [390, 844], [768, 1024], [1024, 900], [1051, 900], [1151, 900], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     for (const route of ['/', '/agendamento', '/simulador']) await check(`${route} em ${width}px`, async () => {
       await open(page, route);
@@ -261,8 +261,12 @@ async function media(context) {
 }
 
 function qa() {
-  assert.equal(container, 'supabase_db_icon-v2511-homologacao', 'Use a clínica fictícia A');
-  assert.equal(sql("select count(*) || ':' || max(version) from supabase_migrations.schema_migrations"), '28:20261211000200');
+  const installations = {
+    'supabase_db_icon-v2511-homologacao': '28:20261211000200',
+    'supabase_db_icon-v2581-homologacao': '29:20261211000300',
+  };
+  assert.ok(Object.hasOwn(installations, container), 'Use a clínica fictícia A');
+  assert.equal(sql("select count(*) || ':' || max(version) from supabase_migrations.schema_migrations"), installations[container]);
   return localSupabase();
 }
 function totp(secret) {
@@ -592,6 +596,24 @@ try {
   if (run('public')) { await browsePublic(publicContext); await mobileMenu(publicContext); }
   if (run('layout')) await responsive(publicContext);
   if (run('booking')) await bookingKeyboard(publicContext);
+  if (groups.has('controls')) {
+    await mobileMenu(publicContext);
+    const page = await screen(publicContext, { width: 390, height: 844 });
+    for (const path of ['/', '/agendamento']) {
+      await check(`atalho de foco ${path}`, async () => {
+        await open(page, path);
+        await focusSkip(page, 'conteudo');
+        await axe(page, path);
+      });
+    }
+    await page.close();
+    const owner = await admin(qa(), 'administrador');
+    const agenda = await screen(owner.context);
+    await monthly(agenda);
+    await axe(agenda, 'Agenda Pro');
+    await owner.context.close();
+    await owner.challenge.close();
+  }
   if (run('media')) await media(publicContext);
   if (run('private')) await check('execução do painel e Portal', browsePrivate);
   if (groups.has('portal') && !groups.has('private')) await check('execução independente do Portal', async () => {
