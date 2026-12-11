@@ -1,9 +1,10 @@
 # ICON Management — estado do projeto
 
-Atualizado em 11 de dezembro de 2026. **V25.6 — ICON Design, UX & Accessibility Assurance**, com correções de foco, largura e contraste verificadas no Chromium. A homologação permanece parcial pelas limitações de navegador, leitor de tela e aparelhos físicos. A produção segue bloqueada. [Relatório V25.6](docs/V25-6-RELATORIO.md)
+Atualizado em 11 de dezembro de 2026. **V25.7 — ICON AI Governance & Assurance**, com auditoria dos indicadores e controles do Copilot local. A homologação permanece parcial. A produção segue bloqueada. [Relatório V25.7](docs/V25-7-RELATORIO.md)
 
 ## Referências de recuperação
 
+- Base da V25.7 `a61028d`, preservada pelo snapshot `snapshot/v25-6-pre-v25-7` na branch `feature/v25-total-assurance`. As 28 migrations mantiveram seus hashes. [Estado da V25](V25-STATE.md)
 - Base V25.6 `39a290c`, preservada pelo snapshot `snapshot/v25-5-pre-v25-6` na branch `feature/v25-total-assurance`. [Estado da V25](V25-STATE.md)
 - Base da V25.3 `b7353dd`, preservada em `snapshot/v25-2-pre-v25-3` na branch `feature/v25-total-assurance`. [Jornada integrada](docs/V25-JORNADA-INTEGRADA.md) · [Matriz](docs/V25-MATRIZ-FUNCIONAL.md)
 
@@ -123,4 +124,4 @@ Foram preservadas as 27 migrations anteriores. A V25.5 acrescentou a agregação
 
 ## Próxima etapa
 
-Conservar as evidências da V25.6 e as pendências de homologação. A V25.7 depende de autorização expressa. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+Conservar as evidências da V25.6 e V25.7. A V25.8 depende de autorização expressa. Permanecem pendentes as verificações com Firefox, WebKit, leitores de tela e aparelhos físicos. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

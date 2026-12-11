@@ -35,6 +35,8 @@ Este registro conserva os itens identificados no plano inicial, nos relatórios 
 - V25.5. Carga progressiva, continuidade, backups e restauração. Medir RPO, RTO, recurso, latência e integridade conforme ambiente, dados e configuração de cada ensaio.
 - V25.6. Auditoria visual, navegadores, temas, teclado, contraste, leitor de tela, acessibilidade e aparelhos físicos. Manter identidade Quiet Luxury.
 - V25.7 e V25.8. Governança de IA, revisão independente, roteiro humano e revisões odontológica, contábil, jurídica e de privacidade. Implantação por clínica, marca, domínio, papéis, migração, treinamento, custos, atualizações, suporte, recuperação, encerramento, portabilidade e resposta a incidentes. A autorização de uso real e lançamento pertence ao proprietário. [Roadmap](../../ROADMAP-ICON-MANAGEMENT.md)
+- V25.7. Revalidar o Copilot com duas instalações e corrigir a seleção da avaliação geral na RPC em uma alteração incremental autorizada. A documentação de integração externa permanece como preparação. [Relatório](../V25-7-RELATORIO.md) · [Provedor externo](../V25-7-PROVEDOR-EXTERNO.md)
+- V25.8. Executar os ensaios pendentes de Firefox, WebKit, leitores de tela e aparelhos físicos com evidências próprias. [Relatório V25.6](../V25-6-RELATORIO.md)
 
 ## Execução da V25.3
 

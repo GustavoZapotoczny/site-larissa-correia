@@ -117,4 +117,6 @@ A V25.4 acrescentou regressões clínicas e financeiras, cálculos independentes
 
 A V25.5 mediu carga em três massas, reexecutou a jornada integrada, ajustou o Caixa e restaurou uma clínica fictícia em instalação separada. Permanecem em aberto capacidade de pico e recuperação comercial. [Relatório V25.5](docs/V25-5-RELATORIO.md)
 
-A V25.6 auditou as 81 rotas e corrigiu foco, largura e contraste com retestes no Chromium. A homologação com outros navegadores, leitor de tela e dispositivos físicos continua pendente. A V25.7 depende de autorização expressa. [Relatório V25.6](docs/V25-6-RELATORIO.md)
+A V25.6 auditou as 81 rotas e corrigiu foco, largura e contraste com retestes no Chromium. A homologação com Firefox, WebKit, leitores de tela e dispositivos físicos continua pendente para a V25.8. [Relatório V25.6](docs/V25-6-RELATORIO.md)
+
+A V25.7 auditou os cálculos e as permissões do Copilot local, corrigiu a interpretação ambígua e documentou requisitos de privacidade, operação e custo para eventual integração externa. A V25.8 depende de autorização expressa. [Relatório V25.7](docs/V25-7-RELATORIO.md) · [Provedor externo](docs/V25-7-PROVEDOR-EXTERNO.md)
