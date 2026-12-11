@@ -22,3 +22,7 @@ O ensaio dirigido `scripts/v25/private-edition.mjs` confirmou AAL1 recusado, MFA
 ## C · Infraestrutura e segurança
 
 O ensaio de recuperação da edição privada restaurou um backup cifrado em segunda instância isolada. As 105 verificações de impressão e os três controles privados de esquema coincidiram. O roteiro inclui custos, firewall, TLS, cofre, MFA, auditoria, alerta, atualização, rollback e aceite de recuperação no destino. [Infraestrutura e comprovação](V25-9-INFRAESTRUTURA.md)
+
+## D · Homologação prática
+
+A instância de homologação da edição privada foi preparada com duas contas de teste, site, agendamento e painel em loopback. Home, login e agendamento responderam no Chromium emulado a 390 e 768 px. O roteiro cobre cadastro, consulta e conferência diária do Caixa com dados fictícios. O proprietário e a dentista precisam de um destino compartilhado aprovado para executar o roteiro em seus próprios dispositivos. [Acesso, roteiro e fichas](V25-9-HOMOLOGACAO.md)
