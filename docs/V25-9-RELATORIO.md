@@ -26,3 +26,7 @@ O ensaio de recuperação da edição privada restaurou um backup cifrado em seg
 ## D · Homologação prática
 
 A instância de homologação da edição privada foi preparada com duas contas de teste, site, agendamento e painel em loopback. Home, login e agendamento responderam no Chromium emulado a 390 e 768 px. O roteiro cobre cadastro, consulta e conferência diária do Caixa com dados fictícios. O proprietário e a dentista precisam de um destino compartilhado aprovado para executar o roteiro em seus próprios dispositivos. [Acesso, roteiro e fichas](V25-9-HOMOLOGACAO.md)
+
+## E · Decisão
+
+O parecer permite preparar e executar a homologação fictícia. O uso real permanece bloqueado até que o destino definitivo, o acesso individual, o backup e a recuperação no destino, os aceites humanos e profissionais e a capacidade para o fluxo previsto sejam comprovados. O método atual da clínica segue como registro oficial e contingência. [Matriz, checklist e manual rápido](V25-9-LIBERACAO.md)
