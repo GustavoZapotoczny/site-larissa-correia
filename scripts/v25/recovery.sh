@@ -18,7 +18,7 @@ key=$(realpath "$4")
 container=$(jq -er '.container' "$clinic_dir/clinic.json")
 clinic=$(jq -er '.clinic' "$clinic_dir/clinic.json")
 [[ $clinic =~ ^[a-f0-9-]{36}$ ]] || usage
-[[ $container =~ ^supabase_db_icon-(v25[58])[123]-homologacao$ ]] || usage
+[[ $container =~ ^supabase_db_icon-(v25[589])[123]-homologacao$ ]] || usage
 round=${BASH_REMATCH[1]}
 restore_db="icon_${round}_restore"
 initial_db="icon_${round}_c_initial"
@@ -63,7 +63,7 @@ elif [[ $action == restore ]]; then
   fi
   [[ $(sql "$restore_db" <<<"$identity_query") == "$source" ]]
 else
-  [[ $container == "supabase_db_$target_project" ]] || usage
+  [[ $round != v259 && $container == "supabase_db_$target_project" ]] || usage
   source=$(jq -er '.source' "$bundle/manifest.json")
   [[ $(sql "$restore_db" <<<"$identity_query") == "$source" && $source != "$clinic" ]] || usage
   [[ $(sql postgres <<<"select count(*) from pg_database where datname='$initial_db'") == 0 ]] || usage

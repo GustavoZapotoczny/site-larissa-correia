@@ -18,3 +18,7 @@ O provisionamento `ICON_CLINIC_ROUND=v259 node scripts/provision-clinic-local.mj
 O PostgreSQL limita o perfil, o escopo profissional e as concessões na instalação fictícia. Cada perfil admite uma conta ativa. O Portal fica sem vínculos habilitáveis. A API e a navegação usam as concessões efetivas de cada sessão AAL2. Documentos Clínicos, Lista de Espera, Controladoria, Estoque, Laboratório, CRM, Indicadores, Copilot e Portal não recebem concessões privadas. A aprovação de orçamentos passa pelo perfil administrativo. Os dois perfis permitem separar funções para uso individual sem ampliar um papel clínico ou financeiro.
 
 O ensaio dirigido `scripts/v25/private-edition.mjs` confirmou AAL1 recusado, MFA AAL2 nos dois perfis, menus, Caixa, contas a pagar e receber e oito módulos recusados na API e nas RPCs. Os três links de tratamento e simulador preservaram o motivo no agendamento. Os fatores de teste foram removidos após a verificação. A base histórica e as migrations existentes ficam fora do provisionamento. As contas em `conta.json` e `dentista.json` são exclusivamente fictícias. A ativação real segue sujeita aos requisitos do checkpoint E.
+
+## C · Infraestrutura e segurança
+
+O ensaio de recuperação da edição privada restaurou um backup cifrado em segunda instância isolada. As 105 verificações de impressão e os três controles privados de esquema coincidiram. O roteiro inclui custos, firewall, TLS, cofre, MFA, auditoria, alerta, atualização, rollback e aceite de recuperação no destino. [Infraestrutura e comprovação](V25-9-INFRAESTRUTURA.md)

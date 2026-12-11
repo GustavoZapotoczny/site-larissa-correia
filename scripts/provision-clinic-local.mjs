@@ -28,6 +28,7 @@ const rounds = {
   v259: {
     a: { project: 'icon-v2591-homologacao', api: 54451, db: 54452, shadow: 54450, host: '127.0.0.1', port: 3671 },
     private: { project: 'icon-v2592-homologacao', api: 54461, db: 54462, shadow: 54460, host: '127.0.0.1', port: 3674 },
+    c: { project: 'icon-v2593-homologacao', api: 54471, db: 54472, shadow: 54470, host: '127.0.0.1', port: 3675 },
   },
 };
 const options = rounds[process.env.ICON_CLINIC_ROUND ?? 'v252'];
