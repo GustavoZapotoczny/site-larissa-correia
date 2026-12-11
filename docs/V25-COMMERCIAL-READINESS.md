@@ -14,3 +14,15 @@
 | Privacidade, contrato, escopo, custos e critérios de lançamento | Dependem de revisão e decisão expressa | Proprietário, jurídico, privacidade e contabilidade |
 
 [Implantação comercial](V25-IMPLANTACAO-COMERCIAL.md) · [Homologação humana](V25-HOMOLOGACAO-HUMANA.md)
+
+## Minuta de escopo comercial
+
+**Minuta sujeita à revisão jurídica, contábil e de privacidade.** A proposta pode descrever implantação da instância, configuração de usuários, orientação inicial, atualização e suporte segundo contrato. Migração, treinamento adicional, custódia externa, retenção e portabilidade dependem de escopo, autorização, preço e condições expressas. Contrato deverá identificar responsáveis, janela e limites de atendimento, SLA após homologação, política de segurança e privacidade, encerramento e exportação.
+
+| Situação | Funcionalidade |
+| --- | --- |
+| Disponível em homologação fictícia | Website, catálogo, simulação ilustrativa, Agenda, Recepção, cadastro, prontuário, documentos, orçamento, Financeiro, Controladoria, Estoque, Laboratório, CRM, BI e Portal, com papéis e permissões próprios. |
+| Restrita | Copilot determinístico local. Acesso e autenticação em loopback. Documentos para revisão clínica e jurídica. Caixa sem SLA comercial. CRM com planejamento interno de campanhas e sem envio externo ativo. |
+| Futura e sujeita a autorização | Armazenamento clínico externo, comunicações, pagamentos integrados, assinatura eletrônica homologada para o uso aplicável, IA generativa externa, produção e ofertas comerciais. |
+
+A implantação e as mensalidades propostas são cenários preliminares. [Custos operacionais](V25-CUSTOS-OPERACIONAIS.md) · [Suporte e manutenção](V25-SUPORTE-E-MANUTENCAO.md)

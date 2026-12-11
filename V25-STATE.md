@@ -24,8 +24,8 @@ Base validada `e0f7250` e snapshot `snapshot/v25-7-pre-v25-8`. As 28 migrations 
 | A · Correções técnicas | Entregue | Resolução da avaliação geral pelo slug canônico, regressão SQL e isolamento dirigido em `1f48461`. [Relatório](docs/V25-8-RELATORIO.md) |
 | B · Segurança, performance e recuperação | Entregue com parecer parcial | Isolamento bidirecional e restauração da massa maior aprovados em `4fb7db6`. Latência do Caixa, PITR e revisão independente seguem abertos. [Relatório](docs/V25-8-RELATORIO.md) |
 | C · Compatibilidade e homologação | Entregue com parecer parcial | Chromium dirigido aprovado em `8d5373d`. Firefox, WebKit, aparelhos, leitores de tela e aceites especializados continuam em aberto. [Homologação humana](docs/V25-HOMOLOGACAO-HUMANA.md) |
-| D · Implantação e infraestrutura | Documentado, homologação de destino pendente | Procedimento e matriz para 1 a 100 clínicas. [Implantação](docs/V25-IMPLANTACAO-COMERCIAL.md) |
-| E · Viabilidade e operação | Pendente | Custos, propostas, suporte e manutenção. |
+| D · Implantação e infraestrutura | Documentado, homologação de destino pendente | Procedimento e matriz para 1 a 100 clínicas em `b10075f`. [Implantação](docs/V25-IMPLANTACAO-COMERCIAL.md) |
+| E · Viabilidade e operação | Documentado, contratação pendente | Seis cenários, minuta e procedimentos de operação. [Custos](docs/V25-CUSTOS-OPERACIONAIS.md) |
 | F · Consolidação e pacote | Pendente | Matriz de aprovação, parecer final, pacote sanitizado e snapshot de encerramento. |
 
 ## Retomada

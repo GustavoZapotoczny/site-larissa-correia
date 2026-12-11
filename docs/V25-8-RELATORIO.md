@@ -38,3 +38,7 @@ Os downloads Playwright de Firefox e WebKit retornaram HTTP 403. Safari, Edge e 
 ## D · Infraestrutura e implantação
 
 Foi documentado o procedimento por instalação, com artefato versionado, domínio, TLS, papéis, MFA, chaves, firewall, quotas, backup, atualização, rollback, portabilidade e descarte. A matriz inclui 1, 5, 10, 25, 50 e 100 clínicas e exige medições no destino. A capacidade observada no ambiente compartilhado e a proteção atual de loopback não homologam uma implantação externa. [Implantação](V25-IMPLANTACAO-COMERCIAL.md) · [Prontidão comercial](V25-COMMERCIAL-READINESS.md)
+
+## E · Viabilidade e operação
+
+Os seis cenários distinguem implantação, recorrência, infraestrutura, despesas, provisão tributária e margem. No cenário de referência, o ponto de equilíbrio recorrente fica em 13 clínicas e sobe para 27 com aumento de 25% dos custos diretos. A documentação oficial do Supabase fornece referências em dólar. As estimativas em reais não constituem cotação. As minutas de escopo e os procedimentos de operação foram registrados. [Custos](V25-CUSTOS-OPERACIONAIS.md) · [Suporte](V25-SUPORTE-E-MANUTENCAO.md) · [Escopo preliminar](V25-COMMERCIAL-READINESS.md)
