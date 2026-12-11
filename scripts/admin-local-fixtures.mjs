@@ -12,7 +12,7 @@ export function assertDisposableBrowserTarget(legacyVersion) {
   const version = container.match(/-v(25[145][123])-homologacao$/)?.[1];
   if (version) {
     const installed=sql(`select count(*) || ':' || max(version) from supabase_migrations.schema_migrations`);
-    const expected=version.startsWith('251') ? ['26:20261210000500'] :
+    const expected=version.startsWith('251') ? ['26:20261210000500','28:20261211000200'] :
       version.startsWith('254') ? ['27:20261211000100'] : ['27:20261211000100','28:20261211000200'];
     assert.ok(expected.includes(installed),'Catálogo da clínica descartável inesperado.');
   }

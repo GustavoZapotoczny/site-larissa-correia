@@ -35,6 +35,7 @@ const basic=user('proprietario',['intelligence.read','bi.read','bi.financial','f
 const noGrant=user('proprietario',['bi.read','bi.financial','finance.read','controller.read']);
 const dentist=user('profissional',['patients.read','agenda.read','reception.read','bi.read','bi.operations','intelligence.read'],
   '10000000-0000-4000-8000-000000000001');
+const commercial=user('proprietario',['intelligence.read','bi.read','bi.commercial','bi.goals','patients.read','crm.read','crm.write','crm.values','budgets.read']);
 const ctx=(actor,aal='aal2')=>`set request.jwt.claims=${quote(JSON.stringify({sub:actor.id,session_id:actor.sid,aal}))};set role authenticated;`;
 const statement=(actor,name,args='',aal)=>ctx(actor,aal)+`select booking_api.intelligence_${name}(${args});`;
 const call=(actor,name,args='',err,aal)=>sql(statement(actor,name,args,aal),err);
@@ -91,12 +92,88 @@ assert.equal(ready.facts.sections[0].previous.cost.state,'empty');
 assert.ok(!JSON.stringify(ready).includes('MARCADOR-PRIVADO'));
 assert.equal('details' in ready.facts.sections[0],false);
 assert.equal(finish(admin,ready.id),'t');
+
+const previousTitle=randomUUID();
+sql(`insert into booking.finance_titles(id,kind,description,supplier_id,category_id,original,discount,surcharge,entry,competency,author_id,created_at)
+ values('${previousTitle}','payable','Custo anterior fictício','${supplier}','${category}',34567,0,0,0,
+   date_trunc('month',current_date)::date-1,'${admin.id}',date_trunc('month',current_date)-interval '12 hours');
+insert into booking.controller_recognition(title_id,effective_on,reason,actor)
+ values('${previousTitle}',date_trunc('month',current_date)::date-1,'Fixture V25.7','${admin.id}');
+insert into booking.controller_classifications(title_id,account_id,center_id,reason,actor)
+ select '${previousTitle}',a.id,c.id,'Fixture V25.7','${admin.id}' from booking.controller_dimensions a,booking.controller_dimensions c
+ where a.code='3' and c.kind='center' and c.code='GERAL';`);
+const compared=start(admin,q);
+const accrual=compared.facts.sections[0];
+assert.equal(Number(accrual.metrics.cost.value)-Number(accrual.previous.cost.value),123456-34567);
+assert.deepEqual(accrual.metrics.net,{state:'value',value:'0'});
+assert.deepEqual(accrual.metrics.cashNet,{state:'empty',value:null});
+assert.equal(finish(admin,compared.id),'t');
+const cash=start(admin,{...q,regime:'cash'});
+assert.equal(cash.facts.sections[0].metrics.cost.state,'empty');
+assert.equal(finish(admin,cash.id),'t');
+
+const staffA='10000000-0000-4000-8000-000000000001';
+const staffB='10000000-0000-4000-8000-000000000002';
+const visitDay='2009-07-14';
+const patient=randomUUID();
+sql(`insert into booking.patients(id,full_name,phone) values('${patient}','Paciente fictício V25.7','+5510000025700');
+insert into booking.working_hours(professional_id,weekday,opens_at,closes_at,effective_dates,active)
+ values('${staffA}',2,'08:00','12:00',daterange('${visitDay}','${visitDay}'::date+1,'[)'),true);
+insert into booking.appointments(id,patient_id,professional_id,service_id,starts_at,ends_at,occupied,protocol,source,privacy_notice_version,status)
+ select v.id,'${patient}',v.staff,s.id,v.start_time,v.start_time+interval '30 minutes',
+  tstzrange(v.start_time,v.start_time+interval '30 minutes','[)'),'TST-'||upper(replace(v.id::text,'-','')),'seed-teste','qa-v257','solicitado'
+ from (values ('${randomUUID()}'::uuid,'${staffA}'::uuid,'${visitDay} 09:00:00-03'::timestamptz),
+              ('${randomUUID()}'::uuid,'${staffB}'::uuid,'${visitDay} 10:00:00-03'::timestamptz)) v(id,staff,start_time)
+ cross join (select id from booking.services where slug='avaliacao-geral' and online and active) s;
+update booking.appointments set status='confirmado' where patient_id='${patient}';
+update booking.appointments set status='concluido' where patient_id='${patient}';`);
+const opQuery={...q,section:'operations',metric:'occupation',period:'custom',from:visitDay,to:visitDay};
+const scoped=start(dentist,opQuery);
+const scopeMetrics=scoped.facts.sections[0].metrics;
+assert.equal(Number(scopeMetrics.occupation.value),100*30/(4*60));
+assert.equal(scopeMetrics.completed.value,'1');
+assert.equal(scopeMetrics.noShow.value,'0');
+assert.equal(finish(dentist,scoped.id),'t');
+const operations=user('proprietario',['intelligence.read','bi.read','bi.operations','agenda.read','patients.read','reception.read']);
+const clinicOperations=start(operations,opQuery);
+assert.equal(clinicOperations.facts.sections[0].metrics.completed.value,'2');
+assert.equal(finish(operations,clinicOperations.id),'t');
+
+const estimates=[50000,70000];
+for(const estimate of estimates){
+  const lead={op:'create',name:`Lead fictício ${estimate}`,email:`lead-${estimate}@example.invalid`,origin:'referral',channel:'phone',
+    priority:'normal',interest:'Interesse fictício V25.7',estimate};
+  sql(ctx(commercial)+`select booking_api.admin_crm_write(${quote(randomUUID())},${json(lead)});`);
+}
+const month=sql("select date_trunc('month',now() at time zone 'America/Sao_Paulo')::date;");
+const goal={section:'commercial',key:'leads',month,target:3,reason:'Meta fictícia V25.7',command:randomUUID()};
+sql(ctx(commercial)+`select booking_api.admin_bi_goal(${json(goal)});`);
+const commercialQuery={...q,section:'commercial',metric:'estimate'};
+const pipeline=start(commercial,commercialQuery);
+const commercialFacts=pipeline.facts.sections[0];
+assert.equal(Number(commercialFacts.metrics.estimate.value),estimates[0]+estimates[1]);
+assert.equal(Number(commercialFacts.metrics.leads.value),estimates.length);
+assert.equal(Number(commercialFacts.metrics.conversion.value),0);
+assert.deepEqual(commercialFacts.metrics.approved,{state:'empty',value:null});
+assert.deepEqual(commercialFacts.goals,[{month,key:'leads',target:3}]);
+assert.equal(finish(commercial,pipeline.id),'t');
+sql(`update booking.admin_users set permissions=array_remove(permissions,'crm.values') where user_id='${commercial.id}';`);
+assert.deepEqual(read(commercial,'history'),[]);
+const masked=start(commercial,commercialQuery);
+assert.deepEqual(masked.facts.sections[0].metrics.estimate,{state:'unavailable',value:null});
+assert.equal(finish(commercial,masked.id),'t');
+
 const total=start(admin,{...q,section:'executive',metric:'goals'});
 assert.deepEqual(total.facts.sections.map((section)=>section.section),['financial','inventory']);
 assert.equal(finish(admin,total.id),'t');
 const avail=start(dentist,{...q,section:'operations',metric:'availability'});
 assert.ok(avail.facts.availability.length<=7);
 assert.equal('professional' in (avail.facts.availability[0]??{}),false);
+// The seeded public service has a slug and no treatment slug. The current RPC can omit valid slots.
+assert.equal(sql(`select exists(select 1 from booking.available_slots(booking.online_service('avaliacao-geral'),
+  booking.test_clinic(),(now() at time zone 'America/Sao_Paulo')::date,
+  (now() at time zone 'America/Sao_Paulo')::date+6,now(),'${staffA}'));`),'t');
+assert.deepEqual(avail.facts.availability,[]);
 assert.equal(finish(dentist,avail.id),'t');
 
 const options=read(admin,'options'),policy=options.policy;
@@ -121,6 +198,8 @@ assert.equal(read(admin,'history').some((entry)=>entry.id===ready.id),false);
 assert.equal(call(admin,'manage',json({...policy,enabled:false})),'t');
 start(admin,q,undefined,'BK008');
 assert.equal(sql(`select count(*) from booking.intelligence_history where id='${ready.id}';`),'0');
-assert.equal(sql('select count(*) from booking.finance_titles;'),'1');
+assert.equal(sql('select count(*) from booking.finance_titles;'),'2');
+assert.equal(sql('select count(*) from booking.crm_opportunities;'),'2');
+assert.equal(sql(`select count(*) from booking.appointments where patient_id='${patient}' and status='concluido';`),'2');
 assert.equal(sql('select count(*) from booking.intelligence_policy_audit;'),'2');
-console.log('✓ V24: isolamento V23, fontes e centavos V22, concorrência, orçamento, governança e retenção.');
+console.log('✓ Copilot: cálculos independentes, períodos, caixa, ocupação, estimativa, metas, escopo, concorrência, orçamento e retenção.');

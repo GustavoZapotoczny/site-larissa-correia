@@ -83,7 +83,7 @@ function Report({entry,decision,executive=false}:{entry:HistoryEntry|Answer;deci
     {target==='availability'&&<Panel title="Horários de avaliação geral na Agenda Pro">
       <p>Janelas publicadas para os próximos sete dias no escopo da sessão. A disponibilidade pode mudar antes da confirmação na Agenda.</p>
       {facts.availability.length?<ul>{facts.availability.map(({day:value,times})=><li key={value}>{day(value)} · {times.join(', ')}</li>)}</ul>
-        :<p>Sem horários disponíveis no recorte consultado.</p>}
+        :<p>A fonte não retornou horários para este recorte. Confira a disponibilidade na Agenda Pro.</p>}
     </Panel>}
     {decision&&decision.suggestions.length>0&&<Panel title="Sugestões para decisão humana"><ul>
       {decision.suggestions.map((key)=><li key={key}>{suggestionNotes[key]}</li>)}
