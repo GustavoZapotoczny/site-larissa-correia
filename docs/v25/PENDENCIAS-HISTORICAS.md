@@ -44,3 +44,8 @@ Achado 25.1-06 encerrado com comparação independente entre banco, HTTP e inter
 ## Execução da V25.4
 
 O isolamento local bidirecional foi revalidado na versão com 27 migrations. TLS, provisionamento comercial, recuperação e pareceres continuam em aberto. A rodada corrigiu a entrada a custo zero por inventário com saldo zerado, os avisos SQL selecionados, as durações e a apresentação dos documentos. O novo odontograma aguarda validação anatômica e de toque em dispositivo físico. Repasses múltiplos, chargebacks, estornos parciais, reconhecimento em etapas, regras fiscais de estoque e compensações de laboratório permanecem pendentes. [Relatório](../V25-4-RELATORIO.md) · [Roteiro clínico](../V25-ACEITE-CLINICO.md) · [Roteiro contábil](../V25-ACEITE-CONTABIL.md)
+
+
+## Execução da V25.5
+
+Backup cifrado, restauração em instalação independente, renovação de MFA e RPO/RTO locais foram exercitados. A carga revelou competição por recursos e p95 acima do limite com o Caixa em massa grande. Permanecem em aberto restauração de arquivos privados, política e custódia em infraestrutura comercial, WAL/PITR, testes sustentados e escala entre clientes. A V25.6 e os aceites humanos seguem pendentes. [Relatório](../V25-5-RELATORIO.md) · [Backup](../V25-BACKUP-RESTORE.md) · [Capacidade](../V25-CAPACIDADE.md)

@@ -53,7 +53,7 @@ async function publicBooking(day) {
       from booking.available_slots(booking.online_service('avaliacao-geral'),booking.test_clinic(),'${day}','${day}',now(),null)
       group by starts_at having bool_and(professional_id='${journeyProfessional}');`).split('\n');
     const slot=slots.find(({id})=>eligible.includes(id.replace('.000Z','Z')));
-    assert.ok(slot,'Sem horário para o profissional no dia de homologação');
+    if (!slot) return null;
     const request=await fetch(origin+'/api/agendamento/solicitacoes',{method:'POST',
       headers:{Origin:origin,'Content-Type':'application/json','Idempotency-Key':randomUUID()},
       body:JSON.stringify({motivoId:'avaliacao-geral',data:day,horarioId:slot.id,avisoVersao:'v12-teste-1',
@@ -64,6 +64,26 @@ async function publicBooking(day) {
     sql(`delete from booking.working_hours where id='${window}';
       delete from booking.professional_services where professional_id='${journeyProfessional}';`);
   }
+}
+function simulateVisitDay(protocol, day) {
+  // A late-day run may only be able to create a future public booking.
+  // Advance this synthetic visit through a new version of its lineage.
+  assert.equal(process.env.ICON_QA_DB_CONTAINER,'supabase_db_icon-v2551-homologacao');
+  assert.match(protocol,/^TST-[A-F0-9]{32}$/);
+  assert.match(day,/^\d{4}-\d{2}-\d{2}$/);
+  const moved=sql(`with original as (
+    update booking.appointments set status='remarcado'
+    where protocol='${protocol}' and status='solicitado' and professional_id='${journeyProfessional}'
+      and (starts_at at time zone 'America/Sao_Paulo')::date>'${day}'
+    returning *
+  )
+  insert into booking.appointments(patient_id,professional_id,service_id,starts_at,ends_at,occupied,protocol,source,privacy_notice_version,rescheduled_from)
+  select patient_id,professional_id,service_id,t,t+(ends_at-starts_at),
+    tstzrange(t-(starts_at-lower(occupied)),t+(upper(occupied)-starts_at),'[)'),
+    booking.test_protocol(),'remarcacao-teste',privacy_notice_version,id
+  from original cross join (select '${day} 12:00:00 America/Sao_Paulo'::timestamptz t) d
+  returning lineage_id;`);
+  assert.match(moved,/^[a-f0-9-]{36}$/);
 }
 try {
   sql(`insert into booking.professionals(id,display_name,active) values('${journeyProfessional}','Dentista fictício da jornada ${serial}',true);`);
@@ -79,9 +99,18 @@ try {
   assert.equal(site.status(),200);
   await page.locator('h1').waitFor();
   stage('01','Home real no Chromium');
-  const protocol=await publicBooking(day);
-  const appointmentInfo=JSON.parse(sql(`select jsonb_build_object('appointment',id,'lineage',lineage_id,'patient',patient_id,'professional',professional_id)
-    from booking.appointments where protocol='${protocol}';`));
+  const forceFuture=process.env.ICON_JOURNEY_FUTURE==='1';
+  let protocol=forceFuture ? null : await publicBooking(day);
+  if (!protocol) {
+    const future=sql(`select ('${day}'::date+1)::text;`);
+    protocol=await publicBooking(future);
+    assert.ok(protocol,'Sem horário elegível para o profissional fictício.');
+    simulateVisitDay(protocol,day);
+    stage('02a','janela futura pública e avanço do calendário pela fixture de remarcação');
+  }
+  const appointmentInfo=JSON.parse(sql(`select jsonb_build_object('appointment',a.id,'lineage',a.lineage_id,'patient',a.patient_id,'professional',a.professional_id)
+    from booking.appointments root join booking.appointments a on a.lineage_id=root.id and a.status<>'remarcado'
+    where root.protocol='${protocol}';`));
   const {appointment,lineage,patient,professional}=appointmentInfo;
   assert.equal(professional,journeyProfessional);
   stage('02','solicitação HTTP criou paciente e consulta');

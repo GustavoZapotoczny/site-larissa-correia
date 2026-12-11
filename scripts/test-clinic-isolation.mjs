@@ -26,13 +26,20 @@ function local(folder, label, number, api, origin, amount, exclusive) {
 }
 
 const round = process.env.ICON_CLINIC_ROUND ?? 'v252';
-assert.ok(round==='v252'||round==='v254');
-const current = round==='v254';
-const a = local(folderA, 'A', current?2541:2511, current?54831:54821, current?'http://127.0.0.1:3631':'http://127.0.0.1:3611', '182345', uuid(10));
-const b = local(folderB, 'B', current?2542:2512, current?54931:54921, current?'http://localhost:3632':'http://localhost:3612', '297654', uuid(11));
+const profiles = {
+  v252: [[2511,54821,'http://127.0.0.1:3611'],[2512,54921,'http://localhost:3612']],
+  v254: [[2541,54831,'http://127.0.0.1:3631'],[2542,54931,'http://localhost:3632']],
+  v255: [[2551,54631,'http://127.0.0.1:3641'],[2552,54731,'http://localhost:3642']],
+};
+assert.ok(Object.hasOwn(profiles,round));
+const current = round !== 'v252';
+const a = local(folderA, 'A', ...profiles[round][0], '182345', uuid(10));
+const b = local(folderB, 'B', ...profiles[round][1], '297654', uuid(11));
 if (current) for (const clinic of [a,b]) {
-  assert.equal(sql(clinic,`select count(*) || ':' || max(version) || ':' ||
-    count(*) filter(where version='20261210000500') from supabase_migrations.schema_migrations`),'27:20261211000100:1');
+  const installed=sql(clinic,`select count(*) || ':' || max(version) || ':' ||
+    count(*) filter(where version='20261210000500') from supabase_migrations.schema_migrations`);
+  const expected=round==='v255'?['27:20261211000100:1','28:20261211000200:1']:['27:20261211000100:1'];
+  assert.ok(expected.includes(installed),'Catálogo da clínica descartável inesperado.');
 }
 for (const key of ['API_URL', 'DB_URL', 'PUBLISHABLE_KEY', 'SECRET_KEY', 'JWT_SECRET']) {
   assert.ok(a.status[key] && b.status[key] && a.status[key] !== b.status[key], `Configuração independente: ${key}`);

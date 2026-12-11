@@ -116,6 +116,10 @@ A V25.3 permanece parcial, com 31 cenários aprovados, um parcial, dois bloquead
 
 O snapshot `snapshot/v25-3-pre-v25-4` preserva a base `6623e54`. A 27ª migration `20261211000100_icon_clinical_financial_integrity.sql` preserva as 26 anteriores. A V25.4 corrigiu a valoração de contagens de estoque sem base de custo, refinou odontograma e documentos e aprovou o reteste local bidirecional com as migrations atuais. Os aceites humano, clínico, contábil e jurídico estão pendentes. [Relatório](docs/V25-4-RELATORIO.md)
 
+## V25.5 · desempenho, estabilidade e recuperação
+
+Foram preservadas as 27 migrations anteriores. A V25.5 acrescentou a agregação de compromissos no Caixa e validou paridade em seis consultas. A maior massa chegou a 150 mil consultas e 300 mil movimentações. O backup da clínica fictícia B foi restaurado em C, com 105 verificações coincidentes e renovação do MFA. Permanecem pendentes a capacidade sob alta concorrência, a recuperação comercial e os aceites especializados. [Relatório](docs/V25-5-RELATORIO.md)
+
 ## Próxima etapa
 
-V25.5 aguarda autorização expressa. Produção segue bloqueada. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+V25.6 aguarda autorização expressa. Produção segue bloqueada. [Estado da V25](V25-STATE.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)

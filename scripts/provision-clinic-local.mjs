@@ -15,12 +15,17 @@ const rounds = {
     a: { project: 'icon-v2541-homologacao', api: 54831, db: 54832, shadow: 54830, host: '127.0.0.1', port: 3631 },
     b: { project: 'icon-v2542-homologacao', api: 54931, db: 54932, shadow: 54930, host: 'localhost', port: 3632 },
   },
+  v255: {
+    a: { project: 'icon-v2551-homologacao', api: 54631, db: 54632, shadow: 54630, host: '127.0.0.1', port: 3641 },
+    b: { project: 'icon-v2552-homologacao', api: 54731, db: 54732, shadow: 54730, host: 'localhost', port: 3642 },
+    c: { project: 'icon-v2553-homologacao', api: 54531, db: 54532, shadow: 54530, host: '127.0.0.1', port: 3643 },
+  },
 };
 const options = rounds[process.env.ICON_CLINIC_ROUND ?? 'v252'];
 assert.ok(options,'Rodada descartável não reconhecida.');
 const [label, resumeFlag, resumeFolder, ...extra] = process.argv.slice(2);
 assert.ok(Object.hasOwn(options, label ?? '') && !extra.length
-  && (!resumeFlag || (resumeFlag === '--resume' && typeof resumeFolder === 'string')), 'Escolha a clínica fictícia a ou b.');
+  && (!resumeFlag || (resumeFlag === '--resume' && typeof resumeFolder === 'string')), 'Escolha uma clínica fictícia da rodada.');
 assert.ok(process.env.APP_ENV !== 'production' && process.env.NODE_ENV !== 'production');
 const profile = options[label];
 if (resumeFolder) assert.ok(resumeFolder.startsWith(join(tmpdir(), `icon-clinic-${label}-`)) && resolve(resumeFolder) === resumeFolder);
