@@ -16,7 +16,7 @@ export default function MolarStudy() {
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Header active="/molar-3d"/>
-      <main id="conteudo">
+      <main id="conteudo" tabIndex={-1}>
         <aside className="molar-study">
           <div className="frame">
             <strong>Estudo experimental do molar 3D</strong>

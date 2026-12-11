@@ -28,7 +28,7 @@ export default function AboutPage() {
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Header active="/sobre"/>
-      <main id="conteudo">
+      <main id="conteudo" tabIndex={-1}>
         <section className="clinic-intro" aria-labelledby="clinic-intro-title">
           <div className="frame clinic-intro-layout">
             <div className="clinic-intro-copy">

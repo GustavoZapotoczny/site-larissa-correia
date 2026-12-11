@@ -41,7 +41,7 @@ export default function SimulatorPage() {
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Header active="/simulador"/>
-      <main id="conteudo" className="whitening-page">
+      <main id="conteudo" tabIndex={-1} className="whitening-page">
         <section className="whitening-hero">
           <StillLife hero/>
           <div className="frame whitening-intro">

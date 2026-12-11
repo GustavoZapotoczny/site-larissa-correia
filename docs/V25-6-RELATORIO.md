@@ -1,6 +1,6 @@
 # V25.6 — ICON Design, UX & Accessibility Assurance
 
-**Checkpoint de preparação.** Auditoria em andamento na branch `feature/v25-total-assurance`, com produção bloqueada.
+**Checkpoint de interface pública.** Auditoria em andamento na branch `feature/v25-total-assurance`, com produção bloqueada.
 
 ## Base e escopo
 
@@ -11,6 +11,13 @@
 
 | Área | Páginas | Handlers | Situação no checkpoint |
 | --- | ---: | ---: | --- |
-| Site e agendamento | 10 | 4 | Inventário conferido |
+| Site e agendamento | 10 | 4 | Rotas renderizadas no Chromium. Verificação de métodos e retestes de foco e largura executados |
 | Administração | 45 | 18 | Inventário conferido |
 | Portal do Paciente | 2 | 2 | Inventário conferido |
+
+## Achados e retestes do site
+
+- O atalho transferia a navegação até a âncora com o foco ainda fora do conteúdo principal. As páginas públicas tornaram o `main` programaticamente focável. Chromium confirmou Tab e Enter na Home, no catálogo e no agendamento.
+- O cabeçalho ultrapassava o viewport em 2 px a 1024 px e em 45 px a 1051 px na Home. O menu compacto passou a cobrir a faixa estreita e a navegação de desktop adjacente recebeu espaçamento mais contido. O reteste de Home, agendamento e simulador passou em 1024, 1051, 1151 e 1440 px.
+- Menu móvel com Escape e retorno de foco aprovado. A análise axe-core 4.11.1 na Home, no catálogo, no agendamento e no contato ficou sem violações reportadas no recorte. O simulador abriu uma imagem de teste e manteve a interação offline, com zero envios HTTP de fotografia. O molar voltou da apresentação estática por movimento reduzido ao modelo interativo.
+- Uma abertura do simulador em 768 px falhou durante a atualização do servidor de desenvolvimento. Reteste isolado ainda em andamento.

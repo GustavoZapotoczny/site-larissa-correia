@@ -102,7 +102,7 @@ export default function BookingPage({ searchParams }: Props) {
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Header active="/agendamento"/>
-      <main id="conteudo" className="agenda-page">
+      <main id="conteudo" tabIndex={-1} className="agenda-page">
         <section className="agenda-hero" aria-labelledby="agenda-page-title">
           <div className="agenda-hero-art" aria-hidden="true">
             <Image src="/images/icon-agendamento.webp" alt="" fill priority sizes="100vw"/>

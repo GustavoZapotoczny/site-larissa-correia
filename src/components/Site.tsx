@@ -22,7 +22,7 @@ export default function Site() {
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Header home/>
-      <main id="conteudo">
+      <main id="conteudo" tabIndex={-1}>
         <Hero/>
         <Treatments featured={treatmentPreviews.slice(0, 4)}
           other={otherSlugs.flatMap((slug) => treatmentPreviews.filter((item) => item.slug === slug))}/>

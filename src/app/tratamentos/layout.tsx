@@ -8,7 +8,7 @@ export default function TreatmentLayout({ children }: { children: ReactNode }) {
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Header/>
-      <main id="conteudo">{children}</main>
+      <main id="conteudo" tabIndex={-1}>{children}</main>
       <Footer/>
     </>
   );

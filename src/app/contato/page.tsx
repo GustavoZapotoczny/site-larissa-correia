@@ -52,7 +52,7 @@ export default function ContactPage() {
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Header active="/contato"/>
-      <main id="conteudo">
+      <main id="conteudo" tabIndex={-1}>
         <section className="clinic-contact-intro" aria-labelledby="clinic-contact-title">
           <div className="frame clinic-contact-intro-layout">
             <div>

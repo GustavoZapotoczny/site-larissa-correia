@@ -125,7 +125,7 @@ button, summary { cursor: pointer; }
   .treatment-card strong { padding-right: 5px; }
 }
 
-@media (max-width: 950px) {
+@media (max-width: 1050px) {
   .navlinks { display: none; }
   .header-cta { margin-left: auto; }
   .menu-button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--castanho); border-radius: 11px; border: 1px solid var(--linha); flex: 0 0 auto; }
@@ -298,12 +298,15 @@ button, summary { cursor: pointer; }
 }
 .footer-legal p { margin-top: 4px; }
 
-@media (max-width: 950px) {
+@media (max-width: 1050px) {
   .menu-button { background: #fff5f0; }
   .mobile-menu[open] { overflow-y: auto; padding: 22px; border-left: 1px solid #e8d9ca; background: linear-gradient(140deg, #fff9f4, #f7e4e6); box-shadow: -18px 0 80px #392e2636; }
   .mobile-menu nav a { display: flex; align-items: center; padding-inline: 10px; min-height: 48px; }
   .mobile-menu nav a:hover { background: #f4e6d7; }
   .mobile-menu > .button { width: 100%; }
+}
+
+@media (max-width: 950px) {
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -420,7 +423,12 @@ h2 { font-size: clamp(2.35rem, 4vw, 3.9rem); line-height: .92; color: var(--cast
 .mobile-menu[open] { background: linear-gradient(140deg, var(--porcelana), var(--areia)); }
 .mobile-menu nav a:hover { background: #e9dbc5; }
 
-@media (max-width: 1050px) { .brand { width: 159px; } .navigation { padding-inline: 0; } }
+@media (max-width: 1150px) {
+  .topbar .brand { width: 159px; }
+  .navigation { padding-inline: 0; }
+  .navlinks { gap: 17px; }
+}
+@media (max-width: 1050px) { .footer .brand { width: 159px; } }
 @media (max-width: 800px) {
   .treatment-card strong { font-size: clamp(1.14rem, 3.3vw, 1.55rem); }
   .hero h1 { font-size: clamp(2.55rem, 5.7vw, 3.7rem); }
@@ -429,7 +437,7 @@ h2 { font-size: clamp(2.35rem, 4vw, 3.9rem); line-height: .92; color: var(--cast
 }
 @media (max-width: 700px) {
   :root { --header-height: 67px; }
-  .brand { width: 131px; }
+  .brand, .topbar .brand, .footer .brand { width: 131px; }
   .brand img { max-height: 44px; }
   .frame { width: calc(100% - 34px); }
   .hero-copy { padding: 32px 0 18px; }
