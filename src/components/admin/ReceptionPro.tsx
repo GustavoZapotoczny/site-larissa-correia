@@ -40,7 +40,7 @@ export function ReceptionPro({ today, profile, scope }: { today: DateKey; profil
   const metrics = data?.metrics;
   function selectDay(next: DateKey) { setDay(next); setPage(0); setSelected(undefined); }
   return <div className="adm-ops">
-    <AdminTitle title="Reception Pro" description="Acompanhe a chegada, a espera e o atendimento · Ambiente local de testes."
+    <AdminTitle title="Reception Pro" description="Acompanhe a chegada, a espera e o atendimento com dados fictícios."
       action={<div className="adm-auth-actions">
         {permits(profile,'waiting.suggest') && <Link className="adm-button adm-secondary" href="/admin/lista-de-espera?encaixes=1">Consultar encaixes</Link>}
         {permits(profile,'agenda.create') && <Link className="adm-button adm-primary" href={'/admin/agenda?data='+day+'&nova=1'}>Atendimento sem agendamento</Link>}

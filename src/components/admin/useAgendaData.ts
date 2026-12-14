@@ -5,14 +5,14 @@ import type { z } from 'zod';
 import { operationalAgenda } from '@/lib/admin/agenda-contract';
 
 class AgendaRequestError extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(message: string, readonly status: number, readonly code?: string) {
     super(message);
   }
 }
 
 async function agendaResponse(response: Response) {
   const data = await response.json();
-  if (!response.ok) throw new AgendaRequestError(data.mensagem ?? 'A agenda está indisponível.', response.status);
+  if (!response.ok) throw new AgendaRequestError(data.mensagem ?? 'A agenda está indisponível.', response.status, data.codigo);
   return data;
 }
 
@@ -26,7 +26,8 @@ export async function agendaPost(body: object, signal?: AbortSignal) {
 }
 
 export const rejectedAgendaCommand = (error: unknown) =>
-  error instanceof AgendaRequestError && error.status >= 400 && error.status < 500 && error.status !== 408;
+  error instanceof AgendaRequestError && (error.code === 'BK001' ||
+    (error.status >= 400 && error.status < 500 && error.status !== 408 && error.code !== 'BK004'));
 export const agendaErrorMessage = (error: unknown, fallback: string) =>
   error instanceof AgendaRequestError ? error.message : fallback;
 

@@ -1,10 +1,11 @@
 import 'server-only';
+import { randomUUID } from 'node:crypto';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { adminError, adminJson } from './http';
 
 const agendaErrors: Record<string, [number, string]> = {
   '42501': [403, 'Você não tem permissão para esta operação da agenda.'],
-  BK001: [503, 'A agenda de testes está indisponível. Tente novamente.'],
+  BK001: [503, 'A configuração da Agenda Pro está indisponível. Informe a referência ao suporte.'],
   BK002: [409, 'O serviço está indisponível, incompatível com o profissional ou teve sua duração alterada.'],
   BK003: [409, 'Já existe uma consulta no período reservado. Escolha outro horário.'],
   BK004: [409, 'Esta tentativa já foi usada com outros dados. Revise a operação.'],
@@ -27,9 +28,18 @@ const agendaErrors: Record<string, [number, string]> = {
   '23P01': [409, 'Já existe uma ocupação neste período.'],
 };
 
-export function agendaResponse(data: unknown, error: PostgrestError | null) {
+export function agendaResponse(data: unknown, error: PostgrestError | null, context?: { operation: string; remote: boolean }) {
   if (!error) return adminJson(data);
   const mapped = agendaErrors[error.code];
+  if (context && (!mapped || mapped[0] >= 500)) {
+    const reference = randomUUID();
+    const code = /^(?:[A-Z0-9]{5}|PGRST\d{3})$/.test(error.code) ? error.code : undefined;
+    const cause = error.code !== 'BK001' ? 'falha_rpc' : error.message === 'booking_closed'
+      ? 'trava_de_agendamento' : 'clinica_de_teste_indisponivel';
+    console.warn('admin.agenda', { operation: context.operation, environment: context.remote ? 'preview' : 'local', code, cause, reference });
+    const message = mapped?.[1] ?? 'Não foi possível concluir a comunicação com a Agenda Pro.';
+    return adminJson({ codigo: code, mensagem: `${message} Referência ${reference}.` }, 503);
+  }
   return mapped ? adminJson({ codigo: error.code, mensagem: mapped[1] }, mapped[0])
     : adminError(503, 'A agenda está indisponível. Confira a conexão e tente novamente.');
 }

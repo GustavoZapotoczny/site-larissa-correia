@@ -171,14 +171,12 @@ query('update booking.clinic_settings set no_show_grace_minutes=121;','23514');
 query('update booking.clinic_settings set no_show_grace_minutes=120;');
 assert.equal(JSON.parse(query(shell()+'select booking_api.admin_context();')).noShowGraceMinutes,120);
 query(write(absence),'BK008');
-query('update booking.clinic_settings set no_show_grace_minutes=0;');
+query('update booking.clinic_settings set no_show_grace_minutes=0, booking_enabled=false;');
 assert.equal(command(absence).status,'nao-compareceu');
 query('update booking.clinic_settings set no_show_grace_minutes=15;');
-query('update booking.clinic_settings set booking_enabled=false;');
 const closedBookingContext=JSON.parse(query(shell()+'select booking_api.admin_context();'));
 assert.equal(closedBookingContext.estado,'autorizado');
 assert.equal(closedBookingContext.noShowGraceMinutes,15);
-query('update booking.clinic_settings set booking_enabled=true;');
 console.log('OK correção de jornada por permissão específica, cronologia, versão, idempotência, auditoria e tolerância configurável.');
 const absenceSealed=randomUUID();
 assert.equal(recover(absenceSealed,'arrive').state,'closed');
@@ -230,6 +228,14 @@ assert.ok(outcomes.filter(({status})=>status!==0).every(({error})=>/BK003|23P01/
 assert.equal(query(`select count(*) from booking.waiting_list where id in (${contenders.map(quoted)}) and status='encaixado';`),'1');
 assert.equal(query("select count(*) from booking.waiting_list where status='encaixado' and appointment_id is null;"),'0');
 console.log('OK lista, preferências, ordem, duração e preparo, atomicidade, histórico, recuperação e 20 conexões concorrentes.');
+
+const arrivalWithPublicClosed=update(c,'arrive');
+const closedPublicKey=randomUUID();
+const newArrival=command(arrivalWithPublicClosed,closedPublicKey);
+assert.equal(newArrival.status,'recepcao');
+assert.deepEqual(recover(closedPublicKey,'arrive').result,newArrival);
+assert.equal(row(c).status,'recepcao');
+query('update booking.clinic_settings set booking_enabled=true;');
 
 const successor=query("select ((now() at time zone 'America/Sao_Paulo')::date+i)::text from generate_series(14,24)i where extract(isodow from (now() at time zone 'America/Sao_Paulo')::date+i) in (1,4,5) limit 1;");
 function freshEntry(label, requiredDay=successor){
@@ -307,7 +313,6 @@ query(write(inactivePayload),'BK016');
 query(`update booking.professionals set active=true where id='${profA}';`);
 assert.equal(waitRow(inactive).status,'aguardando');
 
-command(update(c,'arrive'));
 const start=update(c,'start');
 const cancelStart=await Promise.all([concurrent(write(start)),
   concurrent(write({op:'cancel',id:c,version:start.version},undefined,'receiver'))]);

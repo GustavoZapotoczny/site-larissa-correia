@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { adminConfig } from '../src/lib/admin/config.ts';
 import { homologationDatabase, permitsPreviewProfile, safePreviewAuthSettings } from '../src/lib/admin/remote-preview.ts';
 import { privateEditionGrants } from '../src/lib/admin/private-grants.mjs';
+import { adminEnvironment, adminRelease } from '../src/lib/admin/release.ts';
 import { bookingMode, isPreviewContact } from '../src/lib/agendamento/server/config.ts';
 import { contatoSchema } from '../src/lib/agendamento/validation.ts';
 
@@ -63,6 +64,14 @@ test('agendamento exige opt-in próprio e chaves distintas por finalidade', () =
     { SUPABASE_SECRET_KEY: undefined }, { BOOKING_HMAC_SECRET: 'curto' },
     { SUPABASE_SECRET_KEY: valid.SUPABASE_PUBLISHABLE_KEY }, { SUPABASE_SERVICE_ROLE_KEY: 'legacy' },
   ]) assert.equal(modes(invalid).booking.kind, 'indisponivel');
+});
+
+test('o painel do Preview permanece autorizado com agendamento público desligado', () => {
+  const { admin, booking } = modes({ BOOKING_TEST_ENABLED: 'false' });
+  assert.ok(admin?.remote);
+  assert.equal(booking.kind, 'indisponivel');
+  assert.match(adminEnvironment(!!admin.remote), /Homologação privada.*Preview/);
+  assert.equal(adminRelease, 'V25.10.1');
 });
 
 test('perfis remotos recusam outra identidade, outro escopo e privilégios fora da edição', () => {

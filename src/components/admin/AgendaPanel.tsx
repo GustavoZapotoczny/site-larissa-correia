@@ -91,7 +91,7 @@ export function OperationForm({ panel, data, command, close, canLink = false }: 
   }
 
   return <form className="adm-auth-form adm-agenda-form" onSubmit={submit} aria-busy={command.busy}>
-    <AdminNotice>Ambiente local de testes — dados fictícios persistidos.</AdminNotice>
+    <AdminNotice>Use somente dados fictícios.</AdminNotice>
     {original && <p><strong>Horário original</strong><br/>{dataPorExtenso(original.date)} · {original.time} · {
       data.professionals.find(({ id }) => id === original.professionalId)?.label ?? 'Profissional do registro'}</p>}
     {panel.kind === 'move' && <p><strong>Horário proposto</strong><br/>{date ? dataPorExtenso(date as DateKey) : 'Selecione a data'} · {time || '—'} · {

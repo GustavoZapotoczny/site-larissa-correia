@@ -23,5 +23,7 @@ export async function POST(request: Request) {
   const result = requestData.kind === 'history'
     ? await client.rpc('admin_operational_history', { p_kind: requestData.module, p_id: requestData.id })
     : await client.rpc('admin_operational_read', { p_module: requestData.module, p_filters: requestData.filters });
-  return agendaResponse(result.data, result.error);
+  return agendaResponse(result.data, result.error, {
+    operation: requestData.kind + ':' + requestData.module, remote: !!access.config.remote,
+  });
 }

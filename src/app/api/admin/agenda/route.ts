@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   const result = await authClient(access.config, access.token).rpc('admin_agenda_read', {
     p_from: from ?? first, p_through: through ?? somarDias(first, 6), p_professional: profissional, p_status: status,
   });
-  return agendaResponse(result.data, result.error);
+  return agendaResponse(result.data, result.error, { operation: 'read', remote: !!access.config.remote });
 }
 
 export async function POST(request: Request) {
@@ -43,21 +43,22 @@ export async function POST(request: Request) {
   const data = await readAdminBody(request, agendaRequest);
   if (!data) return adminError(400, 'Confira os campos da agenda.');
   const client = authClient(access.config, access.token);
+  const remote = !!access.config.remote;
   if (data.kind === 'availability') {
     if (!permits(access.profile, data.eventId ? 'agenda.reschedule' : 'agenda.create')) return adminError(403, 'Sessão sem autorização.');
     const result = await client.rpc('admin_agenda_availability', {
       p_service: data.serviceId, p_professional: data.professionalId, p_date: data.date, p_event: data.eventId,
     });
-    return agendaResponse(result.data, result.error);
+    return agendaResponse(result.data, result.error, { operation: 'availability', remote });
   }
   if (data.kind === 'recover') {
     if (!permits(access.profile, commandPermissions[data.operation])) return adminError(403, 'Sessão sem autorização.');
     const result = await client.rpc('admin_agenda_recover', {
       p_key: data.key, p_operation: data.operation, p_started_at: data.startedAt,
     });
-    return agendaResponse(result.data, result.error);
+    return agendaResponse(result.data, result.error, { operation: 'recover:' + data.operation, remote });
   }
   if (!permits(access.profile, commandPermissions[data.command.op])) return adminError(403, 'Sessão sem autorização.');
   const result = await client.rpc('admin_agenda_command', { p_key: data.key, p_payload: data.command });
-  return agendaResponse(result.data, result.error);
+  return agendaResponse(result.data, result.error, { operation: data.command.op, remote });
 }

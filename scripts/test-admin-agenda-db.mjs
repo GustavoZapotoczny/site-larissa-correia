@@ -187,3 +187,43 @@ assert.equal(publicCapacity(),1);
 result({ ...make('15:00',shared,b), date:capacityDay });
 assert.equal(publicCapacity(),0);
 console.log('OK capacidade pública compartilhada caiu de 2 para 1 e depois para 0 ao reservar os dois profissionais.');
+
+run(`update booking.clinic_settings set booking_enabled=false;
+  update booking.admin_users set permissions=permissions||array['patients.read','patients.link'] where user_id='${owner}';`);
+run('set role service_role; select booking_api.catalog();','BK001');
+run(`set role service_role; select booking_api.availability('avaliacao-geral','${capacityDay}','${capacityDay}',false);`,'BK001');
+run(`set role service_role; select booking_api.request_appointment('avaliacao-geral','${capacityDay}',
+  '${capacityDay} 09:00:00-03','Contato Público Fictício','+5510000000000','','v12-teste-1',repeat('5',64),repeat('6',64));`,'BK001');
+for (const role of ['anon','authenticated','service_role']) {
+  run(`set role ${role}; select booking.admin_test_clinic();`,'42501');
+}
+
+const previewAvailability = (event) => JSON.parse(run(identity()+`select booking_api.admin_agenda_availability(
+  '${evaluation}','${a}','${capacityDay}',${event ? literal(event) : 'null'});`));
+assert.ok(previewAvailability().includes('09:00'));
+const previewKey = randomUUID();
+const previewPayload = { op:'create', professionalId:a, date:capacityDay, time:'09:00', serviceId:evaluation, patientId:contactBefore };
+const previewReceipt = result(previewPayload,previewKey);
+assert.equal(run(`select count(*) from booking.appointments where lineage_id='${previewReceipt.id}' and patient_id='${contactBefore}';`),'1');
+assert.deepEqual(JSON.parse(run(recover(previewKey))),{state:'committed', result:previewReceipt});
+assert.deepEqual(result(previewPayload,previewKey),previewReceipt);
+run(command({...previewPayload,time:'09:30'},previewKey),'BK004');
+assert.ok(previewAvailability(previewReceipt.id).includes('10:00'));
+const previewEvent = () => read(capacityDay).events.find(({id})=>id===previewReceipt.id);
+const previewMove = result({op:'move',id:previewReceipt.id,version:previewEvent().version,date:capacityDay,time:'10:00',professionalId:a,via:'arraste'});
+assert.equal(previewMove.id,previewReceipt.id);
+assert.ok(previewEvent().startsAt.includes('13:00:00'));
+assert.equal(result({op:'cancel',id:previewReceipt.id,version:previewEvent().version}).status,'cancelado');
+assert.equal(previewEvent().status,'cancelado');
+const privateBlock=result({op:'block',professionalId:a,date:capacityDay,time:'10:00',end:'11:00',reason:'folga'});
+const registeredBlock=read(capacityDay).events.find(({id})=>id===privateBlock.id);
+assert.equal(result({op:'unblock',id:privateBlock.id,version:registeredBlock.version}).status,'liberado');
+assert.equal(run(`select booking_enabled from booking.clinic_settings`),'f');
+
+run(`update booking.admin_agenda_commands set expires_at=now()-interval '1 second' where actor_id='${owner}' and key='${previewKey}';`);
+assert.deepEqual(JSON.parse(run(recover(previewKey,stale))),{state:'committed', result:previewReceipt});
+assert.deepEqual(result(previewPayload,previewKey),previewReceipt);
+assert.equal(run(`select count(*) from booking.appointments where lineage_id='${previewReceipt.id}';`),'2');
+assert.deepEqual(JSON.parse(run(recover(lostBefore,stale))),{state:'closed'});
+assert.deepEqual(JSON.parse(run(recover(randomUUID(),stale))),{state:'unknown'});
+console.log('OK configuração do Preview: agendamento público bloqueado e Agenda Pro com horários, paciente vinculado, remarcação, cancelamento e recuperação idempotente.');

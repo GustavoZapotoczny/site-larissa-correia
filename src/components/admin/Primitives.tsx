@@ -2,6 +2,10 @@ import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { Icon } from '@/components/home/Icon';
 
+export function AdminMark() {
+  return <div className="adm-mark" aria-label="ICON Management"><strong>ICON</strong><span>MANAGEMENT SYSTEM</span></div>;
+}
+
 export function AdminButton({ className, tone = 'secondary', type = 'button', ...props }: ComponentProps<'button'> & {
   tone?: 'primary' | 'secondary' | 'plain';
 }) {

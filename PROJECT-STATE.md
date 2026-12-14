@@ -1,5 +1,7 @@
 # ICON Management — estado do projeto
 
+**V25.10.1 — Correção da Agenda Pro no Preview privado.** A trava do agendamento público foi separada da Agenda interna. A regressão local confirmou remarcação, cancelamento e recuperação depois de perder a resposta. O banco remoto aguarda a aplicação autorizada da migration incremental. [Relatório](docs/V25-10-1-RELATORIO.md)
+
 **V25.10 — Preparação para lançamento privado.** Auditoria remota revisada, jornada integrada fictícia aprovada localmente e plano de publicação separado para site e painel. O uso real permanece bloqueado. [Relatório V25.10](docs/V25-10-RELATORIO.md)
 
 O Preview da V25.9-F compilou segundo o GitHub. O acesso dos dois operadores no destino e os controles do Supabase remoto precisam de evidência direta. O checklist consolida as ações externas e a matriz registra os requisitos para liberação. [Checklist](docs/V25-10-ACESSO.md) · [Matriz](docs/V25-10-OPERACAO.md)

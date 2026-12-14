@@ -1,7 +1,7 @@
 begin read only;
 
--- Impressões MD5 dos arquivos do snapshot V25.9-F. Versão, nome e conteúdo são evidências distintas.
-with expected(version, migration_name, file_md5) as (
+-- Versão, nome e conteúdo são evidências distintas. A correção da Agenda é esperada após sua aplicação.
+with manifest(version, migration_name, file_md5) as (
   values
     ('20261202000100', 'booking_schema', '7d0a30426f5570778c792c4add4d1335'),
     ('20261202000200', 'booking_operations', '21ed5a910fa05102ccfcb275db72891e'),
@@ -31,7 +31,11 @@ with expected(version, migration_name, file_md5) as (
     ('20261210000500', 'icon_bi_reception_completion', '284dbb9f13d539c059b0ae153a73c60f'),
     ('20261211000100', 'icon_clinical_financial_integrity', 'cdf3409767af41f87ce189d99eea6bdb'),
     ('20261211000200', 'icon_finance_cash_commitments', '6856fb14ecc48f302a3a3a6c32017940'),
-    ('20261211000300', 'icon_copilot_general_evaluation', '23a5702cb7fa2dfb7ff49047357f17f6')
+    ('20261211000300', 'icon_copilot_general_evaluation', '23a5702cb7fa2dfb7ff49047357f17f6'),
+    ('20261215000100', 'icon_private_admin_agenda', 'fdb1fa98af5e4f6f608664d1f3c5a024')
+), expected as (
+  select * from manifest where version<>'20261215000100'
+    or to_regprocedure('booking.admin_test_clinic()') is not null
 ), installed as (
   select version, name, md5(array_to_string(statements, E'\n')) as stored_md5
   from supabase_migrations.schema_migrations
@@ -45,6 +49,7 @@ with expected(version, migration_name, file_md5) as (
     count(distinct c.original) filter (where c.content_matches) as confirmed_content,
     count(*) as candidate_count,
     (select count(*) from installed) as total,
+    (select count(*) from expected) as expected_count,
     (select count(*) from expected e join installed i using (version)) as canonical_versions
   from candidates c
 ), grants(role_name, permissions) as (
@@ -87,16 +92,16 @@ with expected(version, migration_name, file_md5) as (
     ('booking_api.admin_finance_write(uuid,jsonb)', 'authenticated'),
     ('booking_api.clinic_instance()', 'service_role')
 ), checks as (
-  select 'Histórico: 29 originais e uma migration privada' as verificacao,
-    case when total<>30 or candidate_count>least(originals,registered) then 'bloqueador'
-      when originals=29 and registered=29 then 'aprovado'
+  select 'Histórico: migrations do repositório e uma migration privada' as verificacao,
+    case when total<>expected_count+1 or candidate_count>least(originals,registered) then 'bloqueador'
+      when originals=expected_count and registered=expected_count then 'aprovado'
       else 'pendente' end as estado,
-    format('%s registros; %s originais identificadas; %s IDs originais.',total,originals,canonical_versions) as detalhe
+    format('%s registros; %s/%s do repositório identificadas; %s IDs originais.',total,originals,expected_count,canonical_versions) as detalhe
   from migration_summary
   union all
   select 'Conteúdo original no registro',
-    case when confirmed_content=29 then 'aprovado' else 'pendente' end,
-    format('%s/29 hashes diretos. Se o importador reformatou SQL, conciliar os MD5 dos arquivos originais no registro da importação.',confirmed_content)
+    case when confirmed_content=expected_count then 'aprovado' else 'pendente' end,
+    format('%s/%s hashes diretos. Se o importador reformatou SQL, conciliar os MD5 dos arquivos originais no registro da importação.',confirmed_content,expected_count)
   from migration_summary
   union all
   select 'Uma clínica fictícia', case when count(*)=1 and coalesce(bool_and(test_environment),false)

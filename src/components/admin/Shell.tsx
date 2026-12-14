@@ -8,9 +8,8 @@ import { adminHref, adminNavigation } from '@/lib/admin/navigation';
 import { adminRelease } from '@/lib/admin/release';
 import { permits, profileLabels, type AdminProfile } from '@/lib/admin/permissions';
 import { LogoutButton } from './AuthForms';
-import { AdminMark } from './AuthSurface';
 import { AdminDrawer } from './Drawer';
-import { AdminButton, AdminEmpty } from './Primitives';
+import { AdminButton, AdminEmpty, AdminMark } from './Primitives';
 
 export type Theme = 'claro' | 'escuro';
 type Preferences = { theme: Theme; collapsed: boolean; toggleTheme: () => void; toggleMenu: () => void };
@@ -47,8 +46,8 @@ function Sidebar({ profile, close }: { profile: AdminProfile; close?: () => void
   </nav>;
 }
 
-export function AdminShell({ children, profile, initialTheme, initialCollapsed }: {
-  children: ReactNode; profile: AdminProfile; initialTheme: Theme; initialCollapsed: boolean;
+export function AdminShell({ children, profile, initialTheme, initialCollapsed, environment }: {
+  children: ReactNode; profile: AdminProfile; initialTheme: Theme; initialCollapsed: boolean; environment: string;
 }) {
   const [theme, setTheme] = useState(initialTheme);
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -77,7 +76,7 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed }
       { id: 'agenda', title: 'Agenda da semana', origin: 'Agenda Pro · Fictício', text: 'A semana demonstrativa tem horários com diferentes durações.' },
     ] : []),
     ...(permits(profile, 'admin.plan.operations') ? [
-      { id: 'recepcao', title: 'Operação local', origin: 'Ambiente de testes', text: 'A Visão executiva reúne alertas da recepção, das solicitações e dos encaixes.' },
+      { id: 'recepcao', title: 'Operação da clínica', origin: environment, text: 'A Visão executiva reúne alertas da recepção, das solicitações e dos encaixes.' },
     ] : []),
   ];
   const unread = notices.filter(({ id }) => !read.includes(id)).length;
@@ -106,7 +105,7 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed }
             <span className="adm-clinic-name">ICON Smile Clinic</span>
           </div>
           <div className="adm-top-end">
-            <span className="adm-badge adm-env">{adminRelease} · Teste local</span>
+            <span className="adm-badge adm-env">{adminRelease} · {environment}</span>
             <AdminButton aria-label={theme === 'claro' ? 'Ativar tema escuro' : 'Ativar tema claro'}
               onClick={toggleTheme}><Icon name={theme === 'claro' ? 'sparkle' : 'sun'} size={17}/></AdminButton>
             <AdminButton aria-label={'Notificações, ' + unread + ' não lidas'} aria-haspopup="dialog" disabled={!ready} onClick={() => setNotifications(true)}>
@@ -127,7 +126,7 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed }
           </div>
         </header>
         <main id="admin-main" className="adm-content" tabIndex={-1}>{children}
-          <footer className="adm-footer">{adminRelease} · ICON Management · Ambiente local de testes</footer>
+          <footer className="adm-footer">{adminRelease} · ICON Management · {environment}</footer>
         </main>
       </div>
       <AdminDrawer title="Menu administrativo" open={mobile} close={() => setMobile(false)}>

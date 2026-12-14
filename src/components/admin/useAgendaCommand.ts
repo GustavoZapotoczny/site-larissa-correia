@@ -16,7 +16,6 @@ export function useAgendaCommand(scope: string, saved: (command: AgendaCommand) 
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
-  const payload = useRef<{ key: string; value: string } | undefined>(undefined);
 
   useEffect(() => {
     try { setWaiting(storedAttempt(storageKey)); }
@@ -25,7 +24,6 @@ export function useAgendaCommand(scope: string, saved: (command: AgendaCommand) 
 
   function forget() {
     sessionStorage.removeItem(storageKey);
-    payload.current = undefined;
     setWaiting(undefined);
   }
 
@@ -35,27 +33,24 @@ export function useAgendaCommand(scope: string, saved: (command: AgendaCommand) 
     setBusy(true);
     setMessage('');
     let sent = false;
-    let retry = false;
     try {
-      const value = JSON.stringify(command);
       const previous = storedAttempt(storageKey);
-      if (previous && (payload.current?.key !== previous.key || payload.current.value !== value)) {
+      if (previous) {
+        setWaiting(previous);
         setMessage('Verifique a operação anterior antes de iniciar outra.');
         return;
       }
-      retry = !!previous;
-      const attempt = previous ?? { key: crypto.randomUUID(), operation: command.op, startedAt: new Date().toISOString() };
+      const attempt = { key: crypto.randomUUID(), operation: command.op, startedAt: new Date().toISOString() };
       sessionStorage.setItem(storageKey, JSON.stringify(attempt));
       setWaiting(attempt);
-      payload.current = { key: attempt.key, value };
       sent = true;
       await agendaPost({ kind: 'command', key: attempt.key, command });
       forget();
       saved(command);
     } catch (error) {
-      if (sent && !retry && rejectedAgendaCommand(error)) forget();
+      if (sent && rejectedAgendaCommand(error)) forget();
       setMessage(sent
-        ? agendaErrorMessage(error, 'A resposta não chegou. Verifique a operação anterior ou repita com os mesmos dados.')
+        ? agendaErrorMessage(error, 'A confirmação não chegou. Use “Verificar operação anterior” antes de tentar novamente.')
         : 'Não foi possível salvar a referência da tentativa neste navegador.');
     } finally {
       pending.current = false;
@@ -71,7 +66,7 @@ export function useAgendaCommand(scope: string, saved: (command: AgendaCommand) 
     try {
       const value = agendaRecovery.parse(await agendaPost({ kind: 'recover', ...waiting }));
       if (value.state === 'unknown') {
-        setMessage('A janela de verificação terminou. Confira a agenda e a auditoria antes de iniciar outra operação.');
+        setMessage('A janela de verificação terminou e não há comprovante disponível. Confira a Agenda e a Auditoria. A tentativa permanece pendente.');
         return;
       }
       forget();

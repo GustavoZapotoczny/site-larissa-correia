@@ -53,6 +53,10 @@ Base V25.9-F `991d7eb`, preservada em `snapshot/v25-9-f-pre-v25-10`. A auditoria
 | D · Operação real | Instalação sem seed validada em Postgres descartável. Modo real, infraestrutura, backup, recuperação e aceites no destino seguem pendentes. |
 | E · GO/NO-GO | Preparação entregue. Uso real permanece NO-GO. [Relatório](docs/V25-10-RELATORIO.md) · [Matriz](docs/V25-10-OPERACAO.md) |
 
+## V25.10.1 · Agenda Pro remota
+
+Base `397a020`. Fix da Agenda interna com o agendamento público fechado e recuperação idempotente validada localmente. O Preview precisa da migration incremental no Supabase de homologação após autorização. [Causa, arquivos e validação](docs/V25-10-1-RELATORIO.md)
+
 ## Retomada
 
 - A V25.7 preservou os hashes das 28 migrations. A jornada da V25.3 foi reexecutada na V25.5, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)

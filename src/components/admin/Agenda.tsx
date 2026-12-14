@@ -165,7 +165,7 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
   </div>;
 
   return <div className="adm-agenda-page">
-    <AdminTitle title="Agenda Pro" description="Ambiente local de testes — dados fictícios persistidos."
+    <AdminTitle title="Agenda Pro" description="Organize consultas, remarcações e bloqueios com dados fictícios."
       action={permits(profile, 'agenda.create') && <AdminButton tone="primary" disabled={!writes} onClick={() => startForm('create')}>
         <Icon name="plus" size={17}/> Nova consulta</AdminButton>}/>
     <MetricGrid values={[
@@ -210,7 +210,6 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
         </details>
       </form>
       <div className="adm-calendar-label">
-        <span className="adm-badge">Ambiente local de testes — dados fictícios persistidos</span>
         {data && !error && <span role="status">{count} {count === 1 ? 'evento' : 'eventos'} {view === 'mes' ? 'na grade mensal' : 'no período'}</span>}
       </div>
       {announcement && <AdminNotice kind="success">{announcement}</AdminNotice>}
