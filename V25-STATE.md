@@ -49,6 +49,9 @@ Base V25.9-F `991d7eb`, preservada em `snapshot/v25-9-f-pre-v25-10`. A auditoria
 | --- | --- |
 | A · V25.9-F | Auditoria consolidada verificada em banco descartável. Metadados do GitHub confirmaram o deployment F. MFA e escopo dos operadores remotos seguem pendentes. |
 | B · Jornada integrada | Chromium, HTTP, RPC e banco local confirmaram cadastro, arraste, conflito, atendimento, prontuário, plano, orçamento e financeiro com dois perfis fictícios. |
+| C · Site institucional | Plano publicado. Build e sondas locais confirmaram páginas institucionais abertas, painel e Portal fechados e envio público bloqueado. [Plano](docs/V25-10-PUBLICACAO.md) |
+| D · Operação real | Instalação sem seed validada em Postgres descartável. Modo real, infraestrutura, backup, recuperação e aceites no destino seguem pendentes. |
+| E · GO/NO-GO | Preparação entregue. Uso real permanece NO-GO. [Relatório](docs/V25-10-RELATORIO.md) · [Matriz](docs/V25-10-OPERACAO.md) |
 
 ## Retomada
 

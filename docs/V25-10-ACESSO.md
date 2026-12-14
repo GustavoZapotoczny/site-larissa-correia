@@ -9,3 +9,9 @@
 5. Em caso de falha, feche o acesso no nível da Vercel, desligue a flag no Preview e faça redeploy. Desative versões antigas que manteriam o ambiente aberto. Se houver suspeita de exposição, revogue sessões e chaves afetadas. Registre só evidências sanitizadas.
 
 O proprietário informou a proteção, a compilação do Preview, dez verificações externas aprovadas, a flag desligada, a rotação e os controles do Supabase. O reteste remoto nesta sessão recebeu 403 do proxy ao abrir o túnel HTTPS do Supabase. A auditoria e o acesso dos dois operadores no destino precisam de evidência própria.
+
+## Site público e operação definitiva, após autorização
+
+6. Aprovar conteúdo e contatos, confirmar domínio, HTTPS, plano comercial e proteção distinta do site e do painel. Criar o projeto público só com configuração institucional. Testar rotas privadas fechadas e o envio de agendamento desativado.
+7. Confirmar que o Supabase definitivo está isolado e vazio, com migrations revisadas, cofre, perfis, MFA, backup, restore e monitoramento aceitos. Concluir os testes do modo real, a revisão de LGPD e os aceites clínico e financeiro. Registrar o GO/NO-GO antes de alterar o ambiente de produção.
+8. Planejar a janela, snapshot e rollback, responsável de plantão e contingência. Validar o endereço de cada destino e os alertas. Salvar somente evidências sanitizadas. [Plano de publicação](V25-10-PUBLICACAO.md) · [Matriz e manual](V25-10-OPERACAO.md)

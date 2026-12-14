@@ -126,3 +126,7 @@ A V25.8 corrigiu a avaliação geral no Copilot, retestou isolamento e recupera�
 ### V25.9 · Edição privada
 
 O trabalho autorizado abrange configuração individual, preparação da infraestrutura, homologação com dados fictícios e decisão de implantação para uso exclusivo da Dra. Larissa Correia. A meta de 18/12/2026 depende da infraestrutura de destino, dos resultados de homologação e da autorização específica para uso real. [Checkpoints](V25-STATE.md#v259--private-edition)
+
+### V25.10 · Preparação para lançamento privado
+
+Auditoria remota consolidada, jornada integrada local aprovada, matriz GO/NO-GO, manual e plano para site público sem credenciais e painel privado protegido. A ativação real depende de homologação no destino, implementação autorizada do modo privado de produção e aceites formais. [Relatório](docs/V25-10-RELATORIO.md) · [Plano](docs/V25-10-PUBLICACAO.md)

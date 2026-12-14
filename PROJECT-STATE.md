@@ -1,12 +1,12 @@
 # ICON Management — estado do projeto
 
-Atualizado em 11 de dezembro de 2026. **V25.9 — ICON Private Edition**, em preparação e homologação fictícia. A V25.8 mantém o parecer de lançamento geral não apto. O uso real permanece bloqueado. [Estado da V25](V25-STATE.md) · [Relatório da edição privada](docs/V25-9-RELATORIO.md)
+**V25.10 — Preparação para lançamento privado.** Auditoria remota revisada, jornada integrada fictícia aprovada localmente e plano de publicação separado para site e painel. O uso real permanece bloqueado. [Relatório V25.10](docs/V25-10-RELATORIO.md)
 
-A edição privada tem uma bancada fictícia local e uma restauração cifrada comprovada em instância separada. A matriz final exige infraestrutura definitiva, homologação com Larissa e autorização expressa antes de uso real. [Decisão da V25.9](docs/V25-9-LIBERACAO.md)
-
-O checkpoint F prepara um Preview Git privado para homologação com o Supabase fictício designado. A publicação, a auditoria no destino, o acesso dos dois avaliadores e o MFA individual seguem pendentes. [Homologação remota](docs/V25-9-HOMOLOGACAO-REMOTA.md)
+O Preview da V25.9-F compilou segundo o GitHub. O acesso dos dois operadores no destino e os controles do Supabase remoto precisam de evidência direta. O checklist consolida as ações externas e a matriz registra os requisitos para liberação. [Checklist](docs/V25-10-ACESSO.md) · [Matriz](docs/V25-10-OPERACAO.md)
 
 ## Referências de recuperação
+
+- Base da V25.10 `991d7eb`, preservada por `snapshot/v25-9-f-pre-v25-10`. A entrega de preparação usa `snapshot/v25-10-final-preparacao`. As 29 migrations do GitHub foram preservadas. [Estado da V25](V25-STATE.md)
 
 - Base `e0f7250` da V25.7 preservada em `snapshot/v25-7-pre-v25-8`. A V25.8 encerra em `snapshot/v25-8-final`. As 28 migrations históricas permanecem intactas e a migration 29 corrige a seleção da avaliação geral no Copilot. [Estado da V25](V25-STATE.md)
 
@@ -130,4 +130,4 @@ Foram preservadas as 27 migrations anteriores. A V25.5 acrescentou a agregação
 
 ## Próxima etapa
 
-Conservar os resultados da V25.8 e resolver os bloqueadores da matriz final. Prioridades abertas são Caixa sob carga, infraestrutura e recuperação comercial, revisão independente, Firefox, WebKit, leitores de tela, aparelhos físicos e aceites humanos e especializados. A V26 aguarda autorização expressa. [Matriz final](docs/V25-MATRIZ-FINAL.md) · [Pendências históricas](docs/v25/PENDENCIAS-HISTORICAS.md)
+Homologar a V25.10 no Preview fictício com acesso individual, concluir os requisitos do destino e registrar uma decisão formal de lançamento. A produção privada fica bloqueada. O agendamento público real tem aceite separado. [Plano](docs/V25-10-PUBLICACAO.md) · [Checklist](docs/V25-10-ACESSO.md)
