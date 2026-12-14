@@ -41,6 +41,10 @@ A preparação para uso exclusivo da Dra. Larissa Correia parte de `e934270`, pr
 | E · Decisão de implantação | Matriz, manual e checklist entregues. Parecer restrito à preparação da homologação fictícia. Uso real depende de destino, aceites, validação operacional e autorização específica. [Decisão](docs/V25-9-LIBERACAO.md) |
 | F · Homologação remota | Candidato de Preview privado, auditoria SQL e roteiro de publicação preparados. A comprovação no Supabase remoto, acesso Vercel dos dois avaliadores e MFA individual permanecem pendentes. [Checkpoint F](docs/V25-9-HOMOLOGACAO-REMOTA.md) |
 
+## V25.10 · Finalização privada
+
+Base V25.9-F `991d7eb`, preservada em `snapshot/v25-9-f-pre-v25-10`. A auditoria SQL consolidada reconhece importações por conteúdo ou metadados e separa pré-voo, equivalência e TOTP. A bancada descartável aprovou os casos de importação e ACL. A comprovação remota permanece em aberto por bloqueio do proxy. Jornada local e preparação de lançamento em andamento. [Checklist externo](docs/V25-10-ACESSO.md)
+
 ## Retomada
 
 - A V25.7 preservou os hashes das 28 migrations. A jornada da V25.3 foi reexecutada na V25.5, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)
