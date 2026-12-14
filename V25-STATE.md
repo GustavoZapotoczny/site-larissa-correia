@@ -43,7 +43,12 @@ A preparação para uso exclusivo da Dra. Larissa Correia parte de `e934270`, pr
 
 ## V25.10 · Finalização privada
 
-Base V25.9-F `991d7eb`, preservada em `snapshot/v25-9-f-pre-v25-10`. A auditoria SQL consolidada reconhece importações por conteúdo ou metadados e separa pré-voo, equivalência e TOTP. A bancada descartável aprovou os casos de importação e ACL. A comprovação remota permanece em aberto por bloqueio do proxy. Jornada local e preparação de lançamento em andamento. [Checklist externo](docs/V25-10-ACESSO.md)
+Base V25.9-F `991d7eb`, preservada em `snapshot/v25-9-f-pre-v25-10`. A auditoria SQL e a jornada fictícia local passaram. A comprovação remota permanece em aberto por bloqueio do proxy. [Checklist externo](docs/V25-10-ACESSO.md)
+
+| Checkpoint | Estado |
+| --- | --- |
+| A · V25.9-F | Auditoria consolidada verificada em banco descartável. Metadados do GitHub confirmaram o deployment F. MFA e escopo dos operadores remotos seguem pendentes. |
+| B · Jornada integrada | Chromium, HTTP, RPC e banco local confirmaram cadastro, arraste, conflito, atendimento, prontuário, plano, orçamento e financeiro com dois perfis fictícios. |
 
 ## Retomada
 
