@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { browser, enroll, fixture, origin, redact, rpc, showMfa, state, stateCookie, verify } from '../admin-browser-fixtures.mjs';
 import { privateEditionGrants, profA, sql } from '../admin-local-fixtures.mjs';
 import { agendaPost, agendaRead, available, chooseDay, exactButton, futureDay, runCommand, services } from '../agenda-browser-actions.mjs';
+import { adminEnvironment, adminRelease } from '../../src/lib/admin/release.ts';
 
 assert.equal(process.env.ICON_QA_DB_CONTAINER, 'supabase_db_icon-v2511-homologacao');
 assert.equal(sql("select test_environment||':'||booking_enabled from booking.clinic_settings"), 'true:false');
@@ -32,7 +33,7 @@ try {
   const patient = (await saved.json()).id;
   assert.match(patient, /^[0-9a-f-]{36}$/);
   await page.goto(origin + '/admin/agenda');
-  await page.locator('.adm-footer').getByText(/V25\.10\.1.*Ambiente local de testes/).waitFor();
+  await page.locator('.adm-footer').getByText(adminRelease+' · ICON Management · '+adminEnvironment(false),{exact:true}).waitFor();
   const day = await futureDay(page, async (date) => {
     const slots = await available(page, date, services.short);
     return slots.includes('09:00') && slots.includes('10:00');

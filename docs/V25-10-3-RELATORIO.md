@@ -19,6 +19,7 @@ Base `d88270c`, branch `feature/v25-total-assurance`. O snapshot `snapshot/v25-1
 - PostgreSQL descartável com as 30 migrations históricas e a Private Edition simulada. Jornada pela RPC da Recepção, bloqueio antes do início e em outra consulta do mesmo paciente, registros observado e realizado, finalização e documentos. Verificados busca e conversão integral e parcial, persistência, idempotência, bloqueio de cobrança duplicada, compra, recebimento, consumo, movimentações, contagem e ajuste.
 - Chromium em configuração equivalente ao Preview, com Auth simulado e dados sintéticos exportados do PostgreSQL isolado. Verificados seleção da evolução vinculada, atalho da proposta, Cadastros, rótulo da versão e gravação após confirmação explícita. Os quatro PDFs retornaram A4 com o aviso obrigatório, modo inline e download. Verificados arquivo multipágina, ausência da dependência opcional de Helvetica e acesso negado sem MFA. A impressão pelo diálogo nativo e em impressora permanece pendente.
 - Sondas HTTP em modo produção confirmaram Home disponível, acesso administrativo fechado, escrita em Estoque bloqueada, Portal fechado e agendamento público indisponível.
+- A regressão de recuperação da Agenda Pro acompanha o identificador central da versão. Para perda de resposta e remarcação, permanece como referência o ensaio integral da V25.10.1. [Evidências anteriores](V25-10-1-RELATORIO.md)
 - Os testes acima são locais. O Supabase remoto não foi alterado e o reteste com a conta do proprietário permanece pendente.
 
 ## Instalação e reteste no Preview
