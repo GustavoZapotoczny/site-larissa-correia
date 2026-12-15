@@ -21,7 +21,8 @@ function failure(code?:string,message?:string) {
 export async function POST(request:Request) {
   const access=await getAccess();
   if (access.kind==='fechado') return adminError(404,'Área indisponível.');
-  if (access.kind==='login'||access.kind==='expirado') return adminError(401,'Entre novamente.');
+  if (access.kind==='login'||access.kind==='expirado') return adminError(401,'Sua sessão expirou. Entre novamente.');
+  if (access.kind==='erro') return adminError(503,'Não foi possível verificar a sessão. Tente novamente.');
   if (access.kind!=='autorizado'||request.headers.get('origin')!==access.config.origin
     || ![null,'same-origin'].includes(request.headers.get('sec-fetch-site'))||!permits(access.profile,'inventory.read')) return failure('42501');
   const input=await readAdminBody(request,inventoryRequest,36000);

@@ -7,6 +7,7 @@ import { adminEnvironment, adminRelease } from '../src/lib/admin/release.ts';
 import { homologationGrants } from '../src/lib/admin/homologation-grants.mjs';
 import { adminNavigation } from '../src/lib/admin/navigation.ts';
 import { remainingMfaSession } from '../src/lib/admin/session-age.ts';
+import { adminPost } from '../src/lib/admin/client-session.ts';
 import { bookingMode, isPreviewContact } from '../src/lib/agendamento/server/config.ts';
 import { contatoSchema } from '../src/lib/agendamento/validation.ts';
 
@@ -74,7 +75,7 @@ test('o painel do Preview permanece autorizado com agendamento público desligad
   assert.ok(admin?.remote);
   assert.equal(booking.kind, 'indisponivel');
   assert.match(adminEnvironment(!!admin.remote), /Homologação privada.*Preview/);
-  assert.equal(adminRelease, 'V25.10.2');
+  assert.equal(adminRelease, 'V25.10.3');
 });
 
 test('concessão ampliada exige a combinação exata de proprietário, clínica e profissional no Preview fechado', () => {
@@ -101,6 +102,47 @@ test('renovação conta desde o TOTP original e mantém o limite mesmo com novo 
   assert.equal(remainingMfaSession(jwt('aal2',amr,4601),4601),0);
   assert.equal(remainingMfaSession(jwt('aal1',amr,1100),1100),null);
   assert.equal(remainingMfaSession(jwt('aal2',['totp'],1100),1100),null);
+});
+
+test('leituras concorrentes compartilham a renovação e repetem a consulta uma vez', async ({mock}) => {
+  const queries = new Map();
+  let renewals = 0;
+  mock.method(globalThis,'fetch',async (path) => {
+    if(path === '/api/admin/session/refresh') {
+      renewals++;
+      return Response.json({ estado:'renovada' });
+    }
+    const count = (queries.get(path) ?? 0) + 1;
+    queries.set(path,count);
+    return Response.json({}, { status:count === 1 ? 401 : 200 });
+  });
+  const responses = await Promise.all([
+    adminPost('/api/admin/estoque',{ action:'read' },'read'),
+    adminPost('/api/admin/operacoes',{ kind:'read' },'read'),
+  ]);
+  assert.deepEqual(responses.map(({status})=>status),[200,200]);
+  assert.deepEqual([...queries.values()],[2,2]);
+  assert.equal(renewals,1);
+});
+
+test('confirmação expirada é renovada sem reenviar e a perda de resposta preserva a recuperação', async ({mock}) => {
+  let writes = 0;
+  let renewals = 0;
+  mock.method(globalThis,'fetch',async (path) => {
+    if(path === '/api/admin/session/refresh') {
+      renewals++;
+      return Response.json({ estado:'renovada' });
+    }
+    if(++writes === 1) return Response.json({}, { status:401 });
+    throw new TypeError('Conexão interrompida no teste');
+  });
+  const result = await adminPost('/api/admin/estoque',{ action:'write' },'write');
+  assert.match((await result.json()).mensagem,/Sessão renovada/);
+  assert.equal(writes,1);
+  assert.equal(renewals,1);
+  await assert.rejects(adminPost('/api/admin/estoque',{ action:'write' },'write'),TypeError);
+  assert.equal(writes,2);
+  assert.equal(renewals,1);
 });
 
 test('perfis remotos recusam outra identidade, outro escopo e privilégios fora da edição', () => {

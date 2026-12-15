@@ -1,7 +1,9 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import Link from 'next/link';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTable, AdminTitle, MetricGrid } from './Primitives';
 import { FinanceDate, field } from './FinanceForms';
 import { formatStockQuantity as qty, inventoryKinds, inventoryResults, readStockQuantity, type InventoryCommand,
@@ -32,7 +34,7 @@ const messageOf=(error:unknown)=>error instanceof Error?error.message:'Operaçã
 const expiration=(lot:Lot)=>Boolean(lot.expires&&lot.expires<localToday());
 
 async function call(body:unknown){
-  const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const response=await adminAction(api,body);
   return {status:response.status,body:await response.json()};
 }
 async function read<K extends InventoryQuery['op']>(query:InventoryQuery & {op:K}):Promise<InventoryResult<K>> {
@@ -56,16 +58,19 @@ function Pick({name,label,options,initial,optional=false,onChange}:{name:string;
     {options.map((option)=><option key={option.id} value={option.id}>{option.name}</option>)}</select></AdminField>;
 }
 function Reason(){return <AdminField label="Justificativa"><AdminInput name="reason" minLength={2} maxLength={500} required/></AdminField>;}
-function Quantity({name='quantity',label='Quantidade',value}:{name?:string;label?:string;value?:number}){
-  return <AdminField label={label}><input name={name} inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,3})?" required
+function Quantity({name='quantity',label='Quantidade',value,hint,placeholder}:{name?:string;label?:string;value?:number;hint?:string;placeholder?:string}){
+  const hintId=useId();
+  const field=<AdminField label={label}><input name={name} inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,3})?" required
+    aria-describedby={hint ? hintId : undefined} placeholder={placeholder}
     defaultValue={value===undefined?undefined:String(value/1000).replace('.',',')}/></AdminField>;
+  return hint ? <div className="adm-field">{field}<small id={hintId} className="adm-caption">{hint}</small></div> : field;
 }
 function MoneyField({name,label,value}:{name:string;label:string;value?:number}){
   return <AdminField label={label}><AdminInput name={name} format="money" required
     defaultValue={value===undefined?undefined:plainMoney(value)}/></AdminField>;
 }
-function TextField({name,label,value,limit,optional=false}:{name:string;label:string;value?:string|null;limit:number;optional?:boolean}){
-  return <AdminField label={label}><AdminInput name={name} defaultValue={value??''} maxLength={limit} required={!optional}/></AdminField>;
+function TextField({name,label,value,limit,optional=false,placeholder}:{name:string;label:string;value?:string|null;limit:number;optional?:boolean;placeholder?:string}){
+  return <AdminField label={label}><AdminInput name={name} defaultValue={value??''} placeholder={placeholder} maxLength={limit} required={!optional}/></AdminField>;
 }
 function Pager({page,length,size=25,change,disabled}:{page:number;length:number;size?:number;change:(page:number)=>void;disabled?:boolean}){
   return page>0||length>=size?<div className="adm-tools"><AdminButton disabled={disabled||page===0} onClick={()=>change(page-1)}>Anterior</AdminButton>
@@ -100,7 +105,7 @@ export function InventoryWorkspace({screen,profile,initialOptions,initialSummary
       sessionStorage.setItem(pendingKey,key);
       const {status,body}=await call({action:'write',key,command});
       if(status!==200){
-        if(status<500)clear();
+        if(status<500 && status!==408)clear();
         throw new Error(body.mensagem??'Registro indisponível.');
       }
       await done();return true;
@@ -141,6 +146,7 @@ type Shared={disabled:boolean;revision:number;show:Show;options:Options;write:Wr
 
 function MaterialForm({material,options,write,disabled}:{material?:Material;options:Options;write:Write;disabled:boolean}){
   const [tracks,setTracks]=useState(false);
+  const lotHint=useId();
   return <Form label={material?'Salvar cadastro':'Cadastrar material'} disabled={disabled} action={(data)=>void write({
     op:'material',id:material?.id,code:material?undefined:field(data,'code'),barcode:field(data,'barcode')||undefined,
     name:field(data,'name'),description:field(data,'description'),category:field(data,'category'),manufacturer:field(data,'manufacturer'),
@@ -151,18 +157,22 @@ function MaterialForm({material,options,write,disabled}:{material?:Material;opti
   })}>
     {!material&&<TextField name="code" label="Código interno" limit={40}/>}
     <TextField name="barcode" label="Código de barras" value={material?.barcode} limit={32} optional/>
-    <TextField name="name" label="Nome" value={material?.name} limit={120}/>
+    <TextField name="name" label="Nome" value={material?.name} limit={120} placeholder="Ex.: Luvas"/>
     <TextField name="description" label="Descrição" value={material?.description} limit={500} optional/>
     <TextField name="category" label="Categoria" value={material?.category} limit={100}/>
     <TextField name="manufacturer" label="Fabricante" value={material?.manufacturer} limit={100}/>
-    {!material&&<><TextField name="purchaseUnit" label="Unidade de compra" limit={30}/>
-      <TextField name="consumptionUnit" label="Unidade de consumo" limit={30}/>
-      <Quantity name="conversion" label="Unidades de consumo por unidade de compra" value={1000}/>
-      <label><input type="checkbox" checked={tracks} onChange={(event)=>setTracks(event.target.checked)}/> Controlar lote</label>
-      {tracks&&<label><input name="expiry" type="checkbox"/> Controlar validade</label>}</>}
+    {!material&&<><TextField name="purchaseUnit" label="Unidade de compra" limit={30} placeholder="Ex.: Caixa"/>
+      <TextField name="consumptionUnit" label="Unidade de consumo" limit={30} placeholder="Ex.: Unidade"/>
+      <Quantity name="conversion" label="Quantidade por unidade de compra" value={1000}
+        hint="Uma caixa com 200 luvas corresponde a 200 unidades de consumo. Informe 200 nesse caso."/>
+      <fieldset className="adm-clinical-question"><legend>Rastreabilidade</legend>
+        <label><input type="checkbox" checked={tracks} aria-describedby={lotHint} onChange={(event)=>setTracks(event.target.checked)}/> Controlar lotes</label>
+        <p id={lotHint} className="adm-caption">Ative para identificar o lote em cada entrada. Habilite também a validade se precisar registrar o vencimento.</p>
+        {tracks&&<label><input name="expiry" type="checkbox"/> Controlar validade</label>}
+      </fieldset></>}
     <Pick name="supplier" label="Fornecedor preferencial" options={options.suppliers} initial={material?.supplier_id??undefined} optional/>
-    <Quantity name="minimum" label="Estoque mínimo" value={material?.minimum??0}/>
-    <Quantity name="maximum" label="Estoque máximo" value={material?.maximum}/>
+    <Quantity name="minimum" label="Estoque mínimo" value={material?.minimum??0} hint="Saldo para alerta, informado em unidades de consumo."/>
+    <Quantity name="maximum" label="Estoque máximo" value={material?.maximum} hint="Limite desejado, em unidades de consumo. O máximo deve ser igual ou superior ao mínimo."/>
     <TextField name="location" label="Localização" value={material?.location} limit={120}/><Reason/>
   </Form>;
 }

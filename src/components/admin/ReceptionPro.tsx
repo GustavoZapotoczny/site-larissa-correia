@@ -101,7 +101,11 @@ export function ReceptionPro({ today, profile, scope }: { today: DateKey; profil
                   {item.journey.departure && <> · Saída {timeInSaoPaulo(item.journey.departure)}</>}
                 </p>}
                 {!!timing.alerts.length && <ul className="adm-ops-alerts">{timing.alerts.map((alert)=><li key={alert}>{alert}</li>)}</ul>}
-                <AdminButton onClick={()=>{command.clearMessage();setSelected(item.id);}}>Detalhes e ações</AdminButton>
+                <div className="adm-auth-actions">
+                  <AdminButton onClick={()=>{command.clearMessage();setSelected(item.id);}}>Detalhes e ações</AdminButton>
+                  {item.journey.started && permits(profile,'clinical.read') &&
+                    <Link prefetch={false} className="adm-button" href={'/admin/prontuarios/atendimento/'+item.id}>Abrir prontuário</Link>}
+                </div>
               </article>;
             })}
           </section>;

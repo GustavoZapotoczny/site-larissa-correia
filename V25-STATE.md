@@ -59,7 +59,11 @@ Base `397a020`. Fix da Agenda interna com o agendamento público fechado e recup
 
 ## V25.10.2 · Homologação completa
 
-Base `97371a2`. A ampliação de permissões exige a instalação privada e conserva o perfil profissional existente. A sessão do proprietário no Preview será homologada após a execução autorizada do SQL. [Relatório e instruções](docs/V25-10-2-RELATORIO.md)
+Base `97371a2`. O proprietário confirmou 32 migrations no destino, a concessão de homologação, Agenda Pro, Recepção e as principais operações financeiras. [Relatório](docs/V25-10-2-RELATORIO.md)
+
+## V25.10.3 · Correções da homologação online
+
+Base `d88270c`, preservada em `snapshot/v25-10-2-pre-v25-10-3`. Testes dirigidos da jornada clínica, PDFs, conversão, estoque e sessão foram executados localmente. Instalação incremental e reteste no Preview pendentes. Produção segue bloqueada. [Relatório e SQL](docs/V25-10-3-RELATORIO.md)
 
 ## Retomada
 

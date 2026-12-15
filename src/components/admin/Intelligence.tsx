@@ -1,5 +1,7 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import { useEffect,useRef,useState,type FormEvent,type ReactNode } from 'react';
 import { AdminButton,AdminEmpty,AdminField,AdminNotice,AdminTable,AdminTitle } from './Primitives';
 import { field } from './FinanceForms';
@@ -32,7 +34,7 @@ const alertMetrics=['overdue','noShow','lateFollowups','critical','expiredLots',
 const number=new Intl.NumberFormat('pt-BR');
 
 async function send(payload:unknown,signal?:AbortSignal){
-  const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal});
+  const response=await adminAction(api,payload,['history','options'],signal);
   const data=await response.json();
   if(!response.ok)throw new Error(data.mensagem??'Operação indisponível.');
   return data;

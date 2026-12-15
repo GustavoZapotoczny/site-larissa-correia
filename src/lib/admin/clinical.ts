@@ -83,7 +83,10 @@ const record = z.object({
 export const clinicalWorkspace = z.object({
   patient: clinicalPatient,
   professional: z.string(),
-  appointments: z.array(z.object({ id: clinicalId, lineage_id: clinicalId, starts_at: z.string(), service: z.string() })),
+  appointments: z.array(z.object({
+    id: clinicalId, lineage_id: clinicalId, starts_at: z.string(), service: z.string(),
+    started_at: z.string().nullish(), finished_at: z.string().nullish(), facts_allowed: z.boolean().optional(),
+  })),
   records: z.array(z.discriminatedUnion('state', [
     record.extend({ state: z.literal('draft'), parent_id: z.null(), content: evolution }),
     record.extend({ state: z.literal('final'), parent_id: z.null(), content: evolution }),

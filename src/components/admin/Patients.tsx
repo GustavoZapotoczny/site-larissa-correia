@@ -8,15 +8,13 @@ import { digitosNacionais } from '@/lib/agendamento/validation';
 import { contactPreferences, patientList, patientRegistration, patientSaved,
   type PatientProfile, type PatientRequest, type PatientSummary } from '@/lib/admin/patients';
 import { AdminButton, AdminEmpty, AdminField, AdminNotice, AdminTable, AdminTitle } from './Primitives';
+import { adminPost } from '@/lib/admin/client-session';
 import { Pager } from './OperationsUI';
 
 export const patientPath = '/admin/pacientes';
 
 async function request(input: PatientRequest, signal?: AbortSignal) {
-  const response = await fetch('/api/admin/pacientes',{
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(input), cache:'no-store',
-    signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
-  });
+  const response = await adminPost('/api/admin/pacientes', input, input.kind === 'list' ? 'read' : 'write', signal);
   const data = await response.json();
   if (!response.ok) throw new Error(data.mensagem || 'Não foi possível consultar o cadastro.');
   return data;

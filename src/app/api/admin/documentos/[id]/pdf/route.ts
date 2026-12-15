@@ -2,7 +2,7 @@ import { adminError } from '@/lib/admin/http';
 import { clinicalId } from '@/lib/admin/clinical';
 import { documentScope } from '@/lib/admin/document-access';
 import { documentDetail } from '@/lib/admin/documents';
-import { makeDocumentPdf } from '@/lib/admin/document-pdf';
+import { logPdfFailure, makeDocumentPdf } from '@/lib/admin/document-pdf';
 import { authClient, getAccess } from '@/lib/admin/session';
 
 export const runtime = 'nodejs';
@@ -28,7 +28,8 @@ export async function GET(request:Request,{params}:{params:Promise<{id:string}>}
       'Content-Type':'application/pdf','Content-Disposition':(query.get('modo')==='imprimir' ? 'inline' : 'attachment')+'; filename="ICON-documento-ficticio.pdf"',
       'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
     }});
-  } catch {
+  } catch (error) {
+    logPdfFailure('clinical',error);
     return adminError(503,'PDF indisponível no momento.');
   }
 }

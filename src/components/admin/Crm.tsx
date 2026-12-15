@@ -1,5 +1,7 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
@@ -36,7 +38,7 @@ type PipelineFilters=Pick<Extract<CrmQuery,{op:'board'}>,'stage'|'origin'|'owner
 type Screen='pipeline'|'opportunity'|'tasks'|'campaigns';
 
 async function send(payload:unknown){
-  const response=await fetch('/api/admin/crm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const response=await adminAction('/api/admin/crm',payload);
   return {status:response.status,body:await response.json()};
 }
 

@@ -19,7 +19,10 @@ export default async function ClinicalPatientPage({ params, searchParams }: {
   const result = clinicalWorkspace.safeParse(data);
   if (!result.success) return <AdminNotice kind="error">Prontuário indisponível. Tente novamente.</AdminNotice>;
   const { atendimento, secao } = await searchParams;
-  const appointment = result.data.appointments.find(({ lineage_id }) => lineage_id === atendimento)?.id;
+  const running = result.data.appointments.filter(({ started_at, finished_at }) => started_at && !finished_at);
+  const appointment = atendimento
+    ? result.data.appointments.find(({ lineage_id }) => lineage_id === atendimento)?.id
+    : running.length === 1 ? running[0].id : undefined;
   return <>
     {permits(access.profile,'lab.read')&&<Link className="adm-inline-link" href={'/admin/laboratorio?paciente='+id.data}>Histórico laboratorial</Link>}
     <ClinicalPanel data={result.data} permissions={access.profile.permissoes}

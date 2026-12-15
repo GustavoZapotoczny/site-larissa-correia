@@ -1,5 +1,7 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import { useCallback,useEffect,useRef,useState,type FormEvent,type ReactNode } from 'react';
 import { AdminButton,AdminEmpty,AdminField,AdminInput,AdminNotice,AdminTitle } from './Primitives';
 import { field } from './FinanceForms';
@@ -12,7 +14,7 @@ type Write=(command:StaffCommand)=>Promise<boolean>;
 type Work={revision:number;write:Write;show:Show;busy:boolean};
 
 async function send(payload:unknown){
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const response=await adminAction(endpoint,payload);
   const data=await response.json();
   if(!response.ok)throw new Error(data.mensagem??'Operação indisponível.');
   return data;

@@ -1,5 +1,8 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+import Link from 'next/link';
+
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTable, AdminTitle, MetricGrid } from './Primitives';
 import {
@@ -14,7 +17,9 @@ const sections = {
   payable: ['Contas a pagar', 'Acompanhe compromissos, parcelas e pagamentos de fornecedores.'],
   cards: ['Baixa de cartão', 'Confira a previsão e a liquidação líquida pela operadora.'],
   cash: ['Fluxo de caixa', 'Acompanhe movimentos efetivos e compromissos previstos.'],
+  catalog: ['Cadastros financeiros', 'Gerencie fornecedores, contas financeiras, categorias e formas de pagamento.'],
 };
+const catalogLabels = { supplier:'Fornecedores', account:'Contas financeiras', category:'Categorias', method:'Formas de pagamento' };
 const historyLabels = {
   post: 'Baixa', reverse: 'Estorno', settle: 'Liquidação', cancel: 'Cancelamento',
   adjust: 'Ajuste', opening: 'Saldo inicial', transfer: 'Transferência interna',
@@ -35,9 +40,7 @@ type MainResult = FinanceResult<MainQuery['op']>;
 type Pending = { key: string; command?: FinanceCommand };
 
 async function request(payload: { action: 'read'; query: FinanceQuery } | { action: 'write'; key: string; command: FinanceCommand }) {
-  const response = await fetch('/api/admin/financeiro', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  });
+  const response = await adminAction('/api/admin/financeiro',payload);
   return { status: response.status, body: await response.json() };
 }
 
@@ -49,18 +52,20 @@ async function readFinance<K extends keyof typeof financeResults>(query: Finance
   return parsed.data as FinanceResult<K>;
 }
 
-export function FinanceWorkspace({ section, profile, initial, initialItems }: {
+export function FinanceWorkspace({ section, profile, initial, initialItems, budgetSearch, initialBudgets }: {
   section: FinanceSection; profile: AdminProfile; initial: MainResult | null; initialItems: FinanceResult<'options'>;
+  budgetSearch: string; initialBudgets: FinanceResult<'budgets'> | null;
 }) {
-  const [query, setQuery] = useState<MainQuery>(() => initialFinanceQuery(section));
+  const [query, setQuery] = useState<MainQuery>(() => initialFinanceQuery(section === 'catalog' ? 'payable' : section));
   const [results, setResults] = useState(initial);
   const [items, setItems] = useState(initialItems);
   const [detail, setDetail] = useState<FinanceResult<'detail'> | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [settling, setSettling] = useState<string | null>(null);
-  const [budgets, setBudgets] = useState<FinanceResult<'budgets'>>([]);
-  const [budgetId, setBudgetId] = useState('');
-  const [budgetFilters, setBudgetFilters] = useState({ search: '', page: 0 });
+  const [budgets, setBudgets] = useState<FinanceResult<'budgets'> | null>(initialBudgets);
+  const [budgetId, setBudgetId] = useState(initialBudgets?.find(({id})=>id===budgetSearch)?.id ?? '');
+  const [budgetFilters, setBudgetFilters] = useState({ search: budgetSearch, page: 0 });
+  const [catalogKind,setCatalogKind] = useState<keyof typeof catalogLabels>('supplier');
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -117,11 +122,14 @@ export function FinanceWorkspace({ section, profile, initial, initialItems }: {
     setMessage({ text: 'Operação confirmada.' });
     setSettling(null);
     if (command?.op === 'convert') {
-      setBudgets((current) => current.filter((item) => item.id !== command.id));
+      setBudgets((current) => current?.filter((item) => item.id !== command.id) ?? null);
       setBudgetId('');
     }
     try {
-      await refresh(query);
+      if (section !== 'catalog') await refresh(query);
+      if (section === 'receivable' && budgets !== null) {
+        setBudgets(await readFinance({ op:'budgets', ...budgetFilters }));
+      }
       setItems(await readFinance({ op: 'options' }));
     } catch {
       setMessage({ text: 'Operação confirmada. Atualize a página para consultar os saldos.' });
@@ -175,11 +183,14 @@ export function FinanceWorkspace({ section, profile, initial, initialItems }: {
 
   async function lookupBudgets(search: string, page: number) {
     setBusy(true);
+    setMessage(null);
     setBudgetId('');
     try {
-      setBudgets(await readFinance({ op: 'budgets', search, page }));
+      const eligible = await readFinance({ op: 'budgets', search, page });
+      setBudgets(eligible);
       setBudgetFilters({ search, page });
-    } catch (error) { notify(error); }
+      if (eligible.length === 1) setBudgetId(eligible[0].id);
+    } catch (error) { setBudgets(null); notify(error); }
     finally { setBusy(false); }
   }
 
@@ -196,7 +207,7 @@ export function FinanceWorkspace({ section, profile, initial, initialItems }: {
     else void apply({ op: 'titles', kind: query.kind, ...dates, search, status });
   }
 
-  const budget = budgets.find((row) => row.id === budgetId);
+  const budget = budgets?.find((row) => row.id === budgetId);
   const rows = query.op === 'titles' ? financeResults.titles.safeParse(results).data : undefined;
   const cards = query.op === 'cards' ? financeResults.cards.safeParse(results).data : undefined;
   const cash = query.op === 'cash' ? financeResults.cash.safeParse(results).data : undefined;
@@ -213,31 +224,54 @@ export function FinanceWorkspace({ section, profile, initial, initialItems }: {
       <div className="adm-tools">
         <AdminButton disabled={busy} onClick={() => void recover()}>Verificar operação anterior</AdminButton>
         {pending.command && <AdminButton disabled={busy} onClick={() => pending.command && void send(pending.command, pending.key)}>Repetir com a mesma referência</AdminButton>}
-        <AdminButton disabled={busy} onClick={() => {
+        <AdminButton disabled={busy} onClick={async () => {
           if (window.confirm('Voltar para consulta? Confira o saldo e o histórico antes de lançar novamente.')) {
             finalize();
-            void apply(query);
+            if (section !== 'catalog') {
+              await apply(query);
+              return;
+            }
+            setMessage(null);
+            try { setItems(await readFinance({ op:'options' })); }
+            catch (error) { notify(error); }
           }
         }}>Voltar ao saldo</AdminButton>
       </div>
     </section>}
     {message && <AdminNotice kind={message.error ? 'error' : 'success'}>{message.text}</AdminNotice>}
-    {receivable && can('convert') && <details className="adm-card adm-finance-panel">
+    {section === 'catalog' ? <section className="adm-card adm-finance-panel">
+      <div className="adm-tools" role="group" aria-label="Tipos de cadastro">
+        {(Object.keys(catalogLabels) as (keyof typeof catalogLabels)[]).map((kind)=>
+          <AdminButton key={kind} aria-pressed={catalogKind===kind} tone={catalogKind===kind ? 'primary' : 'secondary'}
+            onClick={()=>setCatalogKind(kind)}>{catalogLabels[kind]}</AdminButton>)}
+      </div>
+      <h2>{catalogLabels[catalogKind]}</h2>
+      <FinanceCatalogForm key={catalogKind} kind={catalogKind} send={send} disabled={disabled}/>
+      <AdminTable caption={catalogLabels[catalogKind]} columns={['Nome']}
+        rows={items.filter(({kind})=>kind===catalogKind).map(({id,name})=>({ id, cells:[name] }))}/>
+    </section> : <>
+    {receivable && permits(profile,'finance.read') && can('convert') && <details className="adm-card adm-finance-panel"
+      open={budgetSearch ? true : undefined} onToggle={(event) => {
+        if (event.currentTarget.open && budgets === null && !busy && !budgetSearch) void lookupBudgets('',0);
+      }}>
       <summary>Converter orçamento aprovado</summary>
       <form className="adm-tools adm-filter" onSubmit={(event) => {
         event.preventDefault();
         void lookupBudgets(field(new FormData(event.currentTarget), 'budget'), 0);
       }}>
-        <AdminField label="Paciente ou referência do orçamento"><AdminInput name="budget" format="search" maxLength={120}/></AdminField>
+        <AdminField label="Paciente ou referência do orçamento"><AdminInput name="budget" format="search" maxLength={120} defaultValue={budgetSearch}/></AdminField>
         <AdminButton type="submit" disabled={busy}>Buscar orçamentos</AdminButton>
       </form>
-      {budgets.length > 0 && <AdminField label="Orçamento"><select aria-label="Orçamento" value={budgetId} onChange={(event) => setBudgetId(event.target.value)}>
+      {!!budgets?.length && <AdminField label="Orçamento"><select aria-label="Orçamento" value={budgetId} onChange={(event) => setBudgetId(event.target.value)}>
         <option value="">Selecione</option>{budgets.map((item) => <option key={item.id} value={item.id}>{item.patient} · {money(item.total)} · {item.id}</option>)}
       </select></AdminField>}
-      {budgets.length === 0 && <p className="adm-caption">A busca lista orçamentos elegíveis para conversão.</p>}
-      {(budgetFilters.page > 0 || budgets.length === 25) && <div className="adm-tools">
+      {budgets?.length === 0 && <div className="adm-caption" role="status">
+        <p>Nenhum orçamento elegível para esta busca. A conversão exige aceitação total ou parcial, valor aprovado maior que zero e nenhuma conta a receber já vinculada.</p>
+        {budgetSearch && <AdminButton disabled={busy} onClick={()=>void apply({op:'titles',kind:'receivable',search:budgetSearch})}>Ver parcelas desta proposta</AdminButton>}
+      </div>}
+      {(budgetFilters.page > 0 || budgets?.length === 25) && <div className="adm-tools">
         <AdminButton disabled={busy || budgetFilters.page === 0} onClick={() => void lookupBudgets(budgetFilters.search, budgetFilters.page - 1)}>Anteriores</AdminButton>
-        <AdminButton disabled={busy || budgets.length < 25} onClick={() => void lookupBudgets(budgetFilters.search, budgetFilters.page + 1)}>Próximos</AdminButton>
+        <AdminButton disabled={busy || (budgets?.length ?? 0) < 25} onClick={() => void lookupBudgets(budgetFilters.search, budgetFilters.page + 1)}>Próximos</AdminButton>
       </div>}
       {budget && <ConvertForm key={budget.id} budget={budget} send={send} disabled={disabled}/>}
     </details>}
@@ -245,13 +279,8 @@ export function FinanceWorkspace({ section, profile, initial, initialItems }: {
       <summary>Nova conta a pagar</summary>
       <PayableForm items={items} canAdjust={can('adjust')} send={send} disabled={disabled}/>
     </details>}
-    {(section === 'payable' || section === 'cash') && can('catalog') && <details className="adm-card adm-finance-panel">
-      <summary>Cadastros financeiros</summary>
-      <FinanceCatalogForm send={send} disabled={disabled}/>
-      <AdminTable caption="Cadastros financeiros" columns={['Tipo', 'Nome']} rows={items.map((item) => ({
-        id: item.id, cells: [{ account: 'Conta', supplier: 'Fornecedor', category: 'Categoria', method: 'Forma de pagamento' }[item.kind], item.name],
-      }))}/>
-    </details>}
+    {(section === 'payable' || section === 'cash') && can('catalog') &&
+      <Link className="adm-button" href="/admin/financeiro/cadastros">Abrir cadastros financeiros</Link>}
     {section === 'cash' && can('opening') && <>
       <details className="adm-card adm-finance-panel"><summary>Saldo inicial</summary>
         <CashCommandForm op="opening" items={items} send={send} disabled={disabled}/></details>
@@ -354,5 +383,6 @@ export function FinanceWorkspace({ section, profile, initial, initialItems }: {
             </div>] };
         })}/>}
     </section>}
+    </>}
   </div>;
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import { useEffect, useState, type FormEvent } from 'react';
 import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTable, AdminTitle } from './Primitives';
 import { FinanceDate, field } from './FinanceForms';
@@ -21,7 +23,7 @@ const displayRange=(from:string,to:string)=>simpleDate(from)+' a '+simpleDate(to
 const sourceMoment=(iso:string)=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(iso));
 
 async function send(payload:unknown,signal?:AbortSignal){
-  const response=await fetch(endpoint,{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const response=await adminAction(endpoint,payload,['read'],signal);
   if(!response.ok){
     const body=await response.json();
     throw new Error(body.mensagem??'Consulta indisponível.');

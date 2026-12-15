@@ -49,6 +49,12 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
     ],
   },
   {
+    label: 'Cadastros',
+    items: [
+      { path: 'financeiro/cadastros', name: 'Cadastros financeiros', icon: 'plan', permission: 'finance.manage' },
+    ],
+  },
+  {
     label: 'Inteligência',
     items: [
       { path: 'crm', name: 'CRM', icon: 'chat', permission: 'crm.read' },

@@ -20,5 +20,6 @@ export default async function BudgetPage({params,searchParams}:{
   const budget=budgetDetail.safeParse(data);
   if (!budget.success) return <AdminNotice kind="error">Proposta indisponível.</AdminNotice>;
   return <BudgetWorkspace key={budget.data.id+':'+budget.data.version} detail={budget.data} historical={Boolean(version)}
-    write={permits(profile,'budgets.write')} decide={permits(profile,'budgets.decide')} cancel={permits(profile,'budgets.cancel')}/>;
+    write={permits(profile,'budgets.write')} decide={permits(profile,'budgets.decide')} cancel={permits(profile,'budgets.cancel')}
+    finance={permits(profile,'finance.read') && permits(profile,'finance.create')}/>;
 }

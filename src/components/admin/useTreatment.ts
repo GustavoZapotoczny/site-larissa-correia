@@ -1,5 +1,7 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import { useRef,useState } from 'react';
 import { treatmentCommand,type TreatmentCommand,type TreatmentQuery } from '@/lib/admin/treatment';
 
@@ -15,8 +17,7 @@ export function useTreatment() {
     setBusy(true);
     setError('');
     try {
-      const response=await fetch('/api/admin/orcamentos',{method:'POST',cache:'no-store',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+      const response=await adminAction('/api/admin/orcamentos',input);
       const value=await response.json();
       if (!response.ok) { setError(value.mensagem || 'Operação indisponível.'); return null; }
       return value as T;

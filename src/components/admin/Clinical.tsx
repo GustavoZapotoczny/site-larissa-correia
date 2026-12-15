@@ -8,15 +8,11 @@ import {
   type ClinicalAnamnesis, type ClinicalOperation, type ClinicalPatient, type ClinicalWorkspace,
 } from '@/lib/admin/clinical';
 import type { Permission } from '@/lib/admin/permissions';
+import { adminPost } from '@/lib/admin/client-session';
 import { AdminButton, AdminField, AdminNotice, AdminTitle } from './Primitives';
 import { ClinicalOdontogram } from './ClinicalOdontogram';
 
 const endpoint = '/api/admin/clinico';
-function request(body: unknown) {
-  return fetch(endpoint, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store',
-  });
-}
 
 export function ClinicalDirectory({ patients }: { patients: ClinicalPatient[] | null }) {
   const [rows, setRows] = useState(patients ?? []);
@@ -27,7 +23,7 @@ export function ClinicalDirectory({ patients }: { patients: ClinicalPatient[] | 
     const query = String(new FormData(event.currentTarget).get('query') ?? '');
     setBusy(true);
     try {
-      const response = await request({ query });
+      const response = await adminPost(endpoint, { query }, 'read');
       if (!response.ok) throw new Error();
       setRows((await response.json()).patients);
       setError(false);
@@ -89,7 +85,7 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
     const payload = JSON.stringify(operation);
     if (attempt.current?.data !== payload) attempt.current = { data: payload, key: crypto.randomUUID() };
     try {
-      const response = await request({ patient: data.patient.id, key: attempt.current.key, data: operation });
+      const response = await adminPost(endpoint, { patient: data.patient.id, key: attempt.current.key, data: operation }, 'write');
       if (!response.ok) {
         const failure = await response.json().catch(() => null);
         setMessage({ kind: 'error', text: failure?.mensagem ?? 'Não foi possível confirmar a gravação.' });
@@ -110,8 +106,12 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
   const save = { send, busy: locked, canCreate: has('clinical.create') };
   const labelAppointment = (id: string) => {
     const item = data.appointments.find((entry) => entry.id === id);
-    return item ? clinicalDate(item.starts_at) + ' · ' + item.service : 'Atendimento vinculado anteriormente';
+    if (!item) return 'Atendimento vinculado anteriormente';
+    const state = item.started_at ? ' · Início efetivo ' + clinicalDate(item.started_at)
+      : item.facts_allowed === false ? ' · Aguardando início' : '';
+    return clinicalDate(item.starts_at) + ' · ' + item.service + state;
   };
+  const canRecordFacts = (id: string | null) => data.appointments.find((item) => item.id === id)?.facts_allowed !== false;
   const title = (id: string) => 'Registro ' + references[id];
 
   return <div className="adm-ops adm-clinical">
@@ -123,7 +123,7 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
     {appointment && (has('documents.clinical') || has('documents.attendance')) &&
       <Link className="adm-inline-link" prefetch={false} href={'/admin/documentos-clinicos?atendimento='
         + data.appointments.find(({id})=>id===appointment)?.lineage_id}>Documentos do atendimento</Link>}
-    {appointment && <AdminNotice>Atendimento da Agenda Pro · {labelAppointment(appointment)}</AdminNotice>}
+    {appointment && <AdminNotice>Atendimento em foco · {labelAppointment(appointment)}</AdminNotice>}
     <div className="adm-clinical-nav adm-auth-actions" role="group" aria-label="Seções do prontuário">
       <AdminButton aria-pressed={view === 'evolution'} onClick={() => setView('evolution')}>Evolução clínica</AdminButton>
       <AdminButton aria-pressed={view === 'anamnesis'} onClick={() => setView('anamnesis')}>Anamnese</AdminButton>
@@ -198,13 +198,16 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
           {entry.state === 'draft' && has('clinical.draft.edit') && <AdminButton disabled={locked} onClick={() => {
             setFinalizing(undefined); setForm({kind:'edit', id:entry.id}); document.getElementById('clinical-evolution')?.scrollIntoView();
           }}>Editar rascunho</AdminButton>}
-          {entry.state === 'draft' && has('clinical.finalize') && finalizing !== entry.id &&
+          {entry.state === 'draft' && has('clinical.finalize') && canRecordFacts(entry.appointment_id) && finalizing !== entry.id &&
             <AdminButton disabled={locked} onClick={() => { setForm(undefined); setFinalizing(entry.id); }}>Finalizar registro</AdminButton>}
           {entry.state === 'final' && has('clinical.addendum') && <AdminButton disabled={locked} onClick={() => {
             setForm({kind:'addendum', id:entry.id}); document.getElementById('clinical-evolution')?.scrollIntoView();
           }}>Adicionar adendo</AdminButton>}
         </div>
-        {finalizing === entry.id && entry.state === 'draft' && <div className="adm-clinical-form">
+        {entry.state === 'draft' && !canRecordFacts(entry.appointment_id) &&
+          <p className="adm-caption">Inicie o atendimento vinculado pela Recepção para registrar fatos ou finalizar. <AdminButton
+            disabled={locked} onClick={() => startRefresh(() => router.refresh())}>Atualizar jornada</AdminButton></p>}
+        {finalizing === entry.id && entry.state === 'draft' && canRecordFacts(entry.appointment_id) && <div className="adm-clinical-form">
           <AdminNotice>Após finalizar, use adendos identificados para registrar correções.</AdminNotice>
           <div className="adm-auth-actions">
             <AdminButton tone="primary" disabled={locked} onClick={async () => {
@@ -216,7 +219,9 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
       </article>)}
     </section>}
     {view === 'anamnesis' && <Anamnesis data={data} save={save} author={author}/>}
-    {view === 'teeth' && <ClinicalOdontogram data={data} save={save} recordLabel={title} author={author}/>}
+    {view === 'teeth' && <ClinicalOdontogram key={appointment} data={data} save={save} recordLabel={title} author={author}
+      appointment={appointment} labelAppointment={labelAppointment} canRecordFacts={canRecordFacts}
+      refresh={() => startRefresh(() => router.refresh())}/>}
   </div>;
 }
 

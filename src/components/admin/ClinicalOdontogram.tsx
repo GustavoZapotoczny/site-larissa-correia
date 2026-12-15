@@ -22,8 +22,9 @@ function arch([left,right]: readonly [number,number], count: number) {
   ];
 }
 
-export function ClinicalOdontogram({ data, save, recordLabel, author }: {
+export function ClinicalOdontogram({ data, save, recordLabel, author, appointment, labelAppointment, canRecordFacts, refresh }: {
   data: ClinicalWorkspace; save: ClinicalSave; recordLabel:(id:string)=>string; author:(id:string)=>string;
+  appointment?:string; labelAppointment:(id:string)=>string; canRecordFacts:(id:string|null)=>boolean; refresh: () => void;
 }) {
   const [dentition, setDentition] = useState<keyof typeof dentitions|'mixed'>('permanent');
   const [tooth, setTooth] = useState(11);
@@ -35,7 +36,11 @@ export function ClinicalOdontogram({ data, save, recordLabel, author }: {
     previous.push(event);
     events.set(event.tooth, previous);
   }
-  const recordOptions = data.records.filter((record) => record.state === 'draft');
+  const recordOptions = data.records.filter((record) => record.state === 'draft' && (!appointment || record.appointment_id === appointment));
+  const [recordId,setRecordId] = useState('');
+  const [stage,setStage] = useState<keyof typeof stages>('observed');
+  const record = recordOptions.find(({id})=>id===recordId) ?? (recordOptions.length === 1 ? recordOptions[0] : undefined);
+  const waitingForStart = record && !canRecordFacts(record.appointment_id);
   const [historySurface, setHistorySurface] = useState<Surface|''>('');
   const history = events.get(tooth) ?? [];
   const visibleHistory = history.filter((event)=>!historySurface||!event.surfaces.length||event.surfaces.includes(historySurface));
@@ -51,8 +56,8 @@ export function ClinicalOdontogram({ data, save, recordLabel, author }: {
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
-    if (await save.send({ op:'tooth', record:String(fields.get('record')), condition, tooth,
-      stage:String(fields.get('stage')) as keyof typeof stages, surfaces, notes:String(fields.get('notes')) })) {
+    if (!record || (waitingForStart && stage !== 'planned')) return;
+    if (await save.send({ op:'tooth', record:record.id, condition, tooth, stage, surfaces, notes:String(fields.get('notes')) })) {
       const notes = form.elements.namedItem('notes') as HTMLTextAreaElement | null;
       if (notes) notes.value = '';
     }
@@ -115,11 +120,17 @@ export function ClinicalOdontogram({ data, save, recordLabel, author }: {
       </div>
       {save.canCreate && (recordOptions.length ? <form className="adm-card adm-patient-section adm-clinical-form" onSubmit={register} autoComplete="off">
         <h3>Registrar no dente {tooth}</h3>
-        <AdminField label="Evolução vinculada"><select name="record" required>
-          {recordOptions.map((record) => <option key={record.id} value={record.id}>{recordLabel(record.id)} · {clinicalDate(record.created_at)}</option>)}
+        <AdminField label="Evolução vinculada"><select name="record" required value={record?.id ?? ''} onChange={(e)=>setRecordId(e.target.value)}>
+          <option value="">Selecione o rascunho</option>
+          {recordOptions.map((item) => <option key={item.id} value={item.id}>
+            {recordLabel(item.id)} · {item.appointment_id ? labelAppointment(item.appointment_id) : 'Sem atendimento vinculado'}
+          </option>)}
         </select></AdminField>
-        <AdminField label="Situação"><select name="stage">{Object.entries(stages).map(([value,label]) =>
-          <option key={value} value={value}>{label}</option>)}</select></AdminField>
+        <AdminField label="Situação"><select name="stage" value={stage} onChange={(e)=>setStage(e.target.value as keyof typeof stages)}>
+          {Object.entries(stages).map(([value,label]) =>
+            <option key={value} value={value} disabled={waitingForStart && value !== 'planned'}>{label}</option>)}</select></AdminField>
+        {waitingForStart && <AdminNotice>Para registrar uma condição observada ou um procedimento realizado, inicie este atendimento na Recepção.
+          <AdminButton disabled={save.busy} onClick={refresh}>Atualizar jornada</AdminButton></AdminNotice>}
         <AdminField label="Condição ou procedimento"><select value={condition} onChange={(event) => {
           const next = event.target.value as Condition;
           setCondition(next);
@@ -133,8 +144,10 @@ export function ClinicalOdontogram({ data, save, recordLabel, author }: {
           </label>)}</div>
         </fieldset>
         <AdminField label="Observação do dente"><textarea name="notes" maxLength={400}/></AdminField>
-        <AdminButton tone="primary" type="submit" disabled={save.busy}>Salvar registro do dente</AdminButton>
-      </form> : <AdminNotice>Crie um rascunho de evolução para vincular um novo registro odontológico.</AdminNotice>)}
+        <AdminButton tone="primary" type="submit" disabled={save.busy || !record || !!waitingForStart && stage !== 'planned'}>Salvar registro do dente</AdminButton>
+      </form> : <AdminNotice>{appointment
+        ? 'Crie um rascunho de evolução vinculado ao atendimento em foco para registrar no odontograma.'
+        : 'Crie um rascunho de evolução para vincular um novo registro odontológico.'}</AdminNotice>)}
     </div>
   </section>;
 }

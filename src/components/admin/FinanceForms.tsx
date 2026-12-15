@@ -130,13 +130,12 @@ export function FinancialAction({ id, op, send, disabled }: {
   </FinanceForm>;
 }
 
-export function FinanceCatalogForm({ send, disabled }: { send: SendFinance; disabled: boolean }) {
+export function FinanceCatalogForm({ send, disabled, kind }: {
+  send: SendFinance; disabled: boolean; kind: Extract<FinanceCommand, {op:'catalog'}>['kind'];
+}) {
   return <FinanceForm label="Adicionar cadastro" send={send} disabled={disabled} build={(data) => ({
-    op: 'catalog', kind: field(data, 'kind') as 'account' | 'supplier' | 'category' | 'method', name: field(data, 'name'),
+    op: 'catalog', kind, name: field(data, 'name'),
   })}>
-    <AdminField label="Tipo"><select aria-label="Tipo" name="kind"><option value="supplier">Fornecedor</option>
-      <option value="category">Categoria de despesa</option><option value="account">Conta financeira</option>
-      <option value="method">Forma de pagamento</option></select></AdminField>
     <AdminField label="Nome"><AdminInput name="name" minLength={2} maxLength={120} required/></AdminField>
   </FinanceForm>;
 }

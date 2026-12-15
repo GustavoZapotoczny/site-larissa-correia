@@ -64,7 +64,7 @@ export const financeRequest = z.discriminatedUnion('action', [
 ]);
 export type FinanceCommand = z.infer<typeof command>;
 export type FinanceQuery = z.infer<typeof read>;
-export type FinanceSection = 'receivable' | 'payable' | 'cards' | 'cash';
+export type FinanceSection = 'receivable' | 'payable' | 'cards' | 'cash' | 'catalog';
 
 const cents = z.number().int();
 const installment = z.object({
@@ -104,7 +104,7 @@ export const financeResults = {
 };
 export type FinanceResult<K extends keyof typeof financeResults> = z.infer<typeof financeResults[K]>;
 
-export function initialFinanceQuery(section: FinanceSection): Extract<FinanceQuery, { op: 'titles' | 'cards' | 'cash' }> {
+export function initialFinanceQuery(section: Exclude<FinanceSection, 'catalog'>): Extract<FinanceQuery, { op: 'titles' | 'cards' | 'cash' }> {
   if (section === 'cash' || section === 'cards') return { op: section };
   return { op: 'titles', kind: section };
 }

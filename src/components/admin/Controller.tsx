@@ -1,5 +1,7 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTable, AdminTitle, MetricGrid } from './Primitives';
 import { FinanceDate, field } from './FinanceForms';
@@ -21,7 +23,7 @@ type Options=ControllerResult<'options'>;
 type Run=(command:ControllerCommand)=>Promise<boolean>;
 
 async function send(payload:unknown) {
-  return fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  return adminAction(endpoint,payload);
 }
 
 async function fetchResult<K extends ControllerQuery['op']>(query:ControllerQuery & {op:K}):Promise<ControllerResult<K>> {

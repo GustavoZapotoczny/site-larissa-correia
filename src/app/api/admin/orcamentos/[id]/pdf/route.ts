@@ -1,5 +1,5 @@
 import { clinicalId } from '@/lib/admin/clinical';
-import { makeIconPdf } from '@/lib/admin/document-pdf';
+import { logPdfFailure, makeIconPdf } from '@/lib/admin/document-pdf';
 import { adminError } from '@/lib/admin/http';
 import { permits } from '@/lib/admin/permissions';
 import { authClient,getAccess } from '@/lib/admin/session';
@@ -31,7 +31,8 @@ export async function GET(request:Request,{params}:{params:Promise<{id:string}>}
       'Content-Type':'application/pdf','Content-Disposition':(search.get('modo')==='imprimir' ? 'inline' : 'attachment')+'; filename="ICON-proposta-ficticia.pdf"',
       'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
     }});
-  } catch {
+  } catch (error) {
+    logPdfFailure('budget',error);
     return adminError(503,'PDF indisponível no momento.');
   }
 }

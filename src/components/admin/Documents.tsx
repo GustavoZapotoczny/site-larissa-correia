@@ -1,5 +1,7 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -18,7 +20,7 @@ type Scope=ReturnType<typeof documentScope>;
 type Medication=typeof prescriptionContent._output.medications[number];
 
 async function documentRequest<T>(data:unknown) {
-  const response=await fetch(endpoint,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const response=await adminAction(endpoint,data,['list','encounters']);
   const result=await response.json();
   if (!response.ok) throw new Error(result.mensagem || 'Operação indisponível.');
   return result as T;

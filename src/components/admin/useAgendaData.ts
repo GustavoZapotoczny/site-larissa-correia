@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { operationalAgenda } from '@/lib/admin/agenda-contract';
+import { adminFetch, adminPost } from '@/lib/admin/client-session';
 
 class AgendaRequestError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string) {
@@ -16,12 +17,8 @@ async function agendaResponse(response: Response) {
   return data;
 }
 
-export async function agendaPost(body: object, signal?: AbortSignal) {
-  const deadline = AbortSignal.timeout(10000);
-  const response = await fetch('/api/admin/agenda', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    signal: signal ? AbortSignal.any([signal, deadline]) : deadline, cache: 'no-store',
-  });
+export async function agendaPost<T extends { kind:string }>(body: T, signal?: AbortSignal) {
+  const response = await adminPost('/api/admin/agenda', body, body.kind === 'command' ? 'write' : 'read', signal);
   return agendaResponse(response);
 }
 
@@ -30,14 +27,6 @@ export const rejectedAgendaCommand = (error: unknown) =>
     (error.status >= 400 && error.status < 500 && error.status !== 408 && error.code !== 'BK004'));
 export const agendaErrorMessage = (error: unknown, fallback: string) =>
   error instanceof AgendaRequestError ? error.message : fallback;
-
-let renewal: Promise<Response> | undefined;
-function renewSession() {
-  renewal ??= fetch('/api/admin/session/refresh', {
-    method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(8000),
-  }).finally(() => { renewal = undefined; });
-  return renewal;
-}
 
 export function useAdminQuery<T>(url: string, query: string, schema: z.ZodType<T>, method: 'GET' | 'POST' = 'GET') {
   const [snapshot, setSnapshot] = useState<{ query: string; data: T }>();
@@ -54,18 +43,11 @@ export function useAdminQuery<T>(url: string, query: string, schema: z.ZodType<T
       request = current;
       lastPoll.current = Date.now();
       try {
-        const read = () => fetch(method === 'GET' ? url + '?' + query : url, {
+        const response = await adminFetch(method === 'GET' ? url + '?' + query : url, {
           method,
           ...(method === 'POST' ? { headers: { 'Content-Type': 'application/json' }, body: query } : {}),
-          signal: AbortSignal.any([current.signal, AbortSignal.timeout(5000)]), cache: 'no-store',
-        });
-        let response = await read();
-        if (response.status === 401 && !current.signal.aborted) {
-          const refreshed = await renewSession();
-          if (current.signal.aborted) return;
-          if (refreshed.ok) response = await read();
-          else if (refreshed.status !== 401) throw new AgendaRequestError('Não foi possível renovar a sessão agora. Tente novamente.', refreshed.status);
-        }
+          signal: current.signal,
+        }, 'read', 5000);
         const data = schema.safeParse(await agendaResponse(response));
         if (!data.success) throw new AgendaRequestError('A agenda retornou uma resposta incompleta. Tente novamente.', 503);
         if (!current.signal.aborted) { setSnapshot({ query, data: data.data }); setFailure(undefined); }

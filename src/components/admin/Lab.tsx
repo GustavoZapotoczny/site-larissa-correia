@@ -1,5 +1,7 @@
 'use client';
 
+import { adminAction } from '@/lib/admin/client-session';
+
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
@@ -29,7 +31,7 @@ const archNames={upper:'Superior',lower:'Inferior',both:'Ambas'};
 const referenceNames={impression:'Moldagem','digital-model':'Modelo digital',photo:'Fotografia',stl:'STL'};
 
 async function send(payload:unknown,path=api){
-  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const r=await adminAction(path,payload);
   return {status:r.status,body:await r.json()};
 }
 async function read<K extends LabQuery['op']>(query:LabQuery&{op:K}):Promise<LabResult<K>>{

@@ -26,7 +26,9 @@ export async function makeIconPdf({title,stamp,version,sections}:{
   title:string;stamp:string;version:number;sections:readonly {title:string;fields:readonly string[][];pairedRows?:readonly number[]}[];
 }) {
   const brand = await loadBrand();
-  const pdf = new PDFDocument({size:'A4',margins:{top:119,left:54,right:54,bottom:55},autoFirstPage:false,bufferPages:true,
+  // Select the embedded Figtree before writing. PDFKit's implicit Helvetica uses an
+  // optional runtime module that Next's serverless file tracer does not include.
+  const pdf = new PDFDocument({size:'A4',font:'',margins:{top:119,left:54,right:54,bottom:55},autoFirstPage:false,bufferPages:true,
     info:{Title:title,Author:'ICON Smile Clinic',Subject:documentWarning}});
   const buffers:Buffer[] = [];
   const output = new Promise<Buffer>((resolve,reject) => {
@@ -98,4 +100,10 @@ export async function makeIconPdf({title,stamp,version,sections}:{
   }
   pdf.end();
   return output;
+}
+
+export function logPdfFailure(kind: 'clinical' | 'budget', error: unknown) {
+  const code = error instanceof Error ? (error as NodeJS.ErrnoException).code : undefined;
+  const reason = code === 'ENOENT' ? 'asset_missing' : code === 'MODULE_NOT_FOUND' ? 'dependency_missing' : 'render_failed';
+  console.warn({ event: 'admin.pdf.failure', kind, reason });
 }

@@ -1,6 +1,8 @@
 # ICON Management — estado do projeto
 
-**V25.10.2 — Homologação completa.** Concessão exclusiva do proprietário no Preview fictício, revisão da sessão, atalhos clínicos e ensaio isolado do Portal. A instalação no Supabase remoto aguarda autorização. [Relatório e SQL](docs/V25-10-2-RELATORIO.md)
+**V25.10.3 — Correções da homologação online.** Jornada no prontuário, PDFs no Preview, sessão do painel, conversão de propostas, Cadastros financeiros e estoque. O instalador manual e o reteste online aguardam execução autorizada. [Relatório e SQL](docs/V25-10-3-RELATORIO.md)
+
+**V25.10.2 — Homologação completa.** O proprietário confirmou as 32 migrations, a concessão de homologação exclusiva, Agenda Pro, Recepção e as principais operações financeiras no Preview. [Relatório](docs/V25-10-2-RELATORIO.md)
 
 **V25.10.1 — Correção da Agenda Pro no Preview privado.** A trava do agendamento público foi separada da Agenda interna. A regressão local confirmou remarcação, cancelamento e recuperação depois de perder a resposta. O banco remoto aguarda a aplicação autorizada da migration incremental. [Relatório](docs/V25-10-1-RELATORIO.md)
 

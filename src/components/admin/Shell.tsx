@@ -9,11 +9,22 @@ import { adminRelease } from '@/lib/admin/release';
 import { adminProfileLabel, permits, type AdminProfile } from '@/lib/admin/permissions';
 import { LogoutButton } from './AuthForms';
 import { AdminDrawer } from './Drawer';
-import { AdminButton, AdminEmpty, AdminMark } from './Primitives';
+import { AdminButton, AdminEmpty, AdminMark, AdminNotice } from './Primitives';
+import { adminSessionExpired } from '@/lib/admin/client-session';
 
 export type Theme = 'claro' | 'escuro';
 type Preferences = { theme: Theme; collapsed: boolean; toggleTheme: () => void; toggleMenu: () => void };
 const PreferencesContext = createContext<Preferences | null>(null);
+
+function SessionNotice() {
+  const [expired,setExpired] = useState(false);
+  useEffect(() => {
+    const end = () => setExpired(true);
+    window.addEventListener(adminSessionExpired,end);
+    return () => window.removeEventListener(adminSessionExpired,end);
+  }, []);
+  return expired && <AdminNotice kind="error">A sessão terminou. <Link prefetch={false} href="/admin/login?sessao=expirada">Entrar novamente</Link></AdminNotice>;
+}
 
 export function useAdminPreferences() {
   const preferences = useContext(PreferencesContext);
@@ -127,7 +138,7 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed, 
             </details>
           </div>
         </header>
-        <main id="admin-main" className="adm-content" tabIndex={-1}>{children}
+        <main id="admin-main" className="adm-content" tabIndex={-1}><SessionNotice/>{children}
           <footer className="adm-footer">{adminRelease} · ICON Management · {environment}</footer>
         </main>
       </div>

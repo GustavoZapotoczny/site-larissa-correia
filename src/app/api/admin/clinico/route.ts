@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     case '42501': return adminError(403, 'Operação clínica não autorizada.');
     case 'BK009': return adminError(404, 'O paciente, atendimento ou registro não está disponível no seu escopo.');
     case 'BK004': case 'BK010': return adminError(409, 'O registro mudou. Atualize a página e revise a versão mais recente.');
-    case 'BK008': return adminError(422, 'O atendimento futuro precisa ser iniciado para finalizar ou registrar fatos clínicos.');
+    case 'BK008': return adminError(422, 'O atendimento vinculado a esta evolução ainda não foi iniciado. Confira a consulta no prontuário e o início registrado na Recepção.');
     case 'BK022': return adminError(422, 'O registro finalizado é imutável. Use um adendo ou uma nova evolução.');
     case 'BK005': return adminError(422, 'Confira os campos, o vínculo e o estado do registro antes de salvar.');
     default: return adminError(503, 'Não foi possível confirmar a gravação. Tente novamente com os mesmos dados.');

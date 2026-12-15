@@ -144,8 +144,8 @@ function TermsForm({options,initial,busy,label,replace,submit}:{
   </form>;
 }
 
-export function BudgetWorkspace({detail,historical,write,decide,cancel}:{
-  detail:BudgetDetail;historical:boolean;write:boolean;decide:boolean;cancel:boolean;
+export function BudgetWorkspace({detail,historical,write,decide,cancel,finance}:{
+  detail:BudgetDetail;historical:boolean;write:boolean;decide:boolean;cancel:boolean;finance:boolean;
 }) {
   const router=useRouter(),network=useTreatment();
   const [refreshing,refresh]=useTransition();
@@ -186,6 +186,10 @@ export function BudgetWorkspace({detail,historical,write,decide,cancel}:{
     <div className="adm-auth-actions">
       <a href={pdf+old} className="adm-button">Baixar PDF da proposta</a>
       <a href={pdf+(old ? old+'&' : '?')+'modo=imprimir'} target="_blank" rel="noopener noreferrer" className="adm-button">Visualizar proposta em PDF</a>
+      {finance && mayChange && (states==='approved' || states==='partial') && (acceptance?.total ?? 0)>0 &&
+        <Link href={'/admin/financeiro/contas-a-receber?orcamento='+detail.id} prefetch={false} className="adm-button">
+          Localizar proposta em Contas a receber
+        </Link>}
       {mayChange && !action && <>
         {write && states==='draft' && <>
           <AdminButton disabled={isBusy} onClick={()=>void edit('revise')}>Revisar orçamento</AdminButton>
