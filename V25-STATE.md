@@ -65,6 +65,10 @@ Base `97371a2`. O proprietário confirmou 32 migrations no destino, a concessão
 
 Base `d88270c`, preservada em `snapshot/v25-10-2-pre-v25-10-3`. Testes dirigidos da jornada clínica, PDFs, conversão, estoque e sessão foram executados localmente. Instalação incremental e reteste no Preview pendentes. Produção segue bloqueada. [Relatório e SQL](docs/V25-10-3-RELATORIO.md)
 
+## V25.10.4 · Design System e simplificação operacional
+
+Base `ed3f486` no snapshot `snapshot/v25-10-3-pre-v25-10-4`. Referências e direção visual registradas em `edd0ea6`. Implementação e regressões de banco publicadas em `f618fc0`. Preservados os arquivos históricos. A instalação privada 34 foi ensaiada sobre uma base descartável que reproduz as 33 migrations informadas pelo proprietário, incluindo a variação clínica de whitespace. O Preview e o aceite visual precisam de reteste autorizado. [Design System](docs/design-system/ICON-DESIGN-SYSTEM.md) · [Relatório e instalador](docs/V25-10-4-RELATORIO.md)
+
 ## Retomada
 
 - A V25.7 preservou os hashes das 28 migrations. A jornada da V25.3 foi reexecutada na V25.5, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)

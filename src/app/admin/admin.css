@@ -624,9 +624,10 @@
 }
 @media (max-width: 570px) {
   .adm-top-end { flex: 0 1 auto; }
-  .adm-top-end > .adm-button { flex: 0 0 44px; }
+  .adm-top-end > .adm-button, .adm-top-start .adm-mobile-menu { flex: 0 0 44px; }
   .adm-profile { min-width: 0; }
   .adm-profile summary { max-width: 142px; line-height: 1.2; }
+  .adm-profile summary span { min-inline-size: 0; overflow-wrap: anywhere; }
   .adm-profile summary svg { flex-shrink: 0; }
   .adm-form-grid > fieldset { grid-template-columns: minmax(0,1fr); }
   .adm-root .adm-form-grid > fieldset > .adm-button { justify-self: stretch; }

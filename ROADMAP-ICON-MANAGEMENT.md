@@ -130,3 +130,7 @@ O trabalho autorizado abrange configuração individual, preparação da infraes
 ### V25.10 · Preparação para lançamento privado
 
 Auditoria remota consolidada, jornada integrada local aprovada, matriz GO/NO-GO, manual e plano para site público sem credenciais e painel privado protegido. A ativação real depende de homologação no destino, implementação autorizada do modo privado de produção e aceites formais. [Relatório](docs/V25-10-RELATORIO.md) · [Plano](docs/V25-10-PUBLICACAO.md)
+
+### V25.10.4 · Design System e simplificação operacional
+
+Refinamento da ficha de estoque, Compras, Odontograma, Agenda Pro e Financeiro conforme as referências aprovadas. Próximo passo desta versão: aprovação visual, aplicação autorizada do instalador privado e reteste fictício no Preview. O bloqueio de produção e o roteiro de liberação permanecem vigentes. [Relatório](docs/V25-10-4-RELATORIO.md)
