@@ -32,10 +32,13 @@ with manifest(version, migration_name, file_md5) as (
     ('20261211000100', 'icon_clinical_financial_integrity', 'cdf3409767af41f87ce189d99eea6bdb'),
     ('20261211000200', 'icon_finance_cash_commitments', '6856fb14ecc48f302a3a3a6c32017940'),
     ('20261211000300', 'icon_copilot_general_evaluation', '23a5702cb7fa2dfb7ff49047357f17f6'),
-    ('20261215000100', 'icon_private_admin_agenda', 'fdb1fa98af5e4f6f608664d1f3c5a024')
+    ('20261215000100', 'icon_private_admin_agenda', 'fdb1fa98af5e4f6f608664d1f3c5a024'),
+    ('20261215000200', 'icon_homologation_owner', '844a61e07542e136e8bc5173bb52edbb')
 ), expected as (
-  select * from manifest where version<>'20261215000100'
-    or to_regprocedure('booking.admin_test_clinic()') is not null
+  select * from manifest where case version
+    when '20261215000100' then to_regprocedure('booking.admin_test_clinic()') is not null
+    when '20261215000200' then to_regclass('booking.homologation_owner_grant') is not null
+    else true end
 ), installed as (
   select version, name, md5(array_to_string(statements, E'\n')) as stored_md5
   from supabase_migrations.schema_migrations

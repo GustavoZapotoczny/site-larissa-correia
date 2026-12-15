@@ -6,6 +6,7 @@ export type AdminModule = {
   icon: string;
   permission?: Permission;
   anyPermission?: readonly Permission[];
+  homologationOnly?: boolean;
   plan?: { phase: string; description: string; categories?: readonly string[] };
 };
 
@@ -20,6 +21,7 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
       { path: 'lista-de-espera', name: 'Lista de espera', icon: 'menu', permission: 'waiting.read' },
       { path: 'pacientes', name: 'Pacientes', icon: 'heart', permission: 'patients.read' },
       { path: 'portal-paciente', name: 'Portal do Paciente', icon: 'heart', anyPermission: ['portal.identity','portal.requests','portal.publish'] },
+      { path: 'portal-homologacao', name: 'Portal do Paciente · ensaio', icon: 'heart', homologationOnly: true },
     ],
   },
   {

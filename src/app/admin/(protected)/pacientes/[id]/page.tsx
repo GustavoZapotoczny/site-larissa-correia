@@ -18,9 +18,13 @@ export default async function PatientPage({ params }: { params:Promise<{id:strin
   if (error || !record.success) return <AdminNotice kind="error">O perfil está indisponível. Tente novamente.</AdminNotice>;
   const clinical = permits(profile,'clinical.read')
     ? await authClient(config,token).rpc('admin_clinical_access',{ p_patient:parsed.data }) : null;
+  const encounter = record.data.appointments?.filter(({ status }) => status === 'confirmado' || status === 'concluido')
+    .sort((a,b) => Date.parse(b.startsAt)-Date.parse(a.startsAt))[0];
+  const documents = permits(profile,'documents.clinical') || permits(profile,'documents.attendance');
   return <>
     {permits(profile,'lab.read')&&profile.perfil!=='financeiro'&&<Link className="adm-inline-link" href={'/admin/laboratorio?paciente='+parsed.data}>Histórico laboratorial</Link>}
     <PatientProfileView patient={record.data} canWrite={permits(profile,'patients.write')}
-    clinicalLink={clinical?.data === true ? clinicalPath + '/' + parsed.data : undefined}/>
+    clinicalLink={clinical?.data === true ? clinicalPath + '/' + parsed.data : undefined}
+    documentsLink={documents && encounter ? '/admin/documentos-clinicos?atendimento=' + encounter.id : undefined}/>
   </>;
 }

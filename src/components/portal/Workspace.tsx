@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect,useRef,useState,type FormEvent,type ReactNode } from 'react';
+import { createContext,useContext,useEffect,useRef,useState,type FormEvent,type ReactNode } from 'react';
 import { appointmentNames,brl,channelNames,formatDate,formatMoment,patientResults,paymentNames,proposalNames,requestNames,requestStates,stageNames,
   views,type PatientCommand,type PatientQuery,type PatientResult } from '@/lib/portal/contracts';
 import { sessionAction } from './Auth';
@@ -19,7 +19,10 @@ async function send(payload:unknown,signal?:AbortSignal){
   const body=await response.json();
   throw Object.assign(new Error(body.mensagem??'Operação indisponível.'),{status:response.status});
 }
+const PortalTransport = createContext(send);
+
 function usePortal<K extends PatientQuery['op']>(query:PatientQuery&{op:K},revision:number,enabled=true){
+  const request = useContext(PortalTransport);
   const serialized=JSON.stringify(query);
   const key=serialized+':'+revision;
   const [result,setResult]=useState<{key:string;data?:PatientResult<K>;error?:string}|null>(null);
@@ -27,11 +30,11 @@ function usePortal<K extends PatientQuery['op']>(query:PatientQuery&{op:K},revis
     if(!enabled)return;
     const controller=new AbortController();
     const value:PatientQuery=JSON.parse(serialized);
-    void send({action:'read',query:value},controller.signal).then((r)=>r.json()).then((body)=>{
+    void request({action:'read',query:value},controller.signal).then((r)=>r.json()).then((body)=>{
       if(!controller.signal.aborted)setResult({key,data:patientResults[value.op].parse(body) as PatientResult<K>});
     }).catch((error:unknown)=>{if(!controller.signal.aborted)setResult({key,error:error instanceof Error?error.message:'Consulta indisponível.'});});
     return ()=>controller.abort();
-  },[enabled,key,serialized]);
+  },[enabled,key,serialized,request]);
   return enabled&&result?.key===key?result:null;
 }
 
@@ -50,7 +53,10 @@ function Data({result,children}:{result:{error?:string}|null;children:ReactNode}
   return result?.error?<p className="pt-notice" role="alert">{result.error}</p>:result?children:<p role="status">Consultando…</p>;
 }
 
-export function PortalWorkspace({view}:{view:View}){
+export function PortalWorkspace({ view, demo }: {
+  view: View; demo?: { request: typeof send; change: (view: View) => void; leave: () => void };
+}){
+  const request = demo?.request ?? send;
   const [notice,setNotice]=useState<{message:string;error?:boolean}|null>(null);
   const show:Show=(message,error)=>setNotice({message,error});
   const [revision,setRevision]=useState(0);
@@ -61,7 +67,7 @@ export function PortalWorkspace({view}:{view:View}){
     if(lock.current)return false;
     lock.current=true;setBusy(true);
     try{
-      await send({action:'write',...entry});setPending(null);setRevision((value)=>value+1);
+      await request({action:'write',...entry});setPending(null);setRevision((value)=>value+1);
       show('Operação registrada.');return true;
     }catch(error){
       const status=typeof error==='object'&&error&&'status' in error?Number(error.status):0;
@@ -72,23 +78,26 @@ export function PortalWorkspace({view}:{view:View}){
   }
   const write:Write=async(command)=>!pending&&run({key:crypto.randomUUID(),command});
   async function logout(all=false){
+    if (demo) { demo.leave(); return; }
     try{await sessionAction(all?'logout-all':'logout');window.location.replace('/portal/entrar');}
     catch(error){show(error instanceof Error?error.message:'Sessão indisponível.',true);}
   }
   async function file(id:string){
     try{
-      const response=await send({action:'file',id});
+      const response=await request({action:'file',id});
       const href=URL.createObjectURL(await response.blob());
       const a=document.createElement('a');a.href=href;a.download='icon-portal.pdf';a.click();
       window.setTimeout(()=>URL.revokeObjectURL(href),1000);
     }catch(error){show(error instanceof Error?error.message:'Documento indisponível.',true);}
   }
   const properties={revision,write,disabled:busy||!!pending};
-  return <>
+  return <PortalTransport.Provider value={request}>
     <nav className="pt-nav" aria-label="Áreas do paciente">
-      {Object.entries(views).map(([id,name])=><Link key={id} href={id==='inicio'?'/portal':'/portal/'+id}
-        prefetch={false} aria-current={view===id?'page':undefined}>{name}</Link>)}
-      <button className="pt-plain" onClick={()=>void logout()}>Sair</button>
+      {Object.entries(views).map(([id,name])=>demo
+        ? <button key={id} className="pt-plain" type="button" aria-current={view===id?'page':undefined}
+            onClick={()=>demo.change(id as View)}>{name}</button>
+        : <Link key={id} href={id==='inicio'?'/portal':'/portal/'+id} prefetch={false} aria-current={view===id?'page':undefined}>{name}</Link>)}
+      <button className="pt-plain" onClick={()=>void logout()}>{demo ? 'Sair do ensaio' : 'Sair'}</button>
     </nav>
     <div className="pt-title"><p className="pt-kicker">SEU ESPAÇO NA ICON</p><h1>{views[view]}</h1></div>
     {notice&&<p className="pt-notice" role={notice.error?'alert':'status'}>{notice.message}</p>}
@@ -103,7 +112,7 @@ export function PortalWorkspace({view}:{view:View}){
     {view==='financeiro'&&<Financial revision={revision} file={file}/>}
     {view==='comunicacao'&&<><RequestForm {...properties} kinds={['message']}/><RequestHistory revision={revision}/></>}
     {view==='perfil'&&<Profile {...properties} logout={()=>void logout(true)}/>}
-  </>;
+  </PortalTransport.Provider>;
 }
 type Props={revision:number;write:Write;disabled:boolean};
 

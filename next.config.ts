@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['pdfkit'],
   outputFileTracingIncludes: {
     '/portal/api/data': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
+    '/api/admin/portal-homologacao': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
     '/api/admin/indicadores': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
     '/api/admin/controladoria': ['./src/lib/admin/assets/*.ttf', './public/images/icon-smile-clinic.svg'],
     '/api/admin/orcamentos/*/pdf': ['./src/lib/admin/assets/*.ttf','./public/images/icon-smile-clinic.svg'],

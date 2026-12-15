@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import type { AdminProfile } from './permissions';
 import { privateEditionGrants } from './private-grants.mjs';
+import { homologationGrants } from './homologation-grants.mjs';
 
 export const homologationDatabase = 'https://iqthqceiwjhxgdhbbroi.supabase.co';
 
@@ -29,10 +30,17 @@ export function remotePreview() {
   return {
     host, origin: 'https://' + host, owner: ids.data.owner.toLowerCase(), dentist: ids.data.dentist.toLowerCase(),
     professional: ids.data.professional.toLowerCase(), clinic: ids.data.clinic.toLowerCase(),
+    publicBookingClosed: process.env.BOOKING_TEST_ENABLED === 'false',
   };
 }
 
 export function permitsPreviewProfile(config: NonNullable<ReturnType<typeof remotePreview>>, user: string, profile: AdminProfile) {
+  if (profile.homologacao) {
+    return user === config.owner && profile.perfil === 'administrador' && profile.profissionalId === null
+      && profile.homologacao.clinica === config.clinic && profile.homologacao.profissional === config.professional
+      && config.publicBookingClosed
+      && profile.permissoes.every((grant) => privateEditionGrants.owner.includes(grant) || homologationGrants.includes(grant));
+  }
   if (user === config.owner) {
     return profile.perfil === 'administrador' && profile.profissionalId === null
       && profile.permissoes.every((permission) => privateEditionGrants.owner.includes(permission));

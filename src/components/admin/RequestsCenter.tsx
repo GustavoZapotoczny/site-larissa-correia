@@ -19,7 +19,7 @@ export function RequestsCenter({ today, profile, scope }: { today: DateKey; prof
   const [selected,setSelected] = useState<string>();
   const [action,setAction] = useState<'confirm'|'cancel'|'move'>();
   const [invalid,setInvalid] = useState('');
-  const { data, lastData, refresh, error, denied } = useOperations('requests',filters,operationsAppointments);
+  const { data, lastData, refresh, error, denied, expired } = useOperations('requests',filters,operationsAppointments);
   const { command, notice } = useOperationalCommand(scope,refresh,close);
   const record = data?.rows.find(({id})=>id===selected);
   const metrics = data?.metrics;
@@ -32,7 +32,7 @@ export function RequestsCenter({ today, profile, scope }: { today: DateKey; prof
     setInvalid('');close();setFilters(next.data);
   }
   return <div className="adm-ops">
-    <AdminTitle title="Central de Solicitações" description="Acompanhe pedidos do site usando o mesmo protocolo da Agenda Pro · Ambiente local."/>
+    <AdminTitle title="Central de Solicitações" description="Acompanhe pedidos do site usando o mesmo protocolo da Agenda Pro."/>
     <OperationRecovery command={command}/>
     {notice && <AdminNotice kind="success">{notice}</AdminNotice>}
     <MetricGrid values={[
@@ -59,6 +59,7 @@ export function RequestsCenter({ today, profile, scope }: { today: DateKey; prof
     </form>
     {invalid && <AdminNotice kind="error">{invalid}</AdminNotice>}
     <OperationsIssue hasData={!!data} issue={error} retry={refresh}/>
+    {expired && <Link className="adm-button adm-secondary" href="/admin/login?sessao=expirada">Entrar novamente</Link>}
     {data && <>
       <p className="adm-caption">Tempo médio até a primeira confirmação {titleValue(metrics?.averageConfirmation,' min')}.</p>
       {!data.rows.length && <AdminEmpty title="Nenhuma solicitação encontrada" description="Ajuste os filtros ou confira o protocolo completo."/>}

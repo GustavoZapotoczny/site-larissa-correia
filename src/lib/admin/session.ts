@@ -7,6 +7,7 @@ import type { Database } from '@/lib/agendamento/server/database.types';
 import { adminConfig, type AdminConfig } from './config';
 import { adminContextSchema, permits, type AdminProfile, type Permission } from './permissions';
 import { permitsPreviewProfile } from './remote-preview';
+import { adminMfaSessionSeconds, remainingMfaSession } from './session-age';
 
 const accessCookie = 'icon_admin_access';
 const refreshCookie = 'icon_admin_refresh';
@@ -38,9 +39,11 @@ export async function sessionTokens() {
 
 export async function saveSession(config: AdminConfig, session: Pick<Session, 'access_token' | 'refresh_token' | 'expires_in'>, aal2: boolean) {
   const jar = await cookies();
-  const options = { httpOnly: true, secure: config.secure, sameSite: 'lax' as const, path: '/', maxAge: Math.min(session.expires_in, aal2 ? 3600 : 900) };
-  jar.set(accessCookie, session.access_token, options);
-  jar.set(refreshCookie, session.refresh_token, options);
+  const remaining = aal2 ? remainingMfaSession(session.access_token) : null;
+  const accessAge = Math.min(session.expires_in, aal2 ? (remaining ?? adminMfaSessionSeconds) : 900);
+  const options = { httpOnly: true, secure: config.secure, sameSite: 'lax' as const, path: '/' };
+  jar.set(accessCookie, session.access_token, { ...options, maxAge: accessAge });
+  jar.set(refreshCookie, session.refresh_token, { ...options, maxAge: remaining ?? accessAge });
 }
 
 export async function clearSession(config: AdminConfig) {
@@ -63,6 +66,7 @@ export async function readAdminContext(config: AdminConfig, token: string, userI
   if (data === null) return { kind: 'negado' } as const;
   const result = adminContextSchema.safeParse(data);
   if (!result.success) return { kind: 'erro' } as const;
+  if (!config.remote && result.data.estado === 'autorizado' && result.data.homologacao) return { kind: 'negado' } as const;
   if (config.remote && result.data.estado === 'autorizado' && !permitsPreviewProfile(config.remote, userId, result.data)) {
     return { kind: 'negado' } as const;
   }
@@ -78,11 +82,11 @@ export const getAccess = cache(async (): Promise<Access> => {
   const config = adminConfig();
   if (!config || (await headers()).get('host') !== config.host) return { kind: 'fechado' };
   const tokens = await sessionTokens();
-  if (!tokens.access_token || !tokens.refresh_token) return { kind: 'login' };
+  if (!tokens.access_token || !tokens.refresh_token) return { kind: tokens.refresh_token ? 'expirado' : 'login' };
   try {
     const { data: { user }, error } = await authClient(config).auth.getUser(tokens.access_token);
     if (error) return { kind: [400, 401, 403].includes(error.status ?? 0) ? 'expirado' : 'erro' };
-    if (!user) return { kind: 'expirado' };
+    if (!user || remainingMfaSession(tokens.access_token) === 0) return { kind: 'expirado' };
     const decision = await readAdminContext(config, tokens.access_token, user.id);
     if (decision.kind !== 'ok') return decision;
     if (decision.context.estado === 'mfa') return { kind: 'mfa', user, config };

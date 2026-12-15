@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Icon } from '@/components/home/Icon';
 import { adminHref, adminNavigation } from '@/lib/admin/navigation';
 import { adminRelease } from '@/lib/admin/release';
-import { permits, profileLabels, type AdminProfile } from '@/lib/admin/permissions';
+import { adminProfileLabel, permits, type AdminProfile } from '@/lib/admin/permissions';
 import { LogoutButton } from './AuthForms';
 import { AdminDrawer } from './Drawer';
 import { AdminButton, AdminEmpty, AdminMark } from './Primitives';
@@ -30,7 +30,9 @@ function Sidebar({ profile, close }: { profile: AdminProfile; close?: () => void
   const pathname = usePathname();
   return <nav className="adm-navigation" aria-label="Menu administrativo">
     {adminNavigation.map(({ label, items }) => {
-      const visible = items.filter(({ permission, anyPermission }) => permits(profile, permission) && (!anyPermission || anyPermission.some((grant) => permits(profile, grant))));
+      const visible = items.filter(({ permission, anyPermission, homologationOnly }) =>
+        (!homologationOnly || profile.homologacao) && permits(profile, permission)
+        && (!anyPermission || anyPermission.some((grant) => permits(profile, grant))));
       if (!visible.length) return null;
       return <div className="adm-nav-group" key={label}>
         <p>{label}</p>
@@ -117,7 +119,7 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed, 
                 event.currentTarget.querySelector('summary')?.focus();
               }
             }}>
-              <summary><span>{profileLabels[profile.perfil]}</span><Icon name="chevron" size={14}/></summary>
+              <summary><span>{adminProfileLabel(profile)}</span><Icon name="chevron" size={14}/></summary>
               <div>
                 {permits(profile, 'admin.settings') && <Link href="/admin/configuracoes" prefetch={false}>Configurações</Link>}
                 <LogoutButton/>

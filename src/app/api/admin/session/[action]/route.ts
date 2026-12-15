@@ -4,6 +4,7 @@ import { adminError, adminJson, readAdminBody } from '@/lib/admin/http';
 import { authClient, clearSession, getAccess, readAdminContext, saveSession, sessionTokens } from '@/lib/admin/session';
 import { revokeAdminSession } from '@/lib/admin/logout';
 import { safePreviewAuthSettings } from '@/lib/admin/remote-preview';
+import { remainingMfaSession } from '@/lib/admin/session-age';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,6 +67,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
       if (estado === 'local') console.warn(evento);
       else console.info(evento);
       return adminJson({ estado, destino: '/admin/login?sessao=' + estado });
+    }
+
+    if (action === 'refresh') {
+      const { refresh_token } = await sessionTokens();
+      const expired = () => adminError(401, 'Sua sessão terminou. Entre novamente e confirme o segundo fator.');
+      if (!refresh_token) return expired();
+      const { data, error } = await authClient(config).auth.refreshSession({ refresh_token });
+      if (error || !data.session || !data.user) return authError(error?.status) ?? expired();
+      if (!(Number(remainingMfaSession(data.session.access_token)) > 0)) return expired();
+      const decision = await readAdminContext(config, data.session.access_token, data.user.id);
+      if (decision.kind === 'erro') return adminError(503, 'Não foi possível validar a sessão agora.');
+      if (decision.kind !== 'ok' || decision.context.estado !== 'autorizado') return expired();
+      await saveSession(config, data.session, true);
+      return adminJson({ estado: 'renovada' });
     }
 
     if (action !== 'enroll' && action !== 'verify') return adminError(404, 'Operação indisponível.');

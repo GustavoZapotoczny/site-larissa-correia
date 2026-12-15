@@ -4,6 +4,9 @@ import { adminConfig } from '../src/lib/admin/config.ts';
 import { homologationDatabase, permitsPreviewProfile, safePreviewAuthSettings } from '../src/lib/admin/remote-preview.ts';
 import { privateEditionGrants } from '../src/lib/admin/private-grants.mjs';
 import { adminEnvironment, adminRelease } from '../src/lib/admin/release.ts';
+import { homologationGrants } from '../src/lib/admin/homologation-grants.mjs';
+import { adminNavigation } from '../src/lib/admin/navigation.ts';
+import { remainingMfaSession } from '../src/lib/admin/session-age.ts';
 import { bookingMode, isPreviewContact } from '../src/lib/agendamento/server/config.ts';
 import { contatoSchema } from '../src/lib/agendamento/validation.ts';
 
@@ -71,7 +74,33 @@ test('o painel do Preview permanece autorizado com agendamento público desligad
   assert.ok(admin?.remote);
   assert.equal(booking.kind, 'indisponivel');
   assert.match(adminEnvironment(!!admin.remote), /Homologação privada.*Preview/);
-  assert.equal(adminRelease, 'V25.10.1');
+  assert.equal(adminRelease, 'V25.10.2');
+});
+
+test('concessão ampliada exige a combinação exata de proprietário, clínica e profissional no Preview fechado', () => {
+  const remote = modes({ BOOKING_TEST_ENABLED: 'false' }).admin.remote;
+  const profile = { estado:'autorizado', perfil:'administrador', profissionalId:null, permissoes:homologationGrants,
+    homologacao:{ clinica:ids[3], profissional:ids[2] } };
+  assert.ok(permitsPreviewProfile(remote,ids[0],profile));
+  assert.equal(permitsPreviewProfile(remote,ids[1],profile),false);
+  assert.equal(permitsPreviewProfile(remote,ids[0],{...profile,homologacao:{...profile.homologacao,profissional:ids[1]}}),false);
+  assert.equal(permitsPreviewProfile(remote,ids[0],{...profile,homologacao:{...profile.homologacao,clinica:ids[1]}}),false);
+  assert.equal(permitsPreviewProfile(modes().admin.remote,ids[0],profile),false);
+  assert.equal(modes({ VERCEL_ENV:'production', BOOKING_TEST_ENABLED:'false' }).admin,null);
+  const visible = adminNavigation.flatMap(({items})=>items).filter(({ permission, anyPermission })=>
+    (!permission || profile.permissoes.includes(permission)) && (!anyPermission || anyPermission.some((p)=>profile.permissoes.includes(p))));
+  assert.deepEqual(adminNavigation.flatMap(({items})=>items).filter(({path})=>!visible.some((item)=>item.path===path)).map(({path})=>path),['portal-paciente']);
+  assert.ok(visible.some(({path,homologationOnly})=>path==='portal-homologacao'&&homologationOnly));
+});
+
+test('renovação conta desde o TOTP original e mantém o limite mesmo com novo token', () => {
+  const jwt = (aal, amr, iat) => 'fixture.'+Buffer.from(JSON.stringify({aal,amr,iat})).toString('base64url')+'.fixture';
+  const amr = [{method:'password',timestamp:900},{method:'totp',timestamp:1000}];
+  assert.equal(remainingMfaSession(jwt('aal2',amr,1100),1100),3500);
+  assert.equal(remainingMfaSession(jwt('aal2',amr,4500),4500),100);
+  assert.equal(remainingMfaSession(jwt('aal2',amr,4601),4601),0);
+  assert.equal(remainingMfaSession(jwt('aal1',amr,1100),1100),null);
+  assert.equal(remainingMfaSession(jwt('aal2',['totp'],1100),1100),null);
 });
 
 test('perfis remotos recusam outra identidade, outro escopo e privilégios fora da edição', () => {

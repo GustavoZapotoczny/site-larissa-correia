@@ -62,11 +62,12 @@ type Send = (operation: ClinicalOperation) => Promise<boolean>;
 export type ClinicalSave = { send: Send; busy: boolean; canCreate: boolean };
 type FormState = { kind: 'new' } | { kind: 'edit' | 'addendum'; id: string };
 
-export function ClinicalPanel({ data, permissions, appointment, actor }: {
+export function ClinicalPanel({ data, permissions, appointment, actor, initialView = 'evolution' }: {
   data: ClinicalWorkspace; permissions: readonly Permission[]; appointment?: string; actor: string;
+  initialView?: 'evolution' | 'teeth';
 }) {
   const router = useRouter();
-  const [view, setView] = useState<'evolution' | 'anamnesis' | 'teeth'>('evolution');
+  const [view, setView] = useState<'evolution' | 'anamnesis' | 'teeth'>(initialView);
   const [form, setForm] = useState<FormState>();
   const [finalizing, setFinalizing] = useState<string>();
   const [busy, setBusy] = useState(false);

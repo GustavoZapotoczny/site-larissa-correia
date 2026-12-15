@@ -100,7 +100,7 @@ export function WaitingList({ today, profile, scope, entry, initialSuggestions }
   }
   const close=()=>{if(!command.busy) setOpen(false);};
   return <div className="adm-ops">
-    <AdminTitle title="Smart Waiting List" description="Organize preferências e consulte horários compatíveis · Ambiente local."
+    <AdminTitle title="Smart Waiting List" description="Organize preferências e consulte horários compatíveis."
       action={<div className="adm-auth-actions">
         {permits(profile,'waiting.suggest') && <AdminButton onClick={()=>show('suggestions')}>Consultar encaixes</AdminButton>}
         {permits(profile,'waiting.create') && <AdminButton tone="primary" disabled={!data || !!error} onClick={()=>show('new')}>Adicionar à lista de espera</AdminButton>}

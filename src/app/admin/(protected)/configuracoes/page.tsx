@@ -1,6 +1,6 @@
 import { SettingsPreferences } from '@/components/admin/Shell';
 import { AdminTitle } from '@/components/admin/Primitives';
-import { profileLabels } from '@/lib/admin/permissions';
+import { adminProfileLabel } from '@/lib/admin/permissions';
 import { adminEnvironment, adminRelease } from '@/lib/admin/release';
 import { requireAdmin } from '@/lib/admin/session';
 
@@ -15,7 +15,7 @@ export default async function SettingsPage() {
         <dl className="adm-facts">
           <div><dt>Clínica</dt><dd>ICON Smile Clinic</dd></div>
           <div><dt>Usuário autenticado</dt><dd data-account-email>{user.email}</dd></div>
-          <div><dt>Perfil autorizado</dt><dd>{profileLabels[profile.perfil]}</dd></div>
+          <div><dt>Perfil autorizado</dt><dd>{adminProfileLabel(profile)}</dd></div>
           <div><dt>Autenticação</dt><dd>Ativa · segundo fator verificado (AAL2)</dd></div>
           <div><dt>Ambiente</dt><dd>{adminEnvironment(!!config.remote)}</dd></div>
           <div><dt>Fuso horário</dt><dd>America/Sao_Paulo</dd></div>

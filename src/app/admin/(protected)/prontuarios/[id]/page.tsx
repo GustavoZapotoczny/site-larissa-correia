@@ -8,7 +8,7 @@ import { authClient, requireAdmin } from '@/lib/admin/session';
 
 export const metadata = { title: 'Prontuário do paciente' };
 export default async function ClinicalPatientPage({ params, searchParams }: {
-  params: Promise<{id:string}>; searchParams: Promise<{atendimento?:string}>;
+  params: Promise<{id:string}>; searchParams: Promise<{atendimento?:string; secao?:string}>;
 }) {
   const access = await requireAdmin('clinical.read');
   const id = clinicalId.safeParse((await params).id);
@@ -18,11 +18,11 @@ export default async function ClinicalPatientPage({ params, searchParams }: {
   if (error?.code === 'BK009') notFound();
   const result = clinicalWorkspace.safeParse(data);
   if (!result.success) return <AdminNotice kind="error">Prontuário indisponível. Tente novamente.</AdminNotice>;
-  const lineage = (await searchParams).atendimento;
-  const appointment = result.data.appointments.find(({ lineage_id }) => lineage_id === lineage)?.id;
+  const { atendimento, secao } = await searchParams;
+  const appointment = result.data.appointments.find(({ lineage_id }) => lineage_id === atendimento)?.id;
   return <>
     {permits(access.profile,'lab.read')&&<Link className="adm-inline-link" href={'/admin/laboratorio?paciente='+id.data}>Histórico laboratorial</Link>}
     <ClinicalPanel data={result.data} permissions={access.profile.permissoes}
-    appointment={appointment} actor={access.user.id}/>
+    appointment={appointment} actor={access.user.id} initialView={secao === 'odontograma' ? 'teeth' : 'evolution'}/>
   </>;
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { browser, enroll, fixture, origin, redact, rpc, showMfa, state, stateCookie, verify } from '../admin-browser-fixtures.mjs';
 import { privateEditionGrants, profA, sql } from '../admin-local-fixtures.mjs';
-import { adminAgenda, agendaPost, agendaRead, available, chooseDay, exactButton, futureDay, runCommand, services } from '../agenda-browser-actions.mjs';
+import { agendaPost, agendaRead, available, chooseDay, exactButton, futureDay, runCommand, services } from '../agenda-browser-actions.mjs';
 
 assert.equal(process.env.ICON_QA_DB_CONTAINER, 'supabase_db_icon-v2511-homologacao');
 assert.equal(sql("select test_environment||':'||booking_enabled from booking.clinic_settings"), 'true:false');

@@ -31,9 +31,17 @@ export const rejectedAgendaCommand = (error: unknown) =>
 export const agendaErrorMessage = (error: unknown, fallback: string) =>
   error instanceof AgendaRequestError ? error.message : fallback;
 
+let renewal: Promise<Response> | undefined;
+function renewSession() {
+  renewal ??= fetch('/api/admin/session/refresh', {
+    method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(8000),
+  }).finally(() => { renewal = undefined; });
+  return renewal;
+}
+
 export function useAdminQuery<T>(url: string, query: string, schema: z.ZodType<T>, method: 'GET' | 'POST' = 'GET') {
   const [snapshot, setSnapshot] = useState<{ query: string; data: T }>();
-  const [failure, setFailure] = useState<{ query: string; message: string; denied: boolean }>();
+  const [failure, setFailure] = useState<{ query: string; message: string; denied: boolean; expired: boolean }>();
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
   const lastPoll = useRef(0);
@@ -46,18 +54,26 @@ export function useAdminQuery<T>(url: string, query: string, schema: z.ZodType<T
       request = current;
       lastPoll.current = Date.now();
       try {
-        const response = await fetch(method === 'GET' ? url + '?' + query : url, {
+        const read = () => fetch(method === 'GET' ? url + '?' + query : url, {
           method,
           ...(method === 'POST' ? { headers: { 'Content-Type': 'application/json' }, body: query } : {}),
           signal: AbortSignal.any([current.signal, AbortSignal.timeout(5000)]), cache: 'no-store',
         });
+        let response = await read();
+        if (response.status === 401 && !current.signal.aborted) {
+          const refreshed = await renewSession();
+          if (current.signal.aborted) return;
+          if (refreshed.ok) response = await read();
+          else if (refreshed.status !== 401) throw new AgendaRequestError('Não foi possível renovar a sessão agora. Tente novamente.', refreshed.status);
+        }
         const data = schema.safeParse(await agendaResponse(response));
         if (!data.success) throw new AgendaRequestError('A agenda retornou uma resposta incompleta. Tente novamente.', 503);
         if (!current.signal.aborted) { setSnapshot({ query, data: data.data }); setFailure(undefined); }
       } catch (error) {
         if (!current.signal.aborted) {
           const denied = error instanceof AgendaRequestError && [401, 403, 404].includes(error.status);
-          setFailure({ query, denied, message: agendaErrorMessage(error, 'Não foi possível atualizar a agenda. Tente novamente.') });
+          setFailure({ query, denied, expired: error instanceof AgendaRequestError && error.status === 401,
+            message: agendaErrorMessage(error, 'Não foi possível atualizar a agenda. Tente novamente.') });
           if (denied) setSnapshot(undefined);
         }
       } finally {
@@ -80,7 +96,7 @@ export function useAdminQuery<T>(url: string, query: string, schema: z.ZodType<T
   }, [method, query, revision, schema, url]);
   const issue = failure?.query === query ? failure : undefined;
   return { data: snapshot?.query === query ? snapshot.data : undefined, lastData: snapshot?.data,
-    error: issue?.message, denied: !!issue?.denied, refresh };
+    error: issue?.message, denied: !!issue?.denied, expired: !!issue?.expired, refresh };
 }
 
 export function useAgendaData(query: string) {

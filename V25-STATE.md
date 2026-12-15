@@ -57,6 +57,10 @@ Base V25.9-F `991d7eb`, preservada em `snapshot/v25-9-f-pre-v25-10`. A auditoria
 
 Base `397a020`. Fix da Agenda interna com o agendamento público fechado e recuperação idempotente validada localmente. O Preview precisa da migration incremental no Supabase de homologação após autorização. [Causa, arquivos e validação](docs/V25-10-1-RELATORIO.md)
 
+## V25.10.2 · Homologação completa
+
+Base `97371a2`. A ampliação de permissões exige a instalação privada e conserva o perfil profissional existente. A sessão do proprietário no Preview será homologada após a execução autorizada do SQL. [Relatório e instruções](docs/V25-10-2-RELATORIO.md)
+
 ## Retomada
 
 - A V25.7 preservou os hashes das 28 migrations. A jornada da V25.3 foi reexecutada na V25.5, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)

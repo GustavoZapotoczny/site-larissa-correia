@@ -18,7 +18,9 @@ const states:Record<string,string> = {
 };
 const planned = [['Orçamentos','V16'],['Financeiro','V17']];
 
-export function PatientProfileView({ patient, canWrite, clinicalLink }: { patient:PatientProfile; canWrite:boolean; clinicalLink?:string }) {
+export function PatientProfileView({ patient, canWrite, clinicalLink, documentsLink }: {
+  patient:PatientProfile; canWrite:boolean; clinicalLink?:string; documentsLink?:string;
+}) {
   const [editing,setEditing]=useState(false);
   const details=patient.details;
   const upcoming=patient.appointments?.filter(({upcoming})=>upcoming).reverse();
@@ -41,7 +43,13 @@ export function PatientProfileView({ patient, canWrite, clinicalLink }: { patien
       action={canWrite && details && !editing && <AdminButton tone="primary" onClick={()=>setEditing(true)}>
         {patient.complete ? 'Editar cadastro' : 'Completar cadastro'}
       </AdminButton>}/>
-    {clinicalLink && <div className="adm-auth-actions"><Link className="adm-button" prefetch={false} href={clinicalLink}>Abrir prontuário e odontograma</Link></div>}
+    {(clinicalLink || documentsLink) && <div className="adm-auth-actions">
+      {clinicalLink && <>
+        <Link className="adm-button" prefetch={false} href={clinicalLink}>Prontuário e anamnese</Link>
+        <Link className="adm-button" prefetch={false} href={clinicalLink + '?secao=odontograma'}>Odontograma</Link>
+      </>}
+      {documentsLink && <Link className="adm-button" prefetch={false} href={documentsLink}>Documentos do atendimento</Link>}
+    </div>}
     {editing && details && <PatientForm key={patient.updatedAt} patient={patient} close={()=>setEditing(false)}/>}
     {!editing && <div className="adm-split">
       <section className="adm-card adm-patient-section"><h2>Resumo cadastral</h2>

@@ -57,7 +57,7 @@ export function OperationRecovery({ command }: { command: ReturnType<typeof useA
 export function OperationsIssue({ issue, hasData, retry }: { issue?: string; hasData: boolean; retry: () => void }) {
   if (!issue && hasData) return null;
   return issue ? <div className="adm-ops-status"><AdminNotice kind="error">{issue}</AdminNotice>
-    <AdminButton onClick={retry}>Tentar novamente</AdminButton></div> : <p className="adm-caption" role="status">Consultando registros locais…</p>;
+    <AdminButton onClick={retry}>Tentar novamente</AdminButton></div> : <p className="adm-caption" role="status">Consultando registros…</p>;
 }
 
 export function Pager({ page, more, select }: { page: number; more?: boolean; select: (page: number) => void }) {
