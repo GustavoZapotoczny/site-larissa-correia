@@ -58,7 +58,9 @@ export function CatalogWorkspace({initial}:{initial:Procedure[]|null}) {
   </div>;
 }
 
-export function PlansDirectory({initial,source,canWrite}:{initial:TreatmentPlanList|null;source?:SourceList[number];canWrite:boolean}) {
+export function PlansDirectory({initial,source,canWrite,subject}:{
+  initial:TreatmentPlanList|null;source?:SourceList[number];canWrite:boolean;subject?:string;
+}) {
   const router=useRouter(),network=useTreatment();
   const [rows,setRows]=useState(initial);
   const [creating,setCreating]=useState(Boolean(source));
@@ -68,10 +70,10 @@ export function PlansDirectory({initial,source,canWrite}:{initial:TreatmentPlanL
     event.preventDefault();
     const patient=fieldText(new FormData(event.currentTarget),'patient');
     if (op==='plans') {
-      const found=await network.read<TreatmentPlanList>({op,patient});
+      const found=await network.read<TreatmentPlanList>({op,patient,subject});
       if (found) setRows(found);
     } else {
-      const found=await network.read<SourceList>({op,patient});
+      const found=await network.read<SourceList>({op,patient,subject});
       if (found) { setRecords(found);setRecord(found.length===1 ? found[0].id : ''); }
     }
   }

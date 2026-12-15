@@ -33,14 +33,16 @@ export function AgendaTimeline({ columns, events, occupied, windows, step, today
   const hours = closing - opening;
   const slots = Array.from({ length: hours / step }, (_, index) => opening + step * index);
   const measure = (value: number) => (value - opening) / hours * 100 + '%';
+  const canScheduleAt = (date:DateKey, time:number) => date > today || (date === today && time >= now);
 
   function targetAt(pointer: PointerEvent<HTMLButtonElement>): Destination | undefined {
     const track = document.elementFromPoint(pointer.clientX, pointer.clientY)?.closest<HTMLElement>('.adm-cal-track');
     if (!track?.dataset.date || !track.dataset.professional) return;
     const rect = track.getBoundingClientRect();
     const position = Math.floor((pointer.clientY - rect.top) / rect.height * slots.length);
-    if (position < 0 || position >= slots.length) return;
-    return { date: track.dataset.date as DateKey, professionalId: track.dataset.professional, time: formatHour(slots[position]) };
+    const date = track.dataset.date as DateKey;
+    if (position < 0 || position >= slots.length || !canScheduleAt(date,slots[position])) return;
+    return { date, professionalId: track.dataset.professional, time: formatHour(slots[position]) };
   }
 
   function startDrag(pointer: PointerEvent<HTMLButtonElement>, record: AppointmentRecord) {
@@ -92,7 +94,8 @@ export function AgendaTimeline({ columns, events, occupied, windows, step, today
           .map((item) => eventOnDay(item, date)).filter((item) => item !== null);
         const active = windows.filter((window) => window.professionalId === id && window.date === date);
         const inWindow = (time: number) => active.some((window) => window.start <= time && window.end > time);
-        const free = slots.filter((time) => inWindow(time) && !reservations.some(({ reservedStart, reservedEnd }) => time >= reservedStart && time < reservedEnd));
+        const free = slots.filter((time) => canScheduleAt(date,time) && inWindow(time)
+          && !reservations.some(({ reservedStart, reservedEnd }) => time >= reservedStart && time < reservedEnd));
         const overlapsSlot = (time: number, start: number, end: number) => start < time + step && end > time;
         const slotsBesideEvents = empty ? free.filter((time) => rows.some(({ start, end }) => overlapsSlot(time, start, end))) : [];
         const target = preview?.date === date && preview.professionalId === id ? minutesFromTime(preview.time) : undefined;

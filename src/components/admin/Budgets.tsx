@@ -14,8 +14,8 @@ import { fieldText,useTreatment } from './useTreatment';
 
 const emptyFilters:BudgetFilters={patient:'',professional:'',status:'',from:'',to:'',page:0};
 
-export function BudgetsDirectory({initial,canWrite,initialOptions}:{
-  initial:BudgetList|null;canWrite:boolean;initialOptions?:BudgetOptions;
+export function BudgetsDirectory({initial,canWrite,initialOptions,subject}:{
+  initial:BudgetList|null;canWrite:boolean;initialOptions?:BudgetOptions;subject?:string;
 }) {
   const network=useTreatment(),router=useRouter();
   const [rows,setRows]=useState(initial);
@@ -24,7 +24,7 @@ export function BudgetsDirectory({initial,canWrite,initialOptions}:{
   const [plans,setPlans]=useState<TreatmentPlanList>([]);
   const [options,setOptions]=useState(initialOptions);
   async function search(next:BudgetFilters) {
-    const result=await network.read<BudgetList>({op:'budgets',...next});
+    const result=await network.read<BudgetList>({op:'budgets',...next,subject});
     if (result) { setRows(result);setFilters(next); }
   }
   function submitSearch(event:FormEvent<HTMLFormElement>) {
@@ -44,7 +44,7 @@ export function BudgetsDirectory({initial,canWrite,initialOptions}:{
       {!initialOptions && <>
         <form className="adm-ops-filters" autoComplete="off" onSubmit={async (event)=>{
           event.preventDefault();
-          const found=await network.read<TreatmentPlanList>({op:'commercial-plans',patient:fieldText(new FormData(event.currentTarget),'patient')});
+          const found=await network.read<TreatmentPlanList>({op:'commercial-plans',patient:fieldText(new FormData(event.currentTarget),'patient'),subject});
           if (found) { setPlans(found);setOptions(undefined); }
         }}>
           <AdminField label="Paciente do plano"><input name="patient" maxLength={100}/></AdminField>

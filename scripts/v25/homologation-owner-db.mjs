@@ -7,6 +7,7 @@ import { privateEditionGrants } from '../../src/lib/admin/private-grants.mjs';
 
 const container = 'icon-v25102-postgres';
 const baseline = process.argv.includes('--baseline');
+const integrated = process.argv.includes('--v25-10-4');
 const fixtures = { documents:{}, budgets:{} };
 const database = 'icon_preview_' + randomUUID().replaceAll('-', '').slice(0,12);
 const docker = (...args) => execFileSync('docker', ['exec',container,...args], { stdio: ['ignore','ignore','pipe'] });
@@ -94,6 +95,18 @@ try {
     assert.deepEqual(read('admin_context','',dentist),before);
     assert.equal(sql('select md5(string_agg(row_to_json(u)::text,\',\' order by u.user_id)) from booking.admin_users u;'),rowsBefore);
   }
+  if(integrated) {
+    const publicSlots=sql("select md5(pg_get_functiondef('booking.available_slots(booking.services,booking.clinic_settings,date,date,timestamptz,uuid,uuid)'::regprocedure))");
+    sql(`do $$ begin execute regexp_replace(pg_get_functiondef('booking_api.admin_clinical_read(uuid)'::regprocedure),
+      'not[[:space:]]+booking[.]clinical_encounter_is_future\\(a[.]id\\)[[:space:]]+as[[:space:]]+facts_allowed',
+      'not booking.clinical_encounter_is_future(a.id)'||chr(10)||' as facts_allowed'); end $$;`);
+    const installer=readFileSync('supabase/private/20261215000400_icon_admin_workspaces.sql','utf8');
+    assert.match(sql(installer),/V25\.10\.4 instalada\|34\|t/);
+    assert.equal(sql("select md5(pg_get_functiondef('booking.available_slots(booking.services,booking.clinic_settings,date,date,timestamptz,uuid,uuid)'::regprocedure))"),publicSlots);
+    assert.deepEqual(read('admin_context','',dentist),before);
+    assert.equal(read('admin_inventory_query',json({op:'options'})).integrated,true);
+    sql(call('admin_inventory_write',q(randomUUID())+','+json({op:'quick-purchase',reason:'Teste'}),dentist),'42501');
+  }
 
   const operations=[
     ['admin_agenda_read','current_date,current_date'], ['admin_operational_read',q('reception')],
@@ -154,10 +167,14 @@ try {
   clinical(observation);
   clinical({...observation,stage:'performed'});
   clinical({op:'finalize',record,version:1});
+  const addendum=integrated?clinical({op:'addendum',record,content:{
+    reason:'Complemento fictício',text:'Adendo de homologação',
+  }}):null;
   const chart=read('admin_clinical_read',q(patient));
   fixtures.clinical=chart;
   assert.ok(chart.records.some(({id,author_id})=>id===record && author_id===owner.id));
   assert.ok(chart.teeth.some(({id})=>id===tooth));
+  if(addendum) assert.ok(chart.records.some((item)=>item.id===addendum&&item.state==='addendum'&&item.parent_id===record));
   reception('finish');
   reception('depart');
   const cases=[
@@ -182,6 +199,40 @@ try {
   const category=write('admin_finance_write',{op:'catalog',kind:'category',name:'Categoria fictícia'});
   const day=sql("select (now() at time zone 'America/Sao_Paulo')::date");
   const tomorrow=sql("select (now() at time zone 'America/Sao_Paulo')::date + 1");
+  if(integrated) {
+    sql(`update booking.clinic_settings set minimum_notice_minutes=1440;
+      insert into booking.working_hours(professional_id,weekday,opens_at,closes_at,effective_dates,active)
+      values('${professional}',extract(dow from '${day}'::date),'00:00','23:59',
+        daterange('${day}'::date,'${tomorrow}'::date,'[)'),true);`);
+    const schedule=read('admin_agenda_read',q(day)+','+q(day));
+    const svc=schedule.services.find(({id})=>id===procedure);
+    assert.ok(svc);
+    const result=read('admin_agenda_availability',q(procedure)+','+q(professional)+','+q(day));
+    assert.ok(result.length>=3,'slots administrativos de hoje mesmo com antecedência pública de um dia');
+    const initial=result[0], moved=result[2];
+    const command=(data,key=randomUUID())=>JSON.parse(sql(call('admin_agenda_command',q(key)+','+json(data))));
+    const slot=(time)=>({date:day,time,professionalId:professional});
+    const create={op:'create',...slot(initial),serviceId:procedure,patientId:patient};
+    const key=randomUUID();
+    const event=command(create,key);
+    assert.deepEqual(command(create,key),event);
+    sql(call('admin_agenda_command',q(randomUUID())+','+json(create)),'BK003');
+    const version=sql(`select to_jsonb(updated_at)#>>'{}' from booking.appointments where lineage_id='${event.id}' and status<>'remarcado'`);
+    command({op:'move',id:event.id,version,via:'arraste',...slot(moved)});
+    const waiting=command({op:'wait-create',patientId:patient,serviceId:procedure,professionalId:professional,flexible:false,
+      from:day,through:day,weekdays:[0,1,2,3,4,5,6],timeFrom:'00:00',timeThrough:'23:59',priority:1});
+    const suggestions=read('admin_operational_read',q('suggestions')+','+json({from:day,through:day}));
+    const fit=suggestions.rows.find(({id,time})=>id===waiting.id&&time===initial);
+    assert.ok(fit,'encaixe imediato reaproveita o horário liberado');
+    command({op:'wait-match',id:waiting.id,version:fit.version,...slot(initial)});
+    const past=sql("select to_char((clock_timestamp() at time zone 'America/Sao_Paulo')-interval '1 hour','HH24:MI')");
+    sql(call('admin_agenda_command',q(randomUUID())+','+json({...create,time:past})),'BK017');
+    fixtures.agenda=read('admin_agenda_read',q(day)+','+q(day));
+    fixtures.slots=result;
+    fixtures.reception=read('admin_operational_read',q('reception')+','+json({from:day}));
+    fixtures.patient=read('admin_patient_profile',q(patient));
+    console.log('OK Agenda: disponibilidade de hoje, criação, arraste, encaixe, conflito e recusa de retroação.');
+  }
   for(const partial of [false,true]) {
     let items=[acceptedItem];
     if(partial){
@@ -213,6 +264,17 @@ try {
   const payable=write('admin_finance_write',{op:'payable',amount:8000,discount:0,surcharge:0,parts:1,due:day,
     competency:day,description:'Despesa fictícia',supplier,category});
   assert.match(payable,/^[0-9a-f-]{36}$/);
+  if(integrated) {
+    fixtures.payables=read('admin_finance_query',json({op:'titles',kind:'payable'}));
+    fixtures.financeOptions=read('admin_finance_query',json({op:'options'}));
+    fixtures.financeOverview=read('admin_finance_query',json({op:'overview',kind:'payable'}));
+    assert.equal(fixtures.financeOverview.dueToday,8000);
+    assert.equal(read('admin_finance_query',json({op:'titles',kind:'payable',supplier:randomUUID()})).length,0);
+    assert.ok(read('admin_finance_query',json({op:'titles',kind:'receivable',subject:patient})).length>=2);
+    assert.equal(read('admin_finance_query',json({op:'titles',kind:'receivable',subject:randomUUID()})).length,0);
+    assert.equal(read('admin_treatment_query',json({op:'budgets',subject:patient})).rows.length,2);
+    assert.equal(read('admin_treatment_query',json({op:'budgets',subject:randomUUID()})).rows.length,0);
+  }
   const center=JSON.parse(write('admin_controller_write',{op:'dimension',kind:'center',code:'V25102',name:'Centro fictício',reason:'Teste'})).id;
   assert.ok(center);
   const stock=(command)=>JSON.parse(write('admin_inventory_write',command)).id;
@@ -234,6 +296,39 @@ try {
   stock({op:'approve',id:count,date:day,center,reason:'Ajuste fictício'});
   assert.equal(sql(`select balance from booking.inventory_lot_balance where id='${lot}'`),'198000');
   assert.ok(read('admin_inventory_query',json({op:'movements',material})).length>=3);
+  if(integrated) {
+    const opening=stock({op:'material',code:'V25104-ABERTURA',name:'Material de abertura fictício',category:'Teste',
+      manufacturer:'Fabricante fictício',location:'Bancada',purchaseUnit:'Unidade',consumptionUnit:'Unidade',conversion:1000,
+      minimum:0,maximum:200000,tracksLot:false,tracksExpiry:false,supplier,reason:'Teste'});
+    stock({op:'move',id:opening,kind:'purchase',quantity:100000,date:day,amount:7800,reason:'Saldo inicial com custo'});
+    const opened=read('admin_inventory_query',json({op:'materials',id:opening}))[0];
+    assert.equal(opened.balance,100000);
+    assert.equal(opened.inventory_value,7800);
+    const move= {op:'quick-purchase',id:material,quantity:1000,date:day,price:3000,supplier,categoryId:category,
+      due:tomorrow,lotCode:'COMPRA-RAPIDA',expiry:tomorrow,reason:'Compra integrada fictícia'};
+    sql(call('admin_inventory_write',q(randomUUID())+','+json({...move,categoryId:randomUUID(),lotCode:'LOTE-INVALIDO'})),'BK005');
+    assert.equal(sql("select count(*) from booking.inventory_lots where code='LOTE-INVALIDO'"),'0');
+    const key=randomUUID();
+    const queued=sql(call('admin_inventory_write',q(key)+','+json(move)));
+    assert.equal(sql(call('admin_inventory_write',q(key)+','+json(move))),queued);
+    sql(call('admin_inventory_write',q(key)+','+json({...move,quantity:2000})),'BK004');
+    assert.equal(sql("select count(*) from booking.inventory_payables where title_id='"+JSON.parse(queued).id+"'"),'1');
+    const materialRow=read('admin_inventory_query',json({op:'materials',id:material}))[0];
+    assert.equal(materialRow.balance,398000);
+    assert.equal(materialRow.last_purchase_value,3000);
+    stock({op:'material',id:material,name:'Luvas fictícias',category:'Teste',manufacturer:'Fabricante fictício',
+      location:'Bancada',minimum:0,maximum:400000,supplier,referencePrice:32,reason:'Preço de referência fictício'});
+    const updated=read('admin_inventory_query',json({op:'materials',id:material}))[0];
+    assert.equal(updated.reference_price,32);
+    assert.equal(updated.inventory_value,materialRow.inventory_value);
+    sql(call('admin_inventory_query',json({op:'materials',id:material}),dentist),'42501');
+    fixtures.inventory={
+      options:read('admin_inventory_query',json({op:'options'})),summary:read('admin_inventory_query',json({op:'summary'})),
+      materials:read('admin_inventory_query',json({op:'materials'})),orders:read('admin_inventory_query',json({op:'orders'})),
+      movements:read('admin_inventory_query',json({op:'movements',material})),lots:read('admin_inventory_query',json({op:'lots',id:material})),
+      counts:read('admin_inventory_query',json({op:'counts',id:material})),material,
+    };
+  }
   console.log('OK Estoque: unidades, compra, recebimento idempotente, lote, consumo, contagem e ajuste.');
   assert.ok(JSON.parse(write('admin_lab_write',{op:'partner',supplier,version:0,specialties:'Prótese fictícia',
     contact:'Contato fictício',days:7,active:true})).id);

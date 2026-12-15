@@ -19,7 +19,7 @@ const agendaErrors: Record<string, [number, string]> = {
   BK013: [409, 'O período está fora da jornada ou cruza uma pausa.'],
   BK014: [422, 'Há muitos registros neste período. Escolha um profissional ou um intervalo menor.'],
   BK016: [409, 'O profissional está indisponível.'],
-  BK017: [409, 'O horário não atende à antecedência mínima ou ao intervalo da jornada.'],
+  BK017: [409, 'Escolha o horário atual ou um horário futuro na grade da jornada.'],
   BK018: [409, 'A tentativa anterior foi encerrada durante a verificação. Inicie uma nova operação se necessário.'],
   BK019: [409, 'A jornada já começou. Confira a Recepção antes de alterar o agendamento.'],
   BK020: [409, 'O profissional já está em atendimento. Conclua o atendimento em andamento primeiro.'],

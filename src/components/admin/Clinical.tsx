@@ -9,7 +9,7 @@ import {
 } from '@/lib/admin/clinical';
 import type { Permission } from '@/lib/admin/permissions';
 import { adminPost } from '@/lib/admin/client-session';
-import { AdminButton, AdminField, AdminNotice, AdminTitle } from './Primitives';
+import { AdminButton, AdminField, AdminIdentity, AdminNotice, AdminTabs, AdminTitle } from './Primitives';
 import { ClinicalOdontogram } from './ClinicalOdontogram';
 
 const endpoint = '/api/admin/clinico';
@@ -60,7 +60,7 @@ type FormState = { kind: 'new' } | { kind: 'edit' | 'addendum'; id: string };
 
 export function ClinicalPanel({ data, permissions, appointment, actor, initialView = 'evolution' }: {
   data: ClinicalWorkspace; permissions: readonly Permission[]; appointment?: string; actor: string;
-  initialView?: 'evolution' | 'teeth';
+  initialView?: 'evolution' | 'anamnesis' | 'teeth';
 }) {
   const router = useRouter();
   const [view, setView] = useState<'evolution' | 'anamnesis' | 'teeth'>(initialView);
@@ -113,21 +113,31 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
   };
   const canRecordFacts = (id: string | null) => data.appointments.find((item) => item.id === id)?.facts_allowed !== false;
   const title = (id: string) => 'Registro ' + references[id];
+  const linkedRecord=data.records.find((entry)=>entry.state!=='addendum'&&(!appointment||entry.appointment_id===appointment));
+  async function createDentalDraft(encounter:string,complaint:string) {
+    const content = {complaint,history:'',assessment:'',diagnoses:'',procedures:'',evolution:'',observations:''};
+    return send({op:'create',appointment:encounter,content});
+  }
 
   return <div className="adm-ops adm-clinical">
     <Link prefetch={false} className="adm-inline-link" href={clinicalPath}>Voltar para prontuários</Link>
-    <AdminTitle title={data.patient.socialName || data.patient.name} category="ICON · Prontuário odontológico"
-      description={'Profissional responsável · ' + data.professional}
+    <AdminTitle title={view==='teeth'?'Odontograma':'Prontuário do paciente'} category="ICON · Área clínica"
+      description={view==='teeth'?'Registre condições e procedimentos no dente e na superfície selecionados.':'Acompanhe a evolução clínica e a anamnese.'}
       action={has('patients.read') && <Link prefetch={false} className="adm-button" href={'/admin/pacientes/' + data.patient.id}>Perfil do paciente</Link>}/>
-    {data.patient.socialName && <p className="adm-caption">Nome completo · {data.patient.name}</p>}
-    {appointment && (has('documents.clinical') || has('documents.attendance')) &&
-      <Link className="adm-inline-link" prefetch={false} href={'/admin/documentos-clinicos?atendimento='
-        + data.appointments.find(({id})=>id===appointment)?.lineage_id}>Documentos do atendimento</Link>}
-    {appointment && <AdminNotice>Atendimento em foco · {labelAppointment(appointment)}</AdminNotice>}
-    <div className="adm-clinical-nav adm-auth-actions" role="group" aria-label="Seções do prontuário">
-      <AdminButton aria-pressed={view === 'evolution'} onClick={() => setView('evolution')}>Evolução clínica</AdminButton>
-      <AdminButton aria-pressed={view === 'anamnesis'} onClick={() => setView('anamnesis')}>Anamnese</AdminButton>
-      <AdminButton aria-pressed={view === 'teeth'} onClick={() => setView('teeth')}>Odontograma</AdminButton>
+    <AdminIdentity title={data.patient.socialName || data.patient.name} icon="heart">
+      {data.patient.socialName&&<span>{data.patient.name}</span>}
+      <span>Profissional responsável · {data.professional}</span>
+      {appointment&&<span>Atendimento em foco · {labelAppointment(appointment)}</span>}
+    </AdminIdentity>
+    <div className="adm-auth-actions">
+      <AdminTabs label="Seções do prontuário" items={[
+        {value:'evolution',label:'Evolução clínica'},{value:'anamnesis',label:'Anamnese'},{value:'teeth',label:'Odontograma'},
+      ]} value={view} onChange={setView}/>
+      {appointment && (has('documents.clinical') || has('documents.attendance')) &&
+        <Link className="adm-button" prefetch={false} href={'/admin/documentos-clinicos?atendimento='
+          + data.appointments.find(({id})=>id===appointment)?.lineage_id}>Documentos do atendimento</Link>}
+      {linkedRecord&&has('plans.read')&&has('plans.write')&&
+        <Link className="adm-button" prefetch={false} href={'/admin/planos-de-tratamento?registro='+linkedRecord.id}>Plano de tratamento</Link>}
     </div>
     <div aria-live="polite" aria-atomic="true">{message && <AdminNotice kind={message.kind}>{message.text}</AdminNotice>}</div>
     {view === 'evolution' && <section className="adm-ops" aria-labelledby="clinical-evolution">
@@ -221,7 +231,7 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
     {view === 'anamnesis' && <Anamnesis data={data} save={save} author={author}/>}
     {view === 'teeth' && <ClinicalOdontogram key={appointment} data={data} save={save} recordLabel={title} author={author}
       appointment={appointment} labelAppointment={labelAppointment} canRecordFacts={canRecordFacts}
-      refresh={() => startRefresh(() => router.refresh())}/>}
+      refresh={() => startRefresh(() => router.refresh())} createDraft={createDentalDraft}/>}
   </div>;
 }
 

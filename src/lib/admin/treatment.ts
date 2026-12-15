@@ -50,14 +50,15 @@ export const treatmentCommand=z.discriminatedUnion('op',[
 ]);
 const optionalDate=z.union([z.iso.date(),z.literal('')]);
 export const budgetFilters=z.object({
+  subject:clinicalId.optional(),
   patient:z.string().trim().max(100),professional:z.string().trim().max(100),status:z.union([status,z.literal('')]),
   from:optionalDate,to:optionalDate,page:z.number().int().min(0).max(100),
 }).strict();
 export const treatmentQuery=z.discriminatedUnion('op',[
   z.object({op:z.literal('catalog')}).strict(),
-  z.object({op:z.literal('sources'),id:clinicalId.optional(),patient:z.string().trim().max(100).optional()}).strict(),
-  z.object({op:z.literal('plans'),patient:z.string().trim().max(100).optional()}).strict(),
-  z.object({op:z.literal('commercial-plans'),patient:z.string().trim().max(100).optional()}).strict(),
+  z.object({op:z.literal('sources'),id:clinicalId.optional(),patient:z.string().trim().max(100).optional(),subject:clinicalId.optional()}).strict(),
+  z.object({op:z.literal('plans'),patient:z.string().trim().max(100).optional(),subject:clinicalId.optional()}).strict(),
+  z.object({op:z.literal('commercial-plans'),patient:z.string().trim().max(100).optional(),subject:clinicalId.optional()}).strict(),
   z.object({op:z.literal('plan'),id:clinicalId}).strict(),
   z.object({op:z.literal('budget-options'),id:clinicalId}).strict(),
   budgetFilters.extend({op:z.literal('budgets')}),

@@ -7,7 +7,7 @@ import { agendaStatus, timeInSaoPaulo } from '@/lib/admin/agenda';
 import { journeyMilestoneLabels } from '@/lib/admin/agenda-contract';
 import { operationLabels } from '@/lib/admin/operations';
 import { contactPreferences, type PatientProfile } from '@/lib/admin/patients';
-import { AdminButton, AdminEmpty, AdminTable, AdminTitle } from './Primitives';
+import { AdminButton, AdminEmpty, AdminIdentity, AdminTable, AdminTitle, PanelHeading } from './Primitives';
 import { PatientForm, patientPath } from './Patients';
 
 const when = (value:string) => dataPorExtenso(hojePaulista(new Date(value))) + ' · ' + timeInSaoPaulo(value);
@@ -16,10 +16,8 @@ const states:Record<string,string> = {
   'nao-compareceu':'Não compareceu','saiu-sem-atendimento':'Saiu sem atendimento',remarcado:'Remarcado',
   aguardando:'Aguardando',encaixado:'Encaixado',cancelado:'Cancelado',encerrado:'Encerrado',expirado:'Expirado',
 };
-const planned = [['Orçamentos','V16'],['Financeiro','V17']];
-
-export function PatientProfileView({ patient, canWrite, clinicalLink, documentsLink }: {
-  patient:PatientProfile; canWrite:boolean; clinicalLink?:string; documentsLink?:string;
+export function PatientProfileView({ patient, canWrite, clinicalLink, documentsLink, shortcuts }: {
+  patient:PatientProfile; canWrite:boolean; clinicalLink?:string; documentsLink?:string;shortcuts:{href:string;label:string}[];
 }) {
   const [editing,setEditing]=useState(false);
   const details=patient.details;
@@ -39,23 +37,31 @@ export function PatientProfileView({ patient, canWrite, clinicalLink, documentsL
 
   return <div className="adm-ops">
     <Link className="adm-inline-link" href={patientPath}>Voltar para pacientes</Link>
-    <AdminTitle title={patient.socialName || patient.name} description="Perfil administrativo do paciente"
+    <AdminTitle title="Ficha do paciente" category="ICON · Pacientes" description="Dados cadastrais, atendimentos e histórico autorizado."
       action={canWrite && details && !editing && <AdminButton tone="primary" onClick={()=>setEditing(true)}>
         {patient.complete ? 'Editar cadastro' : 'Completar cadastro'}
       </AdminButton>}/>
-    {(clinicalLink || documentsLink) && <div className="adm-auth-actions">
+    <AdminIdentity title={patient.socialName || patient.name} icon="heart">
+      <span className="adm-badge" data-tone={patient.active?'success':undefined}>{patient.active?'Paciente ativo':'Paciente inativo'}</span>
+      <span>{patient.complete?'Cadastro completo':'Cadastro pendente'}</span>
+      {details?.phone&&<span data-private-patient>{details.phone}</span>}
+      {details?.email&&<span data-private-patient>{details.email}</span>}
+    </AdminIdentity>
+    {(clinicalLink || documentsLink || shortcuts.length>0) && <nav className="adm-auth-actions" aria-label="Áreas do paciente">
       {clinicalLink && <>
-        <Link className="adm-button" prefetch={false} href={clinicalLink}>Prontuário e anamnese</Link>
+        <Link className="adm-button" prefetch={false} href={clinicalLink}>Evolução clínica</Link>
+        <Link className="adm-button" prefetch={false} href={clinicalLink + '?secao=anamnese'}>Anamnese</Link>
         <Link className="adm-button" prefetch={false} href={clinicalLink + '?secao=odontograma'}>Odontograma</Link>
       </>}
       {documentsLink && <Link className="adm-button" prefetch={false} href={documentsLink}>Documentos do atendimento</Link>}
-    </div>}
+      {shortcuts.map(({href,label})=><Link key={href} className="adm-button" prefetch={false} href={href}>{label}</Link>)}
+    </nav>}
     {editing && details && <PatientForm key={patient.updatedAt} patient={patient} close={()=>setEditing(false)}/>}
     {!editing && <div className="adm-split">
-      <section className="adm-card adm-patient-section"><h2>Resumo cadastral</h2>
+      <section className="adm-card adm-patient-section adm-panel-stack"><PanelHeading title="Resumo cadastral" icon="heart"/>
         <dl className="adm-facts">{essentials.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
       </section>
-      {details && <section className="adm-card adm-patient-section"><h2>Contato e dados administrativos</h2>
+      {details && <section className="adm-card adm-patient-section adm-panel-stack"><PanelHeading title="Contato e dados administrativos" icon="plan"/>
         <dl className="adm-facts">{registration.map(([label,value])=><div key={label}><dt>{label}</dt><dd data-private-patient>{value || '—'}</dd></div>)}</dl>
       </section>}
     </div>}
@@ -88,8 +94,5 @@ export function PatientProfileView({ patient, canWrite, clinicalLink, documentsL
             : operationLabels[row.operation as keyof typeof operationLabels] || 'Operação registrada',row.author,
         ]}))}/> : <AdminEmpty title="Nenhum evento administrativo" description="As operações autorizadas aparecem aqui."/>}
     </section>}
-    <section className="adm-card adm-patient-section"><h2>Módulos planejados</h2>
-      <div className="adm-auth-actions">{planned.map(([label,phase])=><span className="adm-badge" key={label}>{label} · {phase}</span>)}</div>
-    </section>
   </div>;
 }

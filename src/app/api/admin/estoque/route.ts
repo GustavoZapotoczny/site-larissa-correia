@@ -31,7 +31,8 @@ export async function POST(request:Request) {
   if (input.action==='write') {
     if (!permits(access.profile,inventoryGrant(input.command))
       || (input.command.op==='move'&&input.command.kind==='purchase'&&!permits(access.profile,'inventory.purchase'))
-      || (input.command.op==='payable'&&(!permits(access.profile,'finance.read')||!permits(access.profile,'finance.create')))) return failure('42501');
+      || ((input.command.op==='payable'||input.command.op==='quick-purchase')&&(!permits(access.profile,'finance.read')||!permits(access.profile,'finance.create')))
+      || (input.command.op==='quick-purchase'&&(!permits(access.profile,'inventory.purchase')||!permits(access.profile,'inventory.receive')))) return failure('42501');
     const {data,error}=await db.rpc('admin_inventory_write',{p_key:input.key,p_data:input.command});
     const parsed=inventoryResults.write.safeParse(data);
     return error||!parsed.success ? failure(error?.code,error?.message) : adminJson(parsed.data);

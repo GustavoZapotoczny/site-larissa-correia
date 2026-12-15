@@ -33,7 +33,15 @@ export const adminNavigation: { label: string; items: AdminModule[] }[] = [
       { path: 'orcamentos', name: 'Orçamentos', icon: 'plan', permission: 'budgets.read' },
       { path: 'procedimentos', name: 'Catálogo de procedimentos', icon: 'plan', permission: 'procedures.write' },
       { path: 'laboratorio', name: 'Laboratório', icon: 'diamond', permission: 'lab.read' },
-      { path: 'estoque', name: 'Estoque', icon: 'photo', permission: 'inventory.read' },
+    ],
+  },
+  {
+    label: 'Estoque e compras',
+    items: [
+      { path: 'estoque', name: 'Central de estoque', icon: 'photo', permission: 'inventory.read' },
+      { path: 'estoque/compras', name: 'Compras', icon: 'plan', permission: 'inventory.read',
+        anyPermission: ['inventory.purchase','inventory.receive','inventory.payable'] },
+      { path: 'estoque/movimentacoes', name: 'Movimentações', icon: 'sliders', permission: 'inventory.read' },
     ],
   },
   {

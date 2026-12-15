@@ -75,7 +75,7 @@ test('o painel do Preview permanece autorizado com agendamento público desligad
   assert.ok(admin?.remote);
   assert.equal(booking.kind, 'indisponivel');
   assert.match(adminEnvironment(!!admin.remote), /Homologação privada.*Preview/);
-  assert.equal(adminRelease, 'V25.10.3');
+  assert.equal(adminRelease, 'V25.10.4');
 });
 
 test('concessão ampliada exige a combinação exata de proprietário, clínica e profissional no Preview fechado', () => {

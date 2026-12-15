@@ -31,7 +31,8 @@ const filters = {
   from: day.optional(), to: day.optional(), page: z.number().int().min(0).max(100000).optional(),
 };
 const read = z.discriminatedUnion('op', [
-  z.strictObject({ op: z.literal('titles'), kind: titleKind, status: status.optional(), ...filters }),
+  z.strictObject({ op: z.literal('titles'), kind: titleKind, status: status.optional(), supplier:id.optional(), subject:id.optional(), ...filters }),
+  z.strictObject({ op: z.literal('overview'), kind: titleKind, supplier:id.optional(), subject:id.optional() }),
   z.strictObject({ op: z.literal('cards'), status: z.enum(['open', 'paid', 'cancelled']).optional(), account: id.optional(), ...filters }),
   z.strictObject({ op: z.literal('cash'), from: day.optional(), to: day.optional(), account: id.optional(), page: filters.page }),
   z.strictObject({ op: z.literal('budgets'), search: filters.search, page: filters.page }),
@@ -101,6 +102,7 @@ export const financeCash = z.object({
 });
 export const financeResults = {
   titles, options, budgets, detail, cards, cash: financeCash, recover: z.object({ id }).nullable(),
+  overview:z.object({open:cents,dueToday:cents,overdue:cents,postedMonth:cents}),
 };
 export type FinanceResult<K extends keyof typeof financeResults> = z.infer<typeof financeResults[K]>;
 

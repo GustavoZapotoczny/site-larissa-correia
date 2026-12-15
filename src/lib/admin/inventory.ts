@@ -22,7 +22,10 @@ const command=z.discriminatedUnion('op',[
   z.strictObject({op:z.literal('material'),id:id.optional(),code:text.max(40).optional(),barcode:text.max(32).optional(),
     name:text.min(2).max(120),description:text.max(500).optional(),category:text.min(2).max(100),manufacturer:text.min(2).max(100),
     purchaseUnit:text.min(1).max(30).optional(),consumptionUnit:text.min(1).max(30).optional(),conversion:positive.max(1e9).optional(),
-    supplier:id.optional(),minimum:quantity,maximum:quantity,location:text.min(1).max(120),tracksLot:z.boolean().optional(),tracksExpiry:z.boolean().optional(),reason}),
+    supplier:id.optional(),minimum:quantity,maximum:quantity,location:text.min(1).max(120),tracksLot:z.boolean().optional(),tracksExpiry:z.boolean().optional(),
+    referencePrice:quantity.nullable().optional(),reason}),
+  z.strictObject({op:z.literal('quick-purchase'),id,supplier:id,categoryId:id,quantity:positive.max(1e9),
+    price:positive,date,due:date,lotCode:text.max(80).optional(),expiry:date.optional(),reason}),
   z.strictObject({op:z.literal('material-active'),id,active:z.boolean(),reason}),
   z.strictObject({op:z.literal('block'),id,blocked:z.boolean(),reason}),
   z.strictObject({op:z.literal('order'),supplier:id,expected:date,freight:quantity,reason,items:z.array(z.strictObject({
@@ -50,7 +53,7 @@ export function inventoryGrant(command:InventoryCommand): typeof inventoryGrants
     case 'order':case 'cancel':return 'inventory.purchase';
     case 'receive':return 'inventory.receive';
     case 'return':return 'inventory.consume';
-    case 'payable':return 'inventory.payable';
+    case 'payable':case 'quick-purchase':return 'inventory.payable';
     case 'move':return command.kind==='purchase'?'inventory.receive':command.kind==='consume'?'inventory.consume':'inventory.adjust';
     default:return 'inventory.adjust';
   }
@@ -63,6 +66,8 @@ const material=z.object({
   purchase_unit:z.string(),consumption_unit:z.string(),conversion:integer,minimum:integer,maximum:integer,location:z.string(),
   tracks_lot:z.boolean(),tracks_expiry:z.boolean(),active:z.boolean(),balance:integer,inventory_value:integer.nullable(),
   supplier_id:id.nullable(),supplier:z.string().nullable(),expiring:integer,blocked:integer,
+  reference_price:integer.nullish(),last_purchase_on:date.nullish(),last_purchase_value:integer.nullish(),
+  last_purchase_quantity:integer.nullish(),
 });
 const receipt=z.object({id,quantity:integer,created_at:z.string(),value:integer.nullable(),payable:id.nullable(),reversed:z.boolean()});
 const line=z.object({
@@ -71,11 +76,13 @@ const line=z.object({
 });
 export const inventoryResults={
   options:z.object({suppliers:z.array(nameId),categories:z.array(nameId),centers:z.array(nameId),procedures:z.array(nameId),
+    integrated:z.boolean().optional(),
     appointments:z.array(z.object({id,starts_at:z.string(),protocol:z.string()}))}),
   materials:z.array(material),
   lots:z.array(z.object({id,material_id:id,code:z.string(),expires:date.nullable(),blocked:z.boolean(),balance:integer})),
   movements:z.array(z.object({id,revision:integer,material_id:id,material:z.string(),consumption_unit:z.string(),lot:z.string(),
-    kind:movement,quantity:integer,effective_on:date,value:integer.nullable(),reverses:id.nullable(),reversed:z.boolean(),reason:z.string().nullable(),appointment:id.nullable()})),
+    kind:movement,quantity:integer,effective_on:date,value:integer.nullable(),reverses:id.nullable(),reversed:z.boolean(),reason:z.string().nullable(),
+    appointment:id.nullable(),operator:z.string().nullish()})),
   summary:z.object({materials:integer,low:integer,expiry:integer,blocked:integer,value:integer.nullable(),
     period:z.array(z.object({id,material:z.string(),consumption_unit:z.string(),consumed:integer,lost:integer,discarded:integer}))}),
   counts:z.array(z.object({id,expected:integer,actual:integer,created_at:z.string(),actor:id,reason:z.string(),approved_at:z.string().nullable(),

@@ -169,10 +169,10 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
       action={permits(profile, 'agenda.create') && <AdminButton tone="primary" disabled={!writes} onClick={() => startForm('create')}>
         <Icon name="plus" size={17}/> Nova consulta</AdminButton>}/>
     <MetricGrid values={[
-      { label: 'Consultas de hoje', value: metrics?.consultations ?? '—' },
-      { label: 'Solicitações pendentes', value: metrics?.pending ?? '—' },
-      { label: 'Na recepção hoje', value: metrics?.reception ?? '—' },
-      { label: 'Em atendimento hoje', value: metrics?.inProgress ?? '—' },
+      { label: 'Consultas de hoje', value: metrics?.consultations ?? '—', icon:'calendar' },
+      { label: 'Solicitações pendentes', value: metrics?.pending ?? '—', icon:'plan' },
+      { label: 'Na recepção hoje', value: metrics?.reception ?? '—', icon:'heart' },
+      { label: 'Em atendimento hoje', value: metrics?.inProgress ?? '—', icon:'clock' },
     ]}/>
     <p className="adm-caption adm-agenda-scope">Escopo do profissional em São Paulo. Pendências à frente em até 35 dias.</p>
     <section className="adm-agenda" aria-label="Agenda Pro">

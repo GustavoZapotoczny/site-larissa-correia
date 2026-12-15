@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   }
 
   const query = input.query;
-  const limited = ['detail', 'options'].includes(query.op) || (query.op === 'titles' && query.kind === 'receivable');
+  const limited = ['detail', 'options'].includes(query.op) || ((query.op === 'titles' || query.op === 'overview') && query.kind === 'receivable');
   const recover = query.op === 'recover' && receivables && permits(profile, 'finance.receive');
   if (!(full || (limited && receivables) || recover)
     || (query.op === 'budgets' && !permits(profile, 'finance.create'))) return failure('42501');

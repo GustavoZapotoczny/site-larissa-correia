@@ -151,7 +151,7 @@ try {
   await commercial(owner, accept);
   assert.equal((await dentist.page.goto(origin + '/admin/prontuarios/' + patient)).status(), 200);
   await dentist.page.reload();
-  await dentist.page.getByRole('heading', { name, exact: true }).waitFor();
+  await dentist.page.locator('.adm-identity').getByText(name, { exact: true }).waitFor();
   await exactButton(dentist.page, 'Odontograma').click();
   await dentist.page.getByRole('heading', { name: 'Odontograma', exact: true }).waitFor();
   const chart = await readClinical(dentist);

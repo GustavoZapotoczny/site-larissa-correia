@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { clinicalDate, conditions, stages, surfaceNames, wholeToothConditions, type ClinicalWorkspace } from '@/lib/admin/clinical';
 import type { ClinicalSave } from './Clinical';
-import { AdminButton, AdminField, AdminNotice } from './Primitives';
+import { AdminButton, AdminField, AdminNotice, AdminTabs, PanelHeading } from './Primitives';
 import { conditionSymbols, ToothGlyph, ToothSurfaces, toothSurfaces } from './ToothGlyph';
 
 type ToothEvent = ClinicalWorkspace['teeth'][number];
@@ -22,11 +22,13 @@ function arch([left,right]: readonly [number,number], count: number) {
   ];
 }
 
-export function ClinicalOdontogram({ data, save, recordLabel, author, appointment, labelAppointment, canRecordFacts, refresh }: {
+export function ClinicalOdontogram({ data, save, recordLabel, author, appointment, labelAppointment, canRecordFacts, refresh, createDraft }: {
   data: ClinicalWorkspace; save: ClinicalSave; recordLabel:(id:string)=>string; author:(id:string)=>string;
   appointment?:string; labelAppointment:(id:string)=>string; canRecordFacts:(id:string|null)=>boolean; refresh: () => void;
+  createDraft:(appointment:string,complaint:string)=>Promise<boolean>;
 }) {
   const [dentition, setDentition] = useState<keyof typeof dentitions|'mixed'>('permanent');
+  const [guideOpen,setGuideOpen] = useState(false);
   const [tooth, setTooth] = useState(11);
   const [condition, setCondition] = useState<Condition>('caries');
   const [surfaces, setSurfaces] = useState<Surface[]>([]);
@@ -47,6 +49,12 @@ export function ClinicalOdontogram({ data, save, recordLabel, author, appointmen
   const rows = dentition === 'mixed' ? (['permanent','primary'] as const) : [dentition];
   const whole = wholeToothConditions.includes(condition);
   const applicable = toothSurfaces(tooth);
+  const teeth = rows.flatMap((type)=>dentitions[type].flatMap((quadrants)=>arch(quadrants,type==='permanent'?8:5)));
+  const toothIndex = teeth.indexOf(tooth);
+  const nextTooth = (direction:number) => {
+    const selected=teeth[toothIndex+direction];
+    if(selected)select(selected);
+  };
   function select(value:number) { setTooth(value); setSurfaces([]); setHistorySurface(''); }
   function toggle(surface:Surface) {
     setSurfaces((previous)=>previous.includes(surface)?previous.filter((item)=>item!==surface):[...previous,surface]);
@@ -66,12 +74,11 @@ export function ClinicalOdontogram({ data, save, recordLabel, author, appointmen
   return <section className="adm-ops" aria-labelledby="clinical-teeth">
     <div className="adm-clinical-row">
       <h2 id="clinical-teeth">Odontograma</h2>
-      <div className="adm-auth-actions" role="group" aria-label="Dentição">
-        <AdminButton aria-pressed={dentition === 'permanent'} onClick={() => { setDentition('permanent'); select(11); }}>Permanente</AdminButton>
-        <AdminButton aria-pressed={dentition === 'primary'} onClick={() => { setDentition('primary'); select(51); }}>Decídua</AdminButton>
-        <AdminButton aria-pressed={dentition === 'mixed'} onClick={() => setDentition('mixed')}>Mista</AdminButton>
-      </div>
+      <AdminTabs label="Dentição" value={dentition} items={[
+        {value:'permanent',label:'Permanente'},{value:'primary',label:'Decídua'},{value:'mixed',label:'Mista'},
+      ]} onChange={(value)=>{setDentition(value);if(value!=='mixed')select(value==='primary'?51:11);}}/>
     </div>
+    <div className="adm-odontogram-layout"><div className="adm-panel-stack">
     <div className="adm-card adm-patient-section adm-clinical-form">
       <p className="adm-caption">Nomenclatura FDI · selecione um dente. Em telas estreitas, deslize a arcada para ver os demais.</p>
       <div className="adm-tooth-scroll" tabIndex={0} role="region" aria-label="Arcadas dentárias">
@@ -101,11 +108,8 @@ export function ClinicalOdontogram({ data, save, recordLabel, author, appointmen
           <li key={key}><strong>{symbol}</strong> {conditions[key as Condition]}</li>)}</ul>
       </details>
     </div>
-    <div className="adm-clinical-grid">
-      <div className="adm-card adm-patient-section">
-        <h3>Histórico do dente {tooth}</h3>
-        <ToothSurfaces tooth={tooth} events={history} selected={surfaces} onToggle={canSelect?toggle:undefined}/>
-        <p className="adm-caption">O mapa destaca o registro mais recente de cada superfície. Consulte o histórico para ver todas as etapas.</p>
+      <div className="adm-card adm-patient-section adm-panel-stack">
+        <PanelHeading title={'Histórico do dente '+tooth} icon="clock"/>
         <AdminField label="Filtrar histórico por superfície"><select value={historySurface} onChange={(event)=>setHistorySurface(event.target.value as Surface|'')}>
           <option value="">Todas as superfícies</option>
           {applicable.map((surface)=><option key={surface} value={surface}>{surfaceNames[surface]}</option>)}
@@ -118,8 +122,13 @@ export function ClinicalOdontogram({ data, save, recordLabel, author, appointmen
           {event.notes && <p className="adm-clinical-text">{event.notes}</p>}
         </li>)}</ol>
       </div>
+      </div><div className="adm-panel-stack">
       {save.canCreate && (recordOptions.length ? <form className="adm-card adm-patient-section adm-clinical-form" onSubmit={register} autoComplete="off">
-        <h3>Registrar no dente {tooth}</h3>
+        <PanelHeading title={'Dente '+tooth} icon="tooth" action={<div className="adm-tools">
+          <AdminButton aria-label="Dente anterior" disabled={toothIndex<=0} onClick={()=>nextTooth(-1)}>‹</AdminButton>
+          <AdminButton aria-label="Próximo dente" disabled={toothIndex>=teeth.length-1} onClick={()=>nextTooth(1)}>›</AdminButton>
+        </div>}/>
+        <ToothSurfaces tooth={tooth} events={history} selected={surfaces} onToggle={canSelect?toggle:undefined}/>
         <AdminField label="Evolução vinculada"><select name="record" required value={record?.id ?? ''} onChange={(e)=>setRecordId(e.target.value)}>
           <option value="">Selecione o rascunho</option>
           {recordOptions.map((item) => <option key={item.id} value={item.id}>
@@ -145,9 +154,30 @@ export function ClinicalOdontogram({ data, save, recordLabel, author, appointmen
         </fieldset>
         <AdminField label="Observação do dente"><textarea name="notes" maxLength={400}/></AdminField>
         <AdminButton tone="primary" type="submit" disabled={save.busy || !record || !!waitingForStart && stage !== 'planned'}>Salvar registro do dente</AdminButton>
-      </form> : <AdminNotice>{appointment
-        ? 'Crie um rascunho de evolução vinculado ao atendimento em foco para registrar no odontograma.'
-        : 'Crie um rascunho de evolução para vincular um novo registro odontológico.'}</AdminNotice>)}
-    </div>
+      </form> : <section className="adm-card adm-patient-section adm-panel-stack">
+        <PanelHeading title={'Registrar no dente '+tooth} icon="tooth"/>
+        {guideOpen ? <form className="adm-clinical-form" onSubmit={async (event)=>{
+          event.preventDefault();
+          const fields=new FormData(event.currentTarget);
+          const encounter=appointment??String(fields.get('encounter')??'');
+          const complaint=String(fields.get('complaint')??'').trim();
+          if(encounter&&complaint&&await createDraft(encounter,complaint))setGuideOpen(false);
+        }}>
+          {appointment ? <p className="adm-caption">{labelAppointment(appointment)}</p> : <AdminField label="Atendimento vinculado">
+            <select name="encounter" required defaultValue=""><option value="">Selecione a consulta</option>
+              {data.appointments.map(({id})=><option value={id} key={id}>{labelAppointment(id)}</option>)}
+            </select>
+          </AdminField>}
+          <AdminField label="Queixa ou motivo da evolução"><textarea name="complaint" maxLength={1600} required autoFocus/></AdminField>
+          <div className="adm-auth-actions"><AdminButton tone="primary" type="submit" disabled={save.busy}>Criar rascunho vinculado</AdminButton>
+            <AdminButton onClick={()=>setGuideOpen(false)}>Cancelar</AdminButton></div>
+        </form> : <><p>Vincule um rascunho à consulta para registrar neste dente.</p>
+          <AdminButton tone="primary" disabled={!data.appointments.length||save.busy} onClick={()=>setGuideOpen(true)}>Editar / registrar</AdminButton></>}
+      </section>)}
+      {!save.canCreate&&<section className="adm-card adm-patient-section adm-panel-stack">
+        <PanelHeading title={'Dente '+tooth} icon="tooth"/>
+        <ToothSurfaces tooth={tooth} events={history} selected={[]} />
+      </section>}
+    </div></div>
   </section>;
 }
