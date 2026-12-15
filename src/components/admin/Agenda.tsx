@@ -10,6 +10,7 @@ import { operationLabels } from '@/lib/admin/operations';
 import { permits, type AdminProfile } from '@/lib/admin/permissions';
 import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTitle, MetricGrid } from './Primitives';
 import { AdminDrawer } from './Drawer';
+import { AgendaHours } from './AgendaHours';
 import { AgendaTimeline } from './AgendaTimeline';
 import { AgendaPanel, StatusTag, originalDestination, type AgendaPanelState } from './AgendaPanel';
 import { useAgendaCommand } from './useAgendaCommand';
@@ -17,6 +18,7 @@ import { useAgendaData } from './useAgendaData';
 import { WaitingSuggestions } from './WaitingSuggestions';
 
 type View = 'dia' | 'semana' | 'mes';
+type HoursPanel = { kind: 'hours'; date: DateKey; professionalId: string; quick: boolean };
 const views = { dia: 'Dia', semana: 'Semana', mes: 'Mês' } as const;
 const weekdays = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
 const shortDate = (date: DateKey) => date.split('-').reverse().join('/');
@@ -83,7 +85,7 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
-  const [panel, setPanel] = useState<AgendaPanelState | undefined>(openCreate
+  const [panel, setPanel] = useState<AgendaPanelState | HoursPanel | undefined>(openCreate
     ? { kind:'create', target:{date:initialDate && initialDate>=today ? initialDate : today,professionalId:profile.profissionalId ?? '',time:''} }
     : undefined);
   const [announcement, setAnnouncement] = useState<ReactNode>();
@@ -104,15 +106,15 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
   const normalized = query.toLocaleLowerCase('pt-BR');
   const shown = occupied.filter((event) => (!status || event.status === status) &&
     (!normalized || (event.title + ' ' + event.service + ' ' + (event.protocol ?? '')).toLocaleLowerCase('pt-BR').includes(normalized)));
-  const scheduledDays = dates.filter((date) => windows.some((window) => window.date === date) || occupied.some((event) => eventOnDay(event, date)));
-  const timelineDays = view === 'semana' && scheduledDays.length ? scheduledDays : dates;
-  const columns = timelineDays.flatMap((date) => selected.map(({ id, label }) => ({ date, id, label })));
+  const columns = dates.flatMap((date) => selected.map(({ id, label }) => ({ date, id, label })));
   const count = view === 'mes' ? dates.reduce((total, date) => total + shown.filter((item) => eventOnDay(item, date)).length, 0) : shown.length;
   const label = view === 'mes' ? nomeDoMes(mesDe(focusDate))
     : view === 'semana' ? shortDate(week) + ' – ' + shortDate(somarDias(week, 6)) : shortDate(focusDate);
   const dateNow = data?.today ?? today;
   const metrics = data?.metrics;
   const writes = Boolean(data && !error);
+  const hoursThrough = data?.hoursThrough;
+  const canEditHours = Boolean(hoursThrough && writes && selected.length && permits(profile, 'admin.settings'));
 
   function chooseView(value: View) {
     setSelectedView(value);
@@ -141,9 +143,16 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
     setAnnouncement('');
   }
 
+  function editHours(target?: { date: DateKey; professionalId: string }) {
+    command.clearMessage();
+    setPanel({kind:'hours',date:target?.date ?? focusDate,professionalId:target?.professionalId ?? professional,quick:!!target});
+    setAnnouncement('');
+  }
+
   function applied(command: AgendaCommand) {
     const feedback: Partial<Record<AgendaCommand['op'], string>> = { create: 'Consulta criada.', move: 'Consulta remarcada.', block: 'Bloqueio criado.',
-      unblock: 'Bloqueio liberado.', confirm: 'Solicitação confirmada.', cancel: 'Consulta cancelada.' };
+      unblock: 'Bloqueio liberado.', confirm: 'Solicitação confirmada.', cancel: 'Consulta cancelada.',
+      'hours-save': 'Jornada atualizada na Agenda Pro.' };
     if ('date' in command) setFocusDate(command.date as DateKey);
     setAnnouncement(feedback[command.op] ?? operationLabels[command.op] + ' · operação registrada.');
     setPanel(undefined);
@@ -211,6 +220,7 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
       </form>
       <div className="adm-calendar-label">
         {data && !error && <span role="status">{count} {count === 1 ? 'evento' : 'eventos'} {view === 'mes' ? 'na grade mensal' : 'no período'}</span>}
+        {canEditHours && <AdminButton onClick={() => editHours()}><Icon name="clock" size={16}/> Jornadas</AdminButton>}
       </div>
       {announcement && <AdminNotice kind="success">{announcement}</AdminNotice>}
       {!panel && recovery}
@@ -223,6 +233,7 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
             : <AgendaTimeline columns={columns} events={shown} occupied={occupied} windows={windows} step={step} today={dateNow} now={data.now}
               onSelect={(record) => { command.clearMessage(); setPanel({ kind: 'event', record }); setAnnouncement(''); }}
               empty={writes && permits(profile, 'agenda.create') ? (target) => startForm('create', target) : undefined}
+              openHours={canEditHours ? editHours : undefined} hoursThrough={hoursThrough}
               onMove={startMove} allowMove={writes && permits(profile, 'agenda.reschedule')}/>)}
           {!columns.length && <AdminEmpty title="Nenhum profissional ativo" description="Não há recursos ativos para este escopo."/>}
         </>}
@@ -230,16 +241,22 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
         {(Object.keys(agendaStatus) as (keyof typeof agendaStatus)[]).map((item) => <li key={item}><StatusTag status={item}/></li>)}
       </ul>
       <p className="adm-caption">{view === 'mes' ? 'O total soma os eventos de cada dia visível, incluindo datas vizinhas.'
-        : 'A linha vermelha marca a hora de São Paulo. Nas vagas livres, use ↑ e ↓. Para remarcar sem arrastar, abra o atendimento.'}</p>
+        : (mobile && view === 'semana' ? 'Deslize a grade para ver todos os dias. ' : '') +
+          'A linha vermelha marca a hora de São Paulo. Nas vagas livres, use ↑ e ↓. Para remarcar sem arrastar, abra o atendimento.'}</p>
     </section>
     <AdminDrawer open={!!panel && !denied} title={panel?.kind === 'event' ? panel.record.title
       : panel?.kind === 'move' ? 'Remarcar consulta' : panel?.kind === 'create' ? 'Nova consulta'
-        : panel?.kind === 'block' ? 'Bloquear horário' : 'Encaixes'} close={() => { if (!command.busy) setPanel(undefined); }}>
+        : panel?.kind === 'block' ? 'Bloquear horário' : panel?.kind === 'hours' ? 'Jornadas da Agenda' : 'Encaixes'}
+      close={() => { if (!command.busy) setPanel(undefined); }}>
       {panel && recovery}
-      {currentPanel?.kind === 'info' && permits(profile,'waiting.suggest')
-        ? <WaitingSuggestions today={dateNow} initialDay={focusDate} professional={professional} profile={profile} command={command}/>
-        : currentPanel && lastData && <AgendaPanel key={currentPanel.kind} panel={currentPanel} data={lastData} profile={profile} move={startMove}
-            command={command} close={() => setPanel(undefined)}/>}
+      {currentPanel?.kind === 'hours'
+        ? lastData?.hoursThrough && permits(profile,'admin.settings') && <AgendaHours initialDate={currentPanel.date}
+            initialProfessional={currentPanel.professionalId} quick={currentPanel.quick} today={dateNow}
+            through={lastData.hoursThrough} professionals={profiles} command={command}/>
+        : currentPanel?.kind === 'info' && permits(profile,'waiting.suggest')
+          ? <WaitingSuggestions today={dateNow} initialDay={focusDate} professional={professional} profile={profile} command={command}/>
+          : currentPanel && lastData && <AgendaPanel key={currentPanel.kind} panel={currentPanel} data={lastData} profile={profile} move={startMove}
+              command={command} close={() => setPanel(undefined)}/>}
     </AdminDrawer>
   </div>;
 }

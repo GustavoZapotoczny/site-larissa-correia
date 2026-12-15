@@ -889,6 +889,9 @@ isOneToOne: false
 "admin_agenda_command":
 { Args: { "p_key": string,"p_payload": Json }; Returns: Json
                            },
+"admin_agenda_hours":
+{ Args: { "p_professional": string,"p_target": Json }; Returns: Json
+                           },
 "admin_agenda_read":
 { Args: { "p_from": string,"p_professional"?: string,"p_search"?: string,"p_status"?: string,"p_through": string }; Returns: Json
                            },

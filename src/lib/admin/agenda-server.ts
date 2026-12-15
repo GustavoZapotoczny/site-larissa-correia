@@ -25,11 +25,15 @@ const agendaErrors: Record<string, [number, string]> = {
   BK020: [409, 'O profissional já está em atendimento. Conclua o atendimento em andamento primeiro.'],
   BK021: [409, 'Há mais de um contato com o mesmo nome e telefone. Confira os dados antes de prosseguir.'],
   BK022: [409, 'Já existe uma entrada ativa para este contato com as mesmas preferências.'],
+  BK023: [409, 'A nova jornada deixaria consultas existentes sem cobertura. Mantenha esses períodos ou remarque as consultas primeiro.'],
   '23P01': [409, 'Já existe uma ocupação neste período.'],
 };
 
 export function agendaResponse(data: unknown, error: PostgrestError | null, context?: { operation: string; remote: boolean }) {
   if (!error) return adminJson(data);
+  if (error.code === 'BK010' && error.message === 'stale_hours') {
+    return adminJson({ codigo: error.code, mensagem: 'A jornada foi atualizada. Recarregue os horários antes de salvar.' }, 409);
+  }
   const mapped = agendaErrors[error.code];
   if (context && (!mapped || mapped[0] >= 500)) {
     const reference = randomUUID();

@@ -56,6 +56,7 @@ export type Suggestion = z.infer<typeof suggestion>;
 export const operationLabels: Record<AgendaCommand['op'], string> = {
   create: 'Criação de consulta', confirm: 'Confirmação', move: 'Remarcação',
   cancel: 'Cancelamento de consulta', block: 'Criação de bloqueio', unblock: 'Liberação de bloqueio',
+  'hours-save': 'Configuração de jornada',
   arrive: 'Registro de chegada', start: 'Início do atendimento', finish: 'Conclusão do atendimento',
   depart: 'Registro de saída', 'depart-early': 'Saída sem atendimento', 'no-show': 'Registro de não comparecimento',
   'journey-correct': 'Correção administrativa de horário',

@@ -212,6 +212,10 @@
 .adm-cal-day[data-today='true'] { box-shadow: inset 0 3px var(--adm-gold); }
 .adm-cal-day :is(span,small) { color: var(--adm-muted); font-size: .72rem; }
 .adm-cal-day b { font-size: 1.24rem; }
+.adm-cal-open-hours { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px;
+  background: transparent; border: 0; color: var(--adm-accent); font: 700 .73rem var(--body); cursor: pointer; }
+.adm-cal-open-hours:is(:hover,:focus-visible) { background: var(--adm-gold-soft); outline-offset: -3px; }
+.adm-calendar-label > .adm-button { margin-inline-start: auto; }
 .adm-cal-hours { display: grid; position: sticky; left: 0; z-index: 1; background: var(--adm-panel); color: var(--adm-muted); text-align: center; border-right: 1px solid var(--adm-border); font-size: .69rem; }
 .adm-cal-hours span { padding-block-start: 5px; }
 .adm-cal-track { position: relative; isolation: isolate; display: grid; grid-auto-rows: 38px; height: var(--timeline-height); border-right: 1px solid var(--adm-border); }

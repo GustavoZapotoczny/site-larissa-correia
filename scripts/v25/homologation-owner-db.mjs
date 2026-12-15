@@ -7,7 +7,8 @@ import { privateEditionGrants } from '../../src/lib/admin/private-grants.mjs';
 
 const container = 'icon-v25102-postgres';
 const baseline = process.argv.includes('--baseline');
-const integrated = process.argv.includes('--v25-10-4');
+const weekends = process.argv.includes('--v25-10-5');
+const integrated = weekends || process.argv.includes('--v25-10-4');
 const fixtures = { documents:{}, budgets:{} };
 const database = 'icon_preview_' + randomUUID().replaceAll('-', '').slice(0,12);
 const docker = (...args) => execFileSync('docker', ['exec',container,...args], { stdio: ['ignore','ignore','pipe'] });
@@ -36,7 +37,7 @@ const read = (name,args='',actor=owner) => JSON.parse(sql(call(name,args,actor))
 const write = (name,data) => sql(call(name,q(randomUUID())+','+json(data)));
 
 docker('createdb','-U','postgres',database);
-try {
+function run() {
   const bootstrap = readFileSync('scripts/test-booking-db-isolated.mjs','utf8').split('const bootstrap = `')[1].split('`;')[0];
   sql(`do $$begin
     if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
@@ -107,6 +108,8 @@ try {
     assert.equal(read('admin_inventory_query',json({op:'options'})).integrated,true);
     sql(call('admin_inventory_write',q(randomUUID())+','+json({op:'quick-purchase',reason:'Teste'}),dentist),'42501');
   }
+
+  if(weekends) return runAgendaHours(before,rowsBefore);
 
   const operations=[
     ['admin_agenda_read','current_date,current_date'], ['admin_operational_read',q('reception')],
@@ -340,6 +343,137 @@ try {
   assert.equal(read('admin_context').homologacao,undefined);
   if(process.env.ICON_FIXTURE_REPORT) writeFileSync(process.env.ICON_FIXTURE_REPORT,JSON.stringify(fixtures));
   console.log('OK escrita clínica em outro profissional fictício, autoria, FDI, três documentos, plano, Financeiro, Controladoria, Estoque, Laboratório, CRM e Copilot.');
+}
+
+function runAgendaHours(dentistBefore,usersBefore) {
+  const source="select md5(pg_get_functiondef('booking.available_slots(booking.services,booking.clinic_settings,date,date,timestamptz,uuid,uuid)'::regprocedure))";
+  const publicBefore=sql(source);
+  const originalHours=sql("select md5(jsonb_agg(to_jsonb(w) order by w.id)::text) from booking.working_hours w");
+  const installer=readFileSync('supabase/private/20261215000500_icon_admin_agenda_hours.sql','utf8');
+  sql('update booking.clinic_settings set booking_enabled=true');
+  sql(installer,'P0001');
+  assert.equal(sql("select to_regclass('booking.admin_agenda_hours') is null"),'t');
+  sql('update booking.clinic_settings set booking_enabled=false');
+  assert.match(sql(installer),/V25\.10\.5 instalada\|35\|t/);
+  sql(installer,'P0001');
+  assert.equal(sql(source),publicBefore);
+  assert.equal(sql("select md5(string_agg(row_to_json(u)::text,',' order by u.user_id)) from booking.admin_users u"),usersBefore);
+  assert.deepEqual(read('admin_context','',dentist),dentistBefore);
+  for(const role of ['anon','authenticated','service_role']) sql(`set role ${role}; select * from booking.admin_agenda_hours;`,'42501');
+  const dates=JSON.parse(sql(`with w as (select date_trunc('week',now() at time zone 'America/Sao_Paulo')::date+7 as d)
+    select json_build_object('mon',d,'fri',d+4,'sat',d+5,'sun',d+6,'nextSun',d+13,'holiday',d+8) from w`));
+  const hours=(target,actor=owner)=>read('admin_agenda_hours',q(professional)+','+json(target),actor);
+  const command=(body,key=randomUUID(),actor=owner,opts={})=>call('admin_agenda_command',q(key)+','+json(body),actor,opts);
+  const execute=(body)=>JSON.parse(sql(command(body)));
+  const rule=(target,windows,version=null)=>({op:'hours-save',professionalId:professional,target,windows,version});
+  const availability=(day,ignore)=>read('admin_agenda_availability',
+    [q(procedure),q(professional),q(day),...(ignore?[q(ignore)]:[])].join(','));
+  const readWeek=()=>read('admin_agenda_read',[q(dates.mon),q(dates.sun),q(professional)].join(','));
+  const event=(id)=>readWeek().events.find((row)=>row.id===id);
+  const patient=sql("select id from booking.patients where full_name='Pessoa Fictícia'");
+  const create=(date,time)=>({op:'create',professionalId:professional,serviceId:procedure,patientId:patient,date,time});
+
+  assert.deepEqual(availability(dates.sat),[]);
+  assert.deepEqual(availability(dates.sun),[]);
+  sql(command(create(dates.sun,'09:00')),'BK013');
+  fixtures.closed=readWeek();
+
+  const saturday=rule({date:dates.sat},[{start:540,end:720}]);
+  const key=randomUUID();
+  const body=command(saturday,key);
+  sql(command(saturday,randomUUID(),dentist),'42501');
+  sql(command(saturday,randomUUID(),owner,{aal:'aal1'}),'42501');
+  sql(call('admin_agenda_hours',q(professional)+','+json(saturday.target),dentist),'42501');
+  const sat=JSON.parse(sql(body));
+  assert.deepEqual(JSON.parse(sql(body)),sat);
+  sql(command({...saturday,windows:[{start:600,end:720}]},key),'BK004');
+  assert.deepEqual(read('admin_agenda_recover',q(key)+",'hours-save',clock_timestamp()"),{state:'committed',result:sat});
+  assert.equal(sql(`select count(*) from booking.audit_logs where agenda_details->>'operacao'='hours-save' and subject_id='${sat.id}'`),'1');
+  const saturdayState=hours(saturday.target);
+  assert.equal(saturdayState.windows[0].start,540);
+  sql(command({...saturday,windows:[{start:500,end:750}]}),'BK010');
+  assert.ok(availability(dates.sat).includes('09:00'));
+  // O minuto atual continua válido para a Agenda mesmo com antecedência pública de 120 minutos.
+  const sameMinute=(engine)=>sql(`select exists(select 1 from booking.services s cross join booking.clinic_settings c
+    cross join lateral booking.${engine}(s,c,'${dates.fri}','${dates.fri}','${dates.fri}T09:00:42-03:00','${professional}') a
+    where s.id='${procedure}' and a.starts_at='${dates.fri}T09:00:00-03:00')`);
+  assert.equal(sameMinute('admin_available_slots'),'t');
+  assert.equal(sameMinute('available_slots'),'f');
+  assert.deepEqual(hours({weekday:0}),{version:null,windows:[]});
+  sql(command(rule({weekday:0},[{start:540,end:720},{start:700,end:800}])),'BK005');
+  execute(rule({weekday:0},[{start:540,end:720},{start:840,end:1020}]));
+  assert.ok(availability(dates.sun).includes('14:00'));
+  assert.ok(availability(dates.nextSun).includes('14:00'));
+  assert.ok(!availability(dates.sun).includes('12:00'));
+  execute(rule({date:dates.nextSun},[{start:900,end:1020}]));
+  assert.ok(availability(dates.nextSun).includes('15:00'));
+  assert.ok(!availability(dates.nextSun).includes('09:00'));
+  execute(rule({date:dates.nextSun},null,hours({date:dates.nextSun}).version));
+  assert.ok(availability(dates.nextSun).includes('09:00'));
+  sql(`insert into booking.schedule_blocks(starts_at,ends_at,kind) values
+    (('${dates.sat}'::date+time '10:30') at time zone 'America/Sao_Paulo',
+     ('${dates.sat}'::date+time '11:15') at time zone 'America/Sao_Paulo','feriado')`);
+  assert.ok(!availability(dates.sat).includes('10:15'));
+  sql(command(create(dates.sat,'10:15')),'BK012');
+  // A abertura não remove o feriado integral já registrado pelo seed.
+  execute(rule({date:dates.holiday},[{start:540,end:720}]));
+  assert.deepEqual(availability(dates.holiday),[]);
+  sql(command(create(dates.holiday,'09:00')),'BK012');
+  // O motor público continua sem enxergar a abertura administrativa do sábado.
+  assert.equal(sql(`select count(*) from booking.services s cross join booking.clinic_settings c
+    cross join lateral booking.available_slots(s,c,'${dates.sat}','${dates.sat}',now(),'${professional}') a
+    where s.id='${procedure}'`),'0');
+  assert.equal(sql("select not booking_enabled from booking.clinic_settings"),'t');
+  sql('set role service_role; select booking_api.catalog();','BK001');
+  assert.equal(sql("select md5(jsonb_agg(to_jsonb(w) order by w.id)::text) from booking.working_hours w"),originalHours);
+  assert.equal(sql(source),publicBefore);
+
+  const friday=execute(create(dates.fri,'09:00'));
+  const satEvent=execute(create(dates.sat,'09:00'));
+  sql(command(create(dates.sat,'09:15')),'BK003');
+  const sunday=execute(create(dates.sun,'14:00'));
+  fixtures.open=readWeek();
+  assert.ok(fixtures.open.windows.some((window)=>window.date===dates.sat&&window.start===540));
+  assert.ok(fixtures.open.windows.some((window)=>window.date===dates.sun&&window.start===840));
+  const moved=execute({op:'move',id:friday.id,version:event(friday.id).version,professionalId:professional,
+    via:'arraste',date:dates.sat,time:'09:30'});
+  assert.equal(event(moved.id).startsAt.slice(0,10),dates.sat);
+  const back=execute({op:'move',id:satEvent.id,version:event(satEvent.id).version,professionalId:professional,
+    via:'arraste',date:dates.fri,time:'09:00'});
+  assert.equal(event(back.id).startsAt.slice(0,10),dates.fri);
+  const toSunday=execute({op:'move',id:moved.id,version:event(moved.id).version,professionalId:professional,
+    via:'arraste',date:dates.sun,time:'09:00'});
+  assert.equal(event(toSunday.id).startsAt.slice(0,10),dates.sun);
+  assert.equal(event(sunday.id).startsAt.slice(0,10),dates.sun);
+  assert.equal(sql(`select count(*) from booking.audit_logs where agenda_details->>'via'='arraste'`),'3');
+  sql(command(rule({weekday:0},[],hours({weekday:0}).version)),'BK023');
+  assert.ok(availability(dates.sun).includes('09:30'));
+  const waitFor=(date,time,weekday)=> {
+    const w=execute({op:'wait-create',patientId:patient,serviceId:procedure,professionalId:professional,flexible:false,
+      from:date,through:date,weekdays:[weekday],timeFrom:time,timeThrough:'12:00',priority:0});
+    const entry=read('admin_operational_read',q('waiting')+','+json({entry:w.id})).rows.find(({id})=>id===w.id);
+    const suggestions=read('admin_operational_read',q('suggestions')+','+json({from:date,entry:w.id})).rows;
+    assert.ok(suggestions.some((item)=>item.date===date&&item.time===time),JSON.stringify({date,time,suggestions}));
+    return execute({op:'wait-match',id:w.id,version:entry.version,date,time,professionalId:professional});
+  };
+  for(const [day,time,weekday] of [[dates.sat,'11:15',6],[dates.sun,'10:00',0]]) {
+    const match=waitFor(day,time,weekday);
+    assert.equal(sql(`select (starts_at at time zone 'America/Sao_Paulo')::date from booking.appointments where id='${match.appointmentId}'`),day);
+  }
+  fixtures.dates=dates;
+  fixtures.professional=professional;
+  fixtures.closedSlots=[];
+  fixtures.openSlots=['09:00','09:15','09:30','10:00','11:15'];
+  fixtures.saturday=saturdayState;
+  fixtures.move=friday;
+  fixtures.agenda=readWeek();
+  if(process.env.ICON_FIXTURE_REPORT) writeFileSync(process.env.ICON_FIXTURE_REPORT,JSON.stringify(fixtures));
+  console.log('OK abertura excepcional e jornada semanal, sábado e domingo, precedência, feriado explícito, consulta, arraste, encaixe e persistência.');
+  console.log('OK AAL2, escopo, RLS, auditoria, idempotência, recuperação, rollback, conflito e agendamento público independente.');
+}
+
+try {
+  run();
 } finally {
   docker('dropdb','-U','postgres','--if-exists',database);
 }

@@ -133,4 +133,8 @@ Auditoria remota consolidada, jornada integrada local aprovada, matriz GO/NO-GO,
 
 ### V25.10.4 · Design System e simplificação operacional
 
-Refinamento da ficha de estoque, Compras, Odontograma, Agenda Pro e Financeiro conforme as referências aprovadas. Próximo passo desta versão: aprovação visual, aplicação autorizada do instalador privado e reteste fictício no Preview. O bloqueio de produção e o roteiro de liberação permanecem vigentes. [Relatório](docs/V25-10-4-RELATORIO.md)
+Refinamento da ficha de estoque, Compras, Odontograma, Agenda Pro e Financeiro conforme as referências aprovadas. Migration 34 e aprovação visual dos módulos avaliados confirmadas pelo proprietário. [Relatório](docs/V25-10-4-RELATORIO.md)
+
+### V25.10.5 · Ajuste final da Agenda Pro
+
+Semana completa e configuração de jornadas internas. Próximo passo: instalação autorizada da migration 35 e reteste fictício no Preview. O bloqueio de produção e o roteiro de liberação permanecem vigentes. [Relatório](docs/V25-10-5-RELATORIO.md)

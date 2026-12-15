@@ -44,6 +44,11 @@ export async function POST(request: Request) {
   if (!data) return adminError(400, 'Confira os campos da agenda.');
   const client = authClient(access.config, access.token);
   const remote = !!access.config.remote;
+  if (data.kind === 'hours') {
+    if (!permits(access.profile, 'admin.settings')) return adminError(403, 'Sessão sem autorização.');
+    const result = await client.rpc('admin_agenda_hours', { p_professional: data.professionalId, p_target: data.target });
+    return agendaResponse(result.data, result.error, { operation: 'hours', remote });
+  }
   if (data.kind === 'availability') {
     if (!permits(access.profile, data.eventId ? 'agenda.reschedule' : 'agenda.create')) return adminError(403, 'Sessão sem autorização.');
     const result = await client.rpc('admin_agenda_availability', {

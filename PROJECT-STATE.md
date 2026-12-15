@@ -1,6 +1,8 @@
 # ICON Management — estado do projeto
 
-**V25.10.4 — Refinamento visual e operacional.** Ficha integrada de estoque, compras, odontograma vinculado, Agenda sem antecedência administrativa e financeiro padronizado. Base `ed3f486`, snapshot `snapshot/v25-10-3-pre-v25-10-4`. Validação técnica local com dados fictícios. O instalador privado da migration 34, a aprovação visual e o reteste no Preview seguem pendentes. Produção bloqueada. [Relatório](docs/V25-10-4-RELATORIO.md) · [Design System aprovado](docs/design-system/ICON-DESIGN-SYSTEM.md)
+**V25.10.5 — Ajuste final da Agenda Pro.** Semana completa, jornadas administrativas por profissional e abertura excepcional. Validação local com dados fictícios. A migration 35 aguarda instalação autorizada e reteste no Preview. Produção bloqueada. [Relatório e instalador](docs/V25-10-5-RELATORIO.md)
+
+**V25.10.4 — Refinamento visual e operacional.** Ficha integrada de estoque, compras, odontograma vinculado, Agenda sem antecedência administrativa e financeiro padronizado. O proprietário confirmou a instalação da migration 34 e aprovou o padrão visual dos módulos avaliados. [Relatório](docs/V25-10-4-RELATORIO.md) · [Design System aprovado](docs/design-system/ICON-DESIGN-SYSTEM.md)
 
 **V25.10.3 — Correções da homologação online.** Jornada no prontuário, PDFs no Preview, sessão do painel, conversão de propostas, Cadastros financeiros e estoque. O instalador manual e o reteste online aguardam execução autorizada. [Relatório e SQL](docs/V25-10-3-RELATORIO.md)
 

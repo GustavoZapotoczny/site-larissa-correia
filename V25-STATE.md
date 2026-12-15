@@ -67,7 +67,11 @@ Base `d88270c`, preservada em `snapshot/v25-10-2-pre-v25-10-3`. Testes dirigidos
 
 ## V25.10.4 · Design System e simplificação operacional
 
-Base `ed3f486` no snapshot `snapshot/v25-10-3-pre-v25-10-4`. Referências e direção visual registradas em `edd0ea6`. Implementação e regressões de banco publicadas em `f618fc0`. Preservados os arquivos históricos. A instalação privada 34 foi ensaiada sobre uma base descartável que reproduz as 33 migrations informadas pelo proprietário, incluindo a variação clínica de whitespace. O Preview e o aceite visual precisam de reteste autorizado. [Design System](docs/design-system/ICON-DESIGN-SYSTEM.md) · [Relatório e instalador](docs/V25-10-4-RELATORIO.md)
+Base `ed3f486` no snapshot `snapshot/v25-10-3-pre-v25-10-4`, entrega em `f7b7b03`. O proprietário confirmou a migration 34 na homologação e aprovou o padrão visual dos módulos avaliados. [Design System](docs/design-system/ICON-DESIGN-SYSTEM.md) · [Relatório](docs/V25-10-4-RELATORIO.md)
+
+## V25.10.5 · Ajuste final da Agenda Pro
+
+Base `f7b7b03` no snapshot `snapshot/v25-10-4-pre-v25-10-5`. Semana de segunda a domingo, jornadas administrativas por dia e exceções por data. Ensaios SQL e Chromium locais aprovados. A migration privada 35 aguarda aplicação autorizada e reteste no Preview. Produção bloqueada. [Relatório](docs/V25-10-5-RELATORIO.md)
 
 ## Retomada
 

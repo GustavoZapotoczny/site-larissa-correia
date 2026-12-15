@@ -29,6 +29,16 @@ export const agendaQuery = z.strictObject({
   status: z.enum(persistedStatuses).optional(),
 });
 
+export const hoursTarget = z.union([
+  z.strictObject({ date: diaSchema }),
+  z.strictObject({ weekday: z.number().int().min(0).max(6) }),
+]);
+const hoursWindows = z.array(z.strictObject({
+  start: z.number().int().min(0).max(1439),
+  end: z.number().int().min(1).max(1440),
+})).max(8);
+export const agendaHours = z.object({ windows: hoursWindows, version: uuid.nullable() });
+
 export const agendaCommand = z.union([
   z.strictObject({ op: z.literal('create'), ...destination, serviceId: uuid, ...contact.options[0].shape }),
   z.strictObject({ op: z.literal('create'), ...destination, serviceId: uuid, ...contact.options[1].shape }),
@@ -37,6 +47,8 @@ export const agendaCommand = z.union([
   z.strictObject({ op: z.literal('cancel'), ...reference }),
   z.strictObject({ op: z.literal('block'), ...destination, end: time, reason: z.enum(['folga', 'ferias', 'indisponibilidade']) }),
   z.strictObject({ op: z.literal('unblock'), ...reference }),
+  z.strictObject({ op: z.literal('hours-save'), professionalId: uuid, target: hoursTarget,
+    version: uuid.nullable(), windows: hoursWindows.nullable() }),
   z.strictObject({ op: z.enum(['arrive','start','finish','depart','no-show']), ...reference }),
   z.strictObject({ op: z.literal('depart-early'), ...reference, reason: departureReasons }),
   z.strictObject({ op: z.literal('journey-correct'), ...reference,
@@ -55,6 +67,7 @@ export const commandPermissions = {
   cancel: 'agenda.cancel',
   block: 'agenda.blocks',
   unblock: 'agenda.unblock',
+  'hours-save': 'admin.settings',
   arrive: 'reception.arrive', start: 'reception.start', finish: 'reception.finish', depart: 'reception.leave',
   'depart-early': 'reception.leave', 'no-show': 'reception.absence',
   'journey-correct': 'reception.correct',
@@ -75,6 +88,7 @@ export const agendaRequest = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('command'), key: uuid, command: agendaCommand }),
   pendingAgendaAttempt.extend({ kind: z.literal('recover') }),
   z.strictObject({ kind: z.literal('availability'), serviceId: uuid, professionalId: uuid, date: diaSchema, eventId: uuid.optional() }),
+  z.strictObject({ kind: z.literal('hours'), professionalId: uuid, target: hoursTarget }),
 ]);
 
 export const journeyTimes = z.object({ arrival: version.nullable(), started: version.nullable(),
@@ -88,6 +102,7 @@ export const appointmentRecord = z.object({
 
 export const operationalAgenda = z.object({
   source: z.literal('persistido'), today: diaSchema, now: z.number(),
+  hoursThrough: diaSchema.optional(),
   events: z.array(appointmentRecord),
   professionals: z.array(z.object({ id: uuid, label: z.string() })),
   services: z.array(z.object({ id: uuid, label: z.string(), duration: z.number(), before: z.number(), after: z.number(), professionals: z.array(uuid) })),
@@ -96,6 +111,8 @@ export const operationalAgenda = z.object({
 });
 
 export type AgendaCommand = z.input<typeof agendaCommand>;
+export type AgendaHoursTarget = z.infer<typeof hoursTarget>;
+export type AgendaHours = z.infer<typeof agendaHours>;
 export type AppointmentRecord = z.output<typeof appointmentRecord>;
 export type OperationalAgenda = z.output<typeof operationalAgenda>;
 export type PendingAgendaAttempt = z.output<typeof pendingAgendaAttempt>;
