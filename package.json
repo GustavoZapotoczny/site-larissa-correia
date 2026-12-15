@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-public-site.mjs",
+    "start": "node scripts/serve-public-site.mjs",
     "lint": "eslint .",
+    "test:public": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-public-site.mjs",
     "test:booking:config": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --conditions=react-server --test scripts/test-booking-config.mjs",
     "test:booking:db": "node scripts/test-booking-db-isolated.mjs",
     "test:booking:http": "node scripts/test-booking-http.mjs",

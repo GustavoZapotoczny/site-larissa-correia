@@ -7,13 +7,14 @@ import { Header } from '@/components/home/Header';
 import { Icon } from '@/components/home/Icon';
 import { SectionReveal } from '@/components/home/SectionReveal';
 import { clinica } from '@/content/clinica';
+import { siteMetadata } from '@/lib/institutional-seo';
 
 const title = 'Contato | ' + clinica.marca;
 const description = 'Consulte os canais de contato e as informações de atendimento da ' + clinica.marca + ' em ' + clinica.cidade + '.';
 
 export const metadata: Metadata = {
   title, description,
-  openGraph: { title, description, siteName: clinica.marca, type: 'website', locale: 'pt_BR' },
+  ...siteMetadata('/contato',title,description,'/images/icon-institucional.webp'),
 };
 
 function Location() {
@@ -58,10 +59,10 @@ export default function ContactPage() {
             <div>
               <p className="eyebrow">{clinica.marca}</p>
               <h1 id="clinic-contact-title">Entre em contato</h1>
-              <p>Consulte os canais de atendimento, escolha o motivo da avaliação ou tire suas dúvidas.</p>
+              <p>Consulte os canais oficiais de atendimento e as informações da clínica.</p>
             </div>
             <div className="clinic-actions">
-              <Link className="button" href="#avaliacao"><Icon name="calendar" size={19}/> Agendar avaliação</Link>
+              <Link className="button" href="#avaliacao"><Icon name="phone" size={19}/> Ver canais de contato</Link>
               <Link className="button secondary" href="#localizacao"><Icon name="pin" size={19}/> Localização e horários</Link>
             </div>
           </div>

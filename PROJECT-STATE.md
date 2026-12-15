@@ -1,5 +1,7 @@
 # ICON Management — estado do projeto
 
+**Site institucional independente.** A branch `release/icon-public` prepara um artefato estático para o projeto Vercel `icon-public`, exclusivamente com rotas institucionais. A criação do projeto externo e a liberação aguardam as etapas descritas no guia. [Publicação e validação](docs/ICON-PUBLIC-VERCEL.md)
+
 **V25.10.5 — Ajuste final da Agenda Pro.** Semana completa, jornadas administrativas por profissional e abertura excepcional. Validação local com dados fictícios. A migration 35 aguarda instalação autorizada e reteste no Preview. Produção bloqueada. [Relatório e instalador](docs/V25-10-5-RELATORIO.md)
 
 **V25.10.4 — Refinamento visual e operacional.** Ficha integrada de estoque, compras, odontograma vinculado, Agenda sem antecedência administrativa e financeiro padronizado. O proprietário confirmou a instalação da migration 34 e aprovou o padrão visual dos módulos avaliados. [Relatório](docs/V25-10-4-RELATORIO.md) · [Design System aprovado](docs/design-system/ICON-DESIGN-SYSTEM.md)

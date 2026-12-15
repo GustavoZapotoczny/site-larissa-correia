@@ -8,13 +8,14 @@ import { Header } from '@/components/home/Header';
 import { Icon } from '@/components/home/Icon';
 import { clinica } from '@/content/clinica';
 import { agendarHref } from '@/content/tratamento-links';
+import { siteMetadata } from '@/lib/institutional-seo';
 
 const title = 'Sobre a ICON | ' + clinica.marca;
 const description = 'Conheça a proposta de atendimento da ' + clinica.marca + ': escuta, informação e planejamento para a saúde bucal.';
 
 export const metadata: Metadata = {
   title, description,
-  openGraph: { title, description, siteName: clinica.marca, type: 'website', locale: 'pt_BR' },
+  ...siteMetadata('/sobre',title,description,'/images/icon-institucional.webp'),
 };
 
 const pillars = [

@@ -6,7 +6,8 @@ import { TreatmentCard } from '@/components/tratamentos/TreatmentCard';
 import { Icon } from '@/components/home/Icon';
 import { categorias, notaRevisao, tratamentos } from '@/content/tratamentos';
 import { avaliacaoHref, catalogoHref, tratamentoHref } from '@/content/tratamento-links';
-import { siteUrl, treatmentMetadata } from '../metadata';
+import { siteOrigin } from '@/lib/institutional-seo';
+import { treatmentMetadata } from '../metadata';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -46,11 +47,11 @@ export default async function TreatmentPage({ params }: Props) {
       { '@type': 'FAQPage', mainEntity: item.faq.map(([name, text]) => ({
         '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text },
       })) },
-      ...(siteUrl ? [{
+      ...(siteOrigin ? [{
         '@type': 'BreadcrumbList',
         itemListElement: breadcrumb.map(({ label, href }, i) => ({
           '@type': 'ListItem', position: i + 1, name: label,
-          item: new URL(href ?? tratamentoHref(item.slug), siteUrl).href,
+          item: new URL(href ?? tratamentoHref(item.slug), siteOrigin).href,
         })),
       }] : []),
     ],

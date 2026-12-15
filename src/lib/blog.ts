@@ -1,26 +1,18 @@
 import 'server-only';
 import type { Metadata } from 'next';
 import { artigos } from '@/content/blog/artigos';
+import { artigoPublicado, dataEditorial } from '@/content/blog/publication';
 import { artigoHref, type Artigo, type ArtigoResumo } from '@/content/blog/types';
 import { clinica } from '@/content/clinica';
+import { indexingApproved, siteOrigin } from './institutional-seo';
 
+export { dataEditorial } from '@/content/blog/publication';
 export const blogHref = '/blog';
 export const criterioRevisao = 'Rascunho sujeito à revisão clínica. Visualização disponível em desenvolvimento.';
 export const imagemBlog = {
   src: '/images/icon-blog-editorial.webp',
   alt: 'Livro aberto e peça de porcelana sobre travertino, sob luz natural',
 };
-
-export function dataEditorial(data: string | null) {
-  if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return null;
-  const date = new Date(data + 'T03:00:00Z');
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === data ? date : null;
-}
-
-export function artigoPublicado(artigo: Artigo) {
-  const data = dataEditorial(artigo.dataPublicacao);
-  return artigo.revisao === 'aprovada' && artigo.publicacao === 'publicado' && data !== null && data.getTime() <= Date.now();
-}
 
 export function artigosPublicados() {
   return artigos.filter(artigoPublicado).sort((a, b) => (b.dataPublicacao ?? '').localeCompare(a.dataPublicacao ?? ''));
@@ -54,12 +46,7 @@ export function artigosRelacionados(artigo: Artigo) {
 }
 
 export function origemEditorial() {
-  try {
-    const url = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? '');
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin : undefined;
-  } catch {
-    return undefined;
-  }
+  return siteOrigin;
 }
 
 export function metadadosBlog(artigo?: Artigo): Metadata {
@@ -77,7 +64,7 @@ export function metadadosBlog(artigo?: Artigo): Metadata {
   return {
     title: titulo,
     description: descricao,
-    robots: { index: visivelAoPublico, follow: !artigo || visivelAoPublico },
+    robots: { index: indexingApproved && visivelAoPublico, follow: indexingApproved && (!artigo || visivelAoPublico) },
     ...(origem && visivelAoPublico ? { alternates: { canonical: new URL(caminho, origem) } } : {}),
     openGraph: artigo ? {
       ...og, type: 'article', authors: [clinica.marca],

@@ -138,3 +138,7 @@ Refinamento da ficha de estoque, Compras, Odontograma, Agenda Pro e Financeiro c
 ### V25.10.5 · Ajuste final da Agenda Pro
 
 Semana completa e configuração de jornadas internas. Próximo passo: instalação autorizada da migration 35 e reteste fictício no Preview. O bloqueio de produção e o roteiro de liberação permanecem vigentes. [Relatório](docs/V25-10-5-RELATORIO.md)
+
+### Publicação institucional separada
+
+A branch `release/icon-public` tem sua própria exportação estática e configuração de publicação. O lançamento institucional depende da aprovação do proprietário e segue um roteiro separado da operação do painel. [Guia da Vercel Pro](docs/ICON-PUBLIC-VERCEL.md)

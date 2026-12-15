@@ -5,6 +5,7 @@ import { Footer } from '@/components/home/Footer';
 import { Icon } from '@/components/home/Icon';
 import { Simulator } from '@/components/simulador/Simulator';
 import { clinica } from '@/content/clinica';
+import { siteMetadata } from '@/lib/institutional-seo';
 import './simulador.css';
 
 const title = 'Simulador de clareamento | ' + clinica.marca;
@@ -12,7 +13,7 @@ const description = 'Explore tonalidades de clareamento em uma comparação ilus
 
 export const metadata: Metadata = {
   title, description,
-  openGraph: { title, description, type: 'website', siteName: clinica.marca, locale: 'pt_BR' },
+  ...siteMetadata('/simulador',title,description,'/images/icon-simulador-estudio.webp'),
 };
 
 const steps = [

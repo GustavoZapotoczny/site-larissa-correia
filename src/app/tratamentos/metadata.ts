@@ -1,27 +1,18 @@
 import type { Metadata } from 'next';
 import { clinica } from '@/content/clinica';
-
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+import { siteMetadata } from '@/lib/institutional-seo';
 
 export function treatmentMetadata(pageTitle: string, description: string, pathname: string, image: string, alt: string): Metadata {
   const title = pageTitle + ' | ' + clinica.marca;
+  const seo = siteMetadata(pathname,title,description,'/images/' + image + '.webp',false);
   return {
     title,
     description,
-    // Public indexing requires clinical review and confirmation of availability.
-    robots: { index: false, follow: true },
-    ...(siteUrl ? {
-      metadataBase: new URL(siteUrl),
-      alternates: { canonical: pathname },
-    } : {}),
+    // Indexação depende da revisão clínica e confirmação de disponibilidade.
+    ...seo,
     openGraph: {
-      type: 'website',
-      siteName: clinica.marca,
-      locale: 'pt_BR',
-      title,
-      description,
-      ...(siteUrl ? { url: pathname } : {}),
-      images: [{ url: siteUrl ? '/images/' + image + '.webp' : 'http://localhost:3000/images/' + image + '.webp', alt }],
+      ...seo.openGraph,
+      ...(seo.alternates && {images:[{url:'/images/' + image + '.webp',alt}]}),
     },
   };
 }

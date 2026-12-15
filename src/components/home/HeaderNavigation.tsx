@@ -23,17 +23,15 @@ export function Brand({ home = false }: { home?: boolean }) {
   );
 }
 
-export function HeaderNavigation({ home = false, active, blogDisponivel, bookingHref, patientPortal }: {
+export function HeaderNavigation({ home = false, active, blogDisponivel, bookingHref }: {
   home?: boolean;
   active?: string;
   blogDisponivel: boolean;
   bookingHref: string;
-  patientPortal?: boolean;
 }) {
-  const institutional = blogDisponivel
+  const links = blogDisponivel
     ? [...linksInstitucionais.slice(0, 3), ['Blog', '/blog'], ...linksInstitucionais.slice(3)]
     : linksInstitucionais;
-  const links = patientPortal ? [...institutional, ['Portal do Paciente', '/portal']] : institutional;
   const activeHref = active ?? (home ? '/#inicio' : '/tratamentos');
   const navHref = (href: string) => home && href.startsWith('/#') ? href.slice(1) : href;
   const menu = useRef<HTMLDialogElement>(null);
