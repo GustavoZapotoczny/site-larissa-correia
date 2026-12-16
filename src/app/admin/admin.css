@@ -655,6 +655,10 @@
 .adm-dashboard-grid { display: grid; align-items: start; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 16px; }
 .adm-dashboard-grid :is(.adm-dashboard-list,.adm-empty) { min-inline-size: 0; }
 .adm-dashboard-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-block-end: 4px; }
+.adm-profile-short, .adm-profile-menu-role { display: none; }
+@media (min-width: 1260px) {
+  .adm-dashboard > .adm-metrics { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+}
 .adm-easy-details > summary { cursor: pointer; padding: 9px 0; min-height: 44px; font-weight: 700; }
 .adm-easy-details[open] > summary { margin-bottom: 8px; }
 .adm-finance-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
@@ -670,4 +674,8 @@
 @media (max-width: 420px) {
   .adm-top-end > .adm-env { display: none; }
   .adm-topbar .adm-clinic-name { font-size: .65rem; }
+  .adm-profile-role { display: none; }
+  .adm-profile-short, .adm-profile-menu-role { display: block; }
+  .adm-profile summary { padding-inline: 8px; white-space: nowrap; }
+  .adm-profile-menu-role { padding: 8px 10px; color: var(--adm-muted); font-size: .8rem; }
 }

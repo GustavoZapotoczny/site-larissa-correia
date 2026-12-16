@@ -73,7 +73,9 @@ function SearchResults({input,close}:{input:React.RefObject<HTMLInputElement|nul
 
   return <div className="adm-search-results">
     <AdminField label="Nome, CPF, telefone ou funcionalidade"><input ref={input} autoFocus type="search" value={term}
-      autoComplete="off" maxLength={80} onChange={(event)=>{
+      autoComplete="off" maxLength={80} onKeyDown={(event)=>{
+        if(event.key==='Escape') {event.preventDefault();close();}
+      }} onChange={(event)=>{
         const value=event.target.value;
         setTerm(value);setResponse(undefined);setError('');setBusy(value.trim().length>=2);
       }}/></AdminField>

@@ -51,7 +51,7 @@ export default async function AdminDashboard() {
     ...(seeFinance?[{label:'Recebimentos do dia',value:cash?money(cash.receipts):'—',icon:'diamond'}]:[]),
   ];
 
-  return <div className="adm-ops">
+  return <div className="adm-ops adm-dashboard">
     <AdminTitle title="Visão geral" description={dataPorExtenso(today,true)}/>
     {panels.length>0&&<MetricGrid values={panels}/>}
     {quick.length>0&&<nav className="adm-dashboard-actions" aria-label="Ações rápidas">

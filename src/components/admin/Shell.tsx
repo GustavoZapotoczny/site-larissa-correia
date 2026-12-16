@@ -131,8 +131,13 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed, 
                 event.currentTarget.querySelector('summary')?.focus();
               }
             }}>
-              <summary><span>{adminProfileLabel(profile)}</span><Icon name="chevron" size={14}/></summary>
+              <summary aria-label={'Perfil · '+adminProfileLabel(profile)}>
+                <span className="adm-profile-role">{adminProfileLabel(profile)}</span>
+                <span className="adm-profile-short" aria-hidden="true">Perfil</span>
+                <Icon name="chevron" size={14}/>
+              </summary>
               <div>
+                <span className="adm-profile-menu-role">{adminProfileLabel(profile)}</span>
                 {permits(profile, 'admin.settings') && <Link href="/admin/configuracoes" prefetch={false}>Configurações</Link>}
                 <LogoutButton/>
               </div>
