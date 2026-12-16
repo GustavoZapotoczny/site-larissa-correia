@@ -1,5 +1,7 @@
 # V25 — Estado da Total Assurance
 
+Versão atual **V25.11 — Easy Experience**. A regressão integrada local aprovou o instalador privado 36 e os fluxos de Agenda e jornada. A homologação visual, a instalação no destino e o reteste no Preview seguem pendentes. [Entrega V25.11](docs/V25-11-RELATORIO.md)
+
 V25.8 concluída com homologação técnica parcial e parecer de lançamento não apto. Base V25.7 `e0f7250`, preservada pelo snapshot `snapshot/v25-7-pre-v25-8`. Branch `feature/v25-total-assurance`. [Relatório final](docs/V25-RELATORIO-FINAL.md)
 
 ## Checkpoints
@@ -75,7 +77,7 @@ Base `f7b7b03` no snapshot `snapshot/v25-10-4-pre-v25-10-5`. Semana de segunda a
 
 ## V25.11 · Easy Experience
 
-Base `be65840`, preservada em `snapshot/v25-10-5-pre-v25-11`. Checkpoints `7f6bfc4` (inventário e referências) e `e368fe4` (rotinas integradas e migration privada 36). A publicação institucional continua em branch própria. A instalação da migration 36 no Supabase e a aprovação visual permanecem pendentes. [Relatório](docs/V25-11-RELATORIO.md) · [Matriz](docs/design-system/v25.11/MATRIZ.md)
+Base `be65840`, preservada em `snapshot/v25-10-5-pre-v25-11`. Checkpoints `7f6bfc4` (inventário e referências), `e368fe4` (rotinas integradas e migration 36), `94fdd1a` (fixture e comparativo) e `0fbf8e9` (teclado e cabeçalho móvel). A publicação institucional continua em branch própria. A instalação da migration 36 no Supabase e a aprovação visual permanecem pendentes. [Relatório](docs/V25-11-RELATORIO.md) · [Matriz](docs/design-system/v25.11/MATRIZ.md)
 
 ## Retomada
 

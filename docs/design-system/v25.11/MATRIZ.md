@@ -108,6 +108,8 @@ Base funcional: `be65840` (V25.10.5). Inventário anterior às alterações, com
 
 ## Alterações da V25.11
 
+O total atualizado é de **86 entradas**. As duas entradas acrescentadas são `/api/admin/pesquisa` e `/admin/financeiro`. As capturas e as validações por fluxo constam no índice e no relatório. [Capturas](capturas/README.md) · [Relatório](../../V25-11-RELATORIO.md)
+
 | Área | Rotas e estados adicionados ou alterados |
 | --- | --- |
 | Cabeçalho | Pesquisa universal presente nas páginas autenticadas e endpoint `POST /api/admin/pesquisa`. |

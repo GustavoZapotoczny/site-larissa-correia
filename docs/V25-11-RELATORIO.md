@@ -21,11 +21,17 @@ O instalador exige a migration 35 e o agendamento público fechado. Se o destino
 | --- | --- |
 | Lint, TypeScript e build | `npm run lint`, `npx --no-install tsc --noEmit` e `npm run build` aprovados. |
 | Configuração e sessão | 10 testes aprovados, com verificação de origem, AAL2, recuperação e perfis do Preview. |
-| PostgreSQL | Instalação 36, CPF exato, bloqueio de acesso indevido, duração persistida, arraste, idempotência, conflito e 20 leituras autorizadas exercitadas em instância descartável. |
+| PostgreSQL | Instalação 36, CPF exato, bloqueio de acesso indevido, duração persistida, arraste, idempotência, conflito e 20 leituras autorizadas aprovados em instância descartável. A jornada cobriu FDI, documentos, conversões total e parcial, compras, recebimento, lote, movimentação, Financeiro, Controladoria, Laboratório, CRM e Copilot. |
+| Teclado e cabeçalho | `Ctrl+K`, pesquisa por CPF, fechamento com `Escape` e devolução do foco aprovados na compilação final. Perfil compacto e nome completo no menu verificados a 360 e 390 px. |
 | Produção simulada | Home `200`, painel, pesquisa administrativa e Portal `404`, envio de solicitação pública `503`. |
 | Migrações | As migrations históricas mantêm o conteúdo de `be65840`. O novo SQL fica em `supabase/private`. |
+| Chromium | Cadastro dentro da Agenda, rascunho preservado, duração real de 45 min, ficha resumida na Recepção, odontograma permanente e decíduo, atendimento e PDF, orçamento, tema escuro, estoque e guia de laboratório. Layout sem rolagem horizontal da página em 360, 390, 768, 1440 e 1920 px na Agenda, Recepção, Pacientes e Financeiro. As recusas por escopo e AAL1 passaram. |
 
-O checkpoint de código `e368fe4` recebeu status de build bem-sucedido da Vercel. O comportamento do sistema no Supabase remoto depende da instalação autorizada e da homologação. [Preview privado](https://vercel.com/zapotoczy/icon-private/ARYuooeJzthuh5W5CBriv7W7GbJz) · [Comparativo](design-system/v25.11/COMPARATIVO.md)
+O ensaio inicial da Agenda ficou sem vagas próximas da meia-noite. A fixture passou a escolher um dia com janela suficiente, mantendo a data local para os testes financeiros. A regressão completa passou com a mudança.
+
+O Chromium executou a interface Next.js com sessão fictícia e transporte local para as RPCs reais do PostgreSQL. O ensaio do Preview com TOTP dos operadores fica para a homologação remota. [Capturas](design-system/v25.11/capturas/README.md)
+
+O checkpoint de código `0fbf8e9` recebeu status de build bem-sucedido da Vercel. O funcionamento no Supabase remoto depende da instalação autorizada e da homologação. [Preview privado](https://vercel.com/zapotoczy/icon-private/CG66mFjJr7FdCMwovsXp2uyYbgjv) · [Comparativo](design-system/v25.11/COMPARATIVO.md)
 
 ## Roteiro de homologação
 
@@ -37,4 +43,6 @@ O checkpoint de código `e368fe4` recebeu status de build bem-sucedido da Vercel
 
 ## Limites
 
-A área de exames e imagens depende de armazenamento clínico autorizado. A V25.11 aproveita as telas existentes de BI e CRM e a lista do laboratório. O prazo, o custo e a transição da guia continuam sujeitos ao plano e às permissões aplicáveis. Produção administrativa e agendamento público permanecem bloqueados.
+- A área de exames e imagens segue pendente de armazenamento clínico autorizado. Os itens orçados continuam vinculados ao plano. A ficha rápida oferece atalhos para as áreas autorizadas e o detalhamento financeiro permanece em sua tela de origem.
+- BI, CRM e laboratório aproveitam as telas e regras existentes. A cobertura de navegação e os estados capturados estão documentados na matriz. O prazo, o custo e a transição da guia continuam sujeitos ao plano e às permissões aplicáveis.
+- Produção administrativa e agendamento público permanecem bloqueados. A homologação no navegador físico e o desempenho no destino remoto seguem pendentes.

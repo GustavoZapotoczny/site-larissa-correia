@@ -12,3 +12,7 @@ Base V25.10.5 `be65840`. Os números de ações abaixo contam cliques a partir d
 | Localizar ficha de material | Estoque, filtro e abertura de ficha. | Resultado de pesquisa abre o material diretamente. | Pesquisa pelo termo. Operações de saldo mantêm suas validações. |
 
 A hierarquia de navegação e as superfícies claras seguem as referências recebidas. Os painéis preservam a densidade de informação em desktop e empilham suas áreas em telas estreitas. Valores, nomes, estados e textos das pranchas são ilustrativos. A cobertura de telas pelo teste está na matriz. [Matriz de telas](MATRIZ.md)
+
+## Tempo observado
+
+No Chromium local, a abertura da mesma ficha por nome levou **7,17 s** na V25.10.5 e **9,64 s** na V25.11. Foi uma amostra por versão, após aquecimento da leitura cadastral, de início da busca até o título da ficha. Os processos dividiram a máquina e o transporte local chama PostgreSQL por processos de teste. O tempo observado foi maior mesmo com dois cliques e uma mudança de página a menos. Os demais fluxos da tabela foram comparados por sequência de interações. O desempenho no Preview segue pendente.
