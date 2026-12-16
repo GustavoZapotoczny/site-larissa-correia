@@ -138,3 +138,7 @@ Refinamento da ficha de estoque, Compras, Odontograma, Agenda Pro e Financeiro c
 ### V25.10.5 · Ajuste final da Agenda Pro
 
 Semana completa e configuração de jornadas internas. Próximo passo: instalação autorizada da migration 35 e reteste fictício no Preview. O bloqueio de produção e o roteiro de liberação permanecem vigentes. [Relatório](docs/V25-10-5-RELATORIO.md)
+
+### V25.11 · Easy Experience
+
+Busca contextual, fluxo diário integrado, atalhos entre áreas e duração ajustável na Agenda. Homologação visual, ensaio no Preview e instalação autorizada da migration 36 após a 35. [Relatório](docs/V25-11-RELATORIO.md)

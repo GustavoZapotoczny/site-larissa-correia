@@ -15,6 +15,18 @@ Base `be65840` preservada em `snapshot/v25-10-5-pre-v25-11`. O inventário inici
 
 O instalador exige a migration 35 e o agendamento público fechado. Se o destino ainda tiver 34 migrations, depende primeiro da instalação autorizada da V25.10.5. Em uma base com 35, a saída esperada é `V25.11 instalada | 36 | true`. O SQL modifica apenas as definições listadas e mantém separada a duração de catálogo. A instalação e o reteste no Supabase remoto aguardam autorização.
 
+## Validação
+
+| Área | Resultado |
+| --- | --- |
+| Lint, TypeScript e build | `npm run lint`, `npx --no-install tsc --noEmit` e `npm run build` aprovados. |
+| Configuração e sessão | 10 testes aprovados, com verificação de origem, AAL2, recuperação e perfis do Preview. |
+| PostgreSQL | Instalação 36, CPF exato, bloqueio de acesso indevido, duração persistida, arraste, idempotência, conflito e 20 leituras autorizadas exercitadas em instância descartável. |
+| Produção simulada | Home `200`, painel, pesquisa administrativa e Portal `404`, envio de solicitação pública `503`. |
+| Migrações | As migrations históricas mantêm o conteúdo de `be65840`. O novo SQL fica em `supabase/private`. |
+
+O checkpoint de código `e368fe4` recebeu status de build bem-sucedido da Vercel. O comportamento do sistema no Supabase remoto depende da instalação autorizada e da homologação. [Preview privado](https://vercel.com/zapotoczy/icon-private/ARYuooeJzthuh5W5CBriv7W7GbJz) · [Comparativo](design-system/v25.11/COMPARATIVO.md)
+
 ## Roteiro de homologação
 
 1. Entre no Preview privado com MFA. Busque um paciente fictício por nome, telefone e CPF e confira os resultados permitidos com a conta profissional.

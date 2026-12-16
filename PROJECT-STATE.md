@@ -1,5 +1,7 @@
 # ICON Management — estado do projeto
 
+**V25.11 — Easy Experience.** Pesquisa no cabeçalho, painel diário e atalhos entre Agenda, Recepção, prontuário, orçamento e financeiro. Snapshot anterior `snapshot/v25-10-5-pre-v25-11` em `be65840`. O instalador privado 36 depende da migration 35. A aplicação remota, o reteste no Preview e a aprovação visual aguardam homologação. Produção bloqueada. [Relatório](docs/V25-11-RELATORIO.md)
+
 **V25.10.5 — Ajuste final da Agenda Pro.** Semana completa, jornadas administrativas por profissional e abertura excepcional. Validação local com dados fictícios. A migration 35 aguarda instalação autorizada e reteste no Preview. Produção bloqueada. [Relatório e instalador](docs/V25-10-5-RELATORIO.md)
 
 **V25.10.4 — Refinamento visual e operacional.** Ficha integrada de estoque, compras, odontograma vinculado, Agenda sem antecedência administrativa e financeiro padronizado. O proprietário confirmou a instalação da migration 34 e aprovou o padrão visual dos módulos avaliados. [Relatório](docs/V25-10-4-RELATORIO.md) · [Design System aprovado](docs/design-system/ICON-DESIGN-SYSTEM.md)

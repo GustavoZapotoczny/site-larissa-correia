@@ -14,7 +14,7 @@ const fixtures = { documents:{}, budgets:{} };
 const database = 'icon_preview_' + randomUUID().replaceAll('-', '').slice(0,12);
 const docker = (...args) => execFileSync('docker', ['exec',container,...args], { stdio: ['ignore','ignore','pipe'] });
 function sql(text, expected) {
-  const result = spawnSync('docker',['exec','-i',container,'psql','-XqAt','-v','ON_ERROR_STOP=1','-U','postgres','-d',database],
+  const result = spawnSync('docker',['exec','-i','-e','PGOPTIONS=-c jit=off',container,'psql','-XqAt','-v','ON_ERROR_STOP=1','-U','postgres','-d',database],
     { input: '\\set VERBOSITY verbose\n' + text, encoding: 'utf8', timeout: 30000 });
   if (expected) {
     assert.notEqual(result.status, 0);
@@ -207,20 +207,23 @@ function run() {
   const supplier=write('admin_finance_write',{op:'catalog',kind:'supplier',name:'Fornecedor fictício'});
   const category=write('admin_finance_write',{op:'catalog',kind:'category',name:'Categoria fictícia'});
   const day=sql("select (now() at time zone 'America/Sao_Paulo')::date");
-  const tomorrow=sql("select (now() at time zone 'America/Sao_Paulo')::date + 1");
+  const tomorrow=sql(`select ${q(day)}::date + 1`);
   if(integrated) {
+    const scheduleDay=sql("select ((now() at time zone 'America/Sao_Paulo')+interval '2 hours')::date");
+    const scheduleEnd=sql(`select ${q(scheduleDay)}::date + 1`);
     sql(`update booking.clinic_settings set minimum_notice_minutes=1440;
       insert into booking.working_hours(professional_id,weekday,opens_at,closes_at,effective_dates,active)
-      values('${professional}',extract(dow from '${day}'::date),'00:00','23:59',
-        daterange('${day}'::date,'${tomorrow}'::date,'[)'),true);`);
-    const schedule=read('admin_agenda_read',q(day)+','+q(day));
+      values('${professional}',extract(dow from '${scheduleDay}'::date),'00:00','23:59',
+        daterange('${scheduleDay}'::date,'${scheduleEnd}'::date,'[)'),true);`);
+    const schedule=read('admin_agenda_read',q(scheduleDay)+','+q(scheduleDay));
     const svc=schedule.services.find(({id})=>id===procedure);
     assert.ok(svc);
-    const result=read('admin_agenda_availability',q(procedure)+','+q(professional)+','+q(day));
-    assert.ok(result.length>=3,'slots administrativos de hoje mesmo com antecedência pública de um dia');
+    const result=read('admin_agenda_availability',q(procedure)+','+q(professional)+','+q(scheduleDay));
+    assert.ok(result.length>=3,'slots administrativos próximos mesmo com antecedência pública de um dia');
     const initial=result[0], moved=result[2];
+    assert.equal(sql(`select ((${q(scheduleDay)}::date+${q(initial)}::time) at time zone 'America/Sao_Paulo')<now()+interval '1 day'`),'t');
     const command=(data,key=randomUUID())=>JSON.parse(sql(call('admin_agenda_command',q(key)+','+json(data))));
-    const slot=(time)=>({date:day,time,professionalId:professional});
+    const slot=(time)=>({date:scheduleDay,time,professionalId:professional});
     const create={op:'create',...slot(initial),serviceId:procedure,patientId:patient};
     const key=randomUUID();
     const event=command(create,key);
@@ -229,18 +232,25 @@ function run() {
     const version=sql(`select to_jsonb(updated_at)#>>'{}' from booking.appointments where lineage_id='${event.id}' and status<>'remarcado'`);
     command({op:'move',id:event.id,version,via:'arraste',...slot(moved)});
     const waiting=command({op:'wait-create',patientId:patient,serviceId:procedure,professionalId:professional,flexible:false,
-      from:day,through:day,weekdays:[0,1,2,3,4,5,6],timeFrom:'00:00',timeThrough:'23:59',priority:1});
-    const suggestions=read('admin_operational_read',q('suggestions')+','+json({from:day,through:day}));
+      from:scheduleDay,through:scheduleDay,weekdays:[0,1,2,3,4,5,6],timeFrom:'00:00',timeThrough:'23:59',priority:1});
+    const suggestions=read('admin_operational_read',q('suggestions')+','+json({from:scheduleDay,through:scheduleDay}));
     const fit=suggestions.rows.find(({id,time})=>id===waiting.id&&time===initial);
     assert.ok(fit,'encaixe imediato reaproveita o horário liberado');
     command({op:'wait-match',id:waiting.id,version:fit.version,...slot(initial)});
-    const past=sql("select to_char((clock_timestamp() at time zone 'America/Sao_Paulo')-interval '1 hour','HH24:MI')");
-    sql(call('admin_agenda_command',q(randomUUID())+','+json({...create,time:past})),'BK017');
-    fixtures.agenda=read('admin_agenda_read',q(day)+','+q(day));
+    const past=JSON.parse(sql(`select json_build_object('date',t::date,'time',to_char(t,'HH24:MI'),
+      'sameDay',t::date=(now() at time zone 'America/Sao_Paulo')::date)
+      from (select (now() at time zone 'America/Sao_Paulo')-interval '1 hour' t) x`));
+    if(past.sameDay && past.date!==scheduleDay) {
+      sql(`insert into booking.working_hours(professional_id,weekday,opens_at,closes_at,effective_dates,active)
+        values('${professional}',extract(dow from ${q(past.date)}::date),'00:00','23:59',
+          daterange(${q(past.date)}::date,${q(scheduleDay)}::date,'[)'),true)`);
+    }
+    sql(call('admin_agenda_command',q(randomUUID())+','+json({...create,date:past.date,time:past.time})),past.sameDay?'BK017':'BK005');
+    fixtures.agenda=read('admin_agenda_read',q(scheduleDay)+','+q(scheduleDay));
     fixtures.slots=result;
-    fixtures.reception=read('admin_operational_read',q('reception')+','+json({from:day}));
+    fixtures.reception=read('admin_operational_read',q('reception')+','+json({from:scheduleDay}));
     fixtures.patient=read('admin_patient_profile',q(patient));
-    console.log('OK Agenda: disponibilidade de hoje, criação, arraste, encaixe, conflito e recusa de retroação.');
+    console.log('OK Agenda: disponibilidade em menos de 24 horas, criação, arraste, encaixe, conflito e recusa de retroação.');
   }
   for(const partial of [false,true]) {
     let items=[acceptedItem];

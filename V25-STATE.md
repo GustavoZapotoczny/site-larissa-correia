@@ -73,6 +73,10 @@ Base `ed3f486` no snapshot `snapshot/v25-10-3-pre-v25-10-4`, entrega em `f7b7b03
 
 Base `f7b7b03` no snapshot `snapshot/v25-10-4-pre-v25-10-5`. Semana de segunda a domingo, jornadas administrativas por dia e exceções por data. Ensaios SQL e Chromium locais aprovados. A migration privada 35 aguarda aplicação autorizada e reteste no Preview. Produção bloqueada. [Relatório](docs/V25-10-5-RELATORIO.md)
 
+## V25.11 · Easy Experience
+
+Base `be65840`, preservada em `snapshot/v25-10-5-pre-v25-11`. Checkpoints `7f6bfc4` (inventário e referências) e `e368fe4` (rotinas integradas e migration privada 36). A publicação institucional continua em branch própria. A instalação da migration 36 no Supabase e a aprovação visual permanecem pendentes. [Relatório](docs/V25-11-RELATORIO.md) · [Matriz](docs/design-system/v25.11/MATRIZ.md)
+
 ## Retomada
 
 - A V25.7 preservou os hashes das 28 migrations. A jornada da V25.3 foi reexecutada na V25.5, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)
