@@ -9,6 +9,7 @@ Estas regras valem para o site ICON Smile Clinic e para o ICON Management. Leia 
 - Preserve Agenda Pro, drag and drop, Reception Pro, Central de Solicitações, Smart Waiting List, agendamento público, auditoria, recuperação de operações e demais funcionalidades homologadas. Mantenha a disponibilidade compartilhada entre o site e a administração.
 - Mantenha a identidade Quiet Luxury da ICON Smile Clinic e do painel. Preserve logotipo, composição, tokens de porcelana, areia, champagne, dourado, taupe e marrom, Cormorant Garamond nos títulos e Figtree nos textos. Preserve contraste, teclado, foco visível, responsividade e preferência por movimento reduzido.
 - Use o [Design System aprovado do ICON Management](docs/design-system/ICON-DESIGN-SYSTEM.md) e as [sete referências](docs/design-system/referencias/) nos trabalhos do painel.
+- Easy Experience é permanente. Prefira seleção à digitação, listas para valores padronizados, busca automática de cadastros, quantidades numéricas, moeda formatada, máscaras de CPF e telefone e seletores de data e hora. Recolha opções secundárias, reduza etapas e botões redundantes e explique cada erro no campo correspondente, preservando o preenchimento e levando o foco ao primeiro erro.
 - Faça alterações incrementais no escopo solicitado. Preserve contratos dos chamadores, registros existentes e comportamentos homologados. Use exclusivamente dados fictícios no desenvolvimento e nos testes. Use bases descartáveis para operações destrutivas de teste.
 
 ## Segurança e integridade

@@ -8,7 +8,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { documentScope } from '@/lib/admin/document-access';
 import {
   documentKinds, documentStates, documentWarning, documentOperations, documentSections, documentDateTime,
-  documentsPath, prescriptionContent,
+  documentsPath, type RxPreferences,
   type DocumentCommand, type DocumentContent, type DocumentDetail, type DocumentEncounters,
   type DocumentFilters, type DocumentKind, type DocumentRows,
 } from '@/lib/admin/documents';
@@ -149,9 +149,9 @@ function NewDocument({kinds,lineage,initialKind,initialEncounters}:{
     </form>
     {encounters && !encounters.length && <AdminNotice>Nenhum atendimento elegível. Declarações exigem chegada e saída registradas, e receituários e atestados exigem evolução finalizada no atendimento.</AdminNotice>}
     {Boolean(encounters?.length) && <DocumentForm key={kind+appointment} kind={kind} appointment={appointment} busy={network.busy} submitLabel="Salvar e visualizar rascunho"
-      submit={async (fields,content)=>{
+      submit={async (fields,content,preferences)=>{
         if (!selected) return;
-        const result=await network.write({op:'create',kind,appointment,record:String(fields.get('record') ?? '') || null,content});
+        const result=await network.write({op:'create',kind,appointment,record:String(fields.get('record') ?? '') || null,content,preferences});
         if (result) router.push(documentsPath+'/'+result.id);
       }}>
       <AdminField label="Atendimento"><select value={appointment} required onChange={(event)=>setAppointment(event.target.value)}>
@@ -160,10 +160,10 @@ function NewDocument({kinds,lineage,initialKind,initialEncounters}:{
           {item.patient} · {item.professional} · {documentDateTime(item.visitAt)}
         </option>)}
       </select></AdminField>
-      {kind!=='attendance' && <AdminField label="Evolução finalizada vinculada"><select name="record" required defaultValue={selected?.records[0]?.id ?? ''}>
+      {kind!=='attendance' && (kind!=='prescription'||selected) && <AdminField label="Evolução finalizada vinculada"><select name="record" required defaultValue={selected?.records[0]?.id ?? ''}>
         <option value="">Selecione</option>
         {selected?.records.map((record)=><option key={record.id} value={record.id}>Evolução de {documentDateTime(record.date)}</option>)}
-      </select></AdminField>}
+      </select>{kind==='prescription'&&<small className="rx-required">Selecione a evolução finalizada.</small>}</AdminField>}
     </DocumentForm>}
     {network.error && <AdminNotice kind="error">{network.error}</AdminNotice>}
   </section>;
@@ -171,9 +171,11 @@ function NewDocument({kinds,lineage,initialKind,initialEncounters}:{
 
 function DocumentForm({appointment,docId,kind,initial,busy,submit,submitLabel,children}:{
   appointment?:string;docId?:string;kind:DocumentKind;initial?:DocumentContent|Extract<DocumentDetail['document'],{kind:'prescription'}>['content'];busy:boolean;submitLabel:string;
-  submit:(form:FormData,content:DocumentContent)=>void|Promise<void>;children?:ReactNode;
+  submit:(form:FormData,content:DocumentContent,preferences?:RxPreferences)=>void|Promise<void>;children?:ReactNode;
 }) {
-  const [invalid,setInvalid]=useState(false);
+  if(kind==='prescription'&&(appointment||docId))return <PrescriptionEditor id={appointment||docId} editing={!!docId}
+    initial={initial&&'medications' in initial?initial as Extract<DocumentDetail['document'],{kind:'prescription'}>['content']:undefined}
+    busy={busy} submit={submit} submitLabel={submitLabel}>{children}</PrescriptionEditor>;
   const notes=initial && 'notes' in initial ? initial.notes : '';
   const leave=initial && 'leave' in initial ? initial.leave : '';
   return <form className="adm-clinical-form" autoComplete="off" onSubmit={(event)=>{
@@ -183,21 +185,10 @@ function DocumentForm({appointment,docId,kind,initial,busy,submit,submitLabel,ch
     switch (kind) {
       case 'attendance': void submit(form,{}); break;
       case 'certificate': void submit(form,{leave:text('leave'),notes:text('notes')}); break;
-      case 'prescription': {
-        if(!form.has('medications')){setInvalid(true);return;}
-        const payload=prescriptionContent.safeParse({
-          category:text('category'),age:text('age'),address:text('address'),sex:text('sex'),office:text('office'),
-          cro:text('cro'),phone:text('phone'),notes:text('notes'),reviewed:form.has('reviewed'),medications:JSON.parse(text('medications'))
-        });
-        setInvalid(!payload.success);
-        if(payload.success)void submit(form,payload.data);
-        break;
-      }
     }
   }}>
     {children}
-    {kind==='prescription' && (appointment||docId) && <PrescriptionEditor id={appointment||docId!} editing={!!docId}
-      initial={initial&&'medications' in initial?initial as Extract<DocumentDetail['document'],{kind:'prescription'}>['content']:undefined}/>}
+    {kind==='prescription'&&<p>Selecione o atendimento para preencher a prescrição.</p>}
     {kind==='certificate' && <AdminField label="Período de afastamento determinado pelo profissional">
       <textarea name="leave" required maxLength={300} defaultValue={leave}/>
     </AdminField>}
@@ -206,8 +197,7 @@ function DocumentForm({appointment,docId,kind,initial,busy,submit,submitLabel,ch
         <textarea name="notes" maxLength={2000} defaultValue={notes}/>
       </AdminField>
       : <p className="adm-caption">A declaração usa os horários de chegada e saída registrados na Reception Pro.</p>}
-    {invalid&&<AdminNotice kind="error">Confira a identificação, categoria e os campos dos medicamentos.</AdminNotice>}
-    <AdminButton type="submit" tone="primary" disabled={busy}>{submitLabel}</AdminButton>
+    {kind!=='prescription'&&<AdminButton type="submit" tone="primary" disabled={busy}>{submitLabel}</AdminButton>}
   </form>;
 }
 
@@ -261,10 +251,12 @@ export function DocumentWorkspace({detail,scope,historical}:{detail:DocumentDeta
       </form>}
       {(editing==='revise' || editing==='replace') && <DocumentForm docId={document.id} kind={document.kind} initial={document.content}
         busy={network.busy} submitLabel={editing==='revise' ? 'Salvar revisão' : 'Salvar rascunho substituto'}
-        submit={(form,content)=>act(editing==='revise'
-          ? {op:editing,id:document.id,version:document.version,content}
-          : {op:editing,id:document.id,version:document.version,reason:String(form.get('reason')),content})}>
-        {editing==='replace' && <AdminField label="Motivo da substituição"><textarea required name="reason" maxLength={500}/></AdminField>}
+        submit={(form,content,preferences)=>act(editing==='revise'
+          ? {op:editing,id:document.id,version:document.version,content,preferences}
+          : {op:editing,id:document.id,version:document.version,reason:String(form.get('reason')),content,preferences})}>
+        {editing==='replace' && <AdminField label="Motivo da substituição"><textarea required name="reason" maxLength={500}
+          onChange={e=>e.target.setCustomValidity(e.target.value.trim()?'':'Informe o motivo da substituição.')}/>
+          {document.kind==='prescription'&&<small className="rx-required">Informe o motivo da substituição.</small>}</AdminField>}
       </DocumentForm>}
       <AdminButton disabled={network.busy} onClick={()=>edit(undefined)}>Voltar à prévia</AdminButton>
     </section>}

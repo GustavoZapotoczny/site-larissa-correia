@@ -697,3 +697,71 @@
 .adm-material-options {max-height:240px;overflow:auto;background:var(--adm-panel);border-radius:10px;box-shadow:var(--adm-shadow)}
 .adm-material-options [role=option] {padding:12px;cursor:pointer}
 .adm-material-options [aria-selected=true] {background:var(--adm-subtle);color:var(--adm-text)}
+
+/* Prescrição e cadastro rápido */
+.rx-editor {--rx-sheet:#fbf8f2; --rx-line:#d9d1c6; min-width:0}
+[data-theme=escuro] .rx-editor {--rx-sheet:var(--adm-panel); --rx-line:var(--adm-border)}
+.rx-dialog {position:fixed;inset:0;margin:auto;padding:0;background:var(--rx-sheet);color:var(--adm-text);border-radius:18px;border:1px solid var(--rx-line);width:min(640px,calc(100% - 18px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.rx-dialog::backdrop {background:#201b1577}
+.rx-editor .rx-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,475px),1fr));gap:16px;align-items:start}
+.rx-editor .rx-card {width:100%;max-width:660px;background:var(--rx-sheet);border:1px solid var(--rx-line);border-radius:17px;padding:clamp(15px,2vw,20px);container-type:inline-size}
+.rx-editor .rx-stack {display:grid;gap:14px;min-width:0}
+.rx-dialog .rx-card {border:none;border-radius:0}
+.rx-editor .rx-card h2 {font:650 20px/1.25 var(--body);color:var(--adm-accent);margin:0}
+.rx-dialog .rx-card h2 {color:var(--adm-text)}
+.rx-brand {position:relative;border-bottom:1px solid var(--adm-border);padding-bottom:20px;margin-bottom:6px;font-size:13px;color:var(--adm-muted)}
+.rx-brand strong {display:block;color:var(--adm-gold);font-size:24px;line-height:1.2}
+.rx-brand svg {position:absolute;right:0;top:4px;color:var(--adm-gold)}
+.rx-pair,.rx-search,.rx-duration {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;min-width:0}
+.rx-search {grid-template-columns:minmax(0,1fr) auto;gap:8px;position:relative}
+.rx-search .adm-button {margin-top:24px}
+.rx-duration {grid-template-columns:minmax(70px,1fr) minmax(0,2fr);gap:6px}
+.rx-duration>span {grid-column:1/-1;font-size:13px}
+.rx-duration>.rx-select>.rx-field:first-child>label {opacity:0}
+.rx-field,.rx-select {display:grid;min-width:0;gap:6px;align-content:start}
+.rx-field>label {font:600 14px/18px var(--body);color:var(--adm-muted)}
+.rx-field :is(input,select,textarea) {box-sizing:border-box;min-width:0;width:100%;height:42px;border-radius:24px;background:var(--rx-sheet);border:1px solid var(--rx-line);color:var(--adm-text);font:400 16px/1.35 var(--body);padding:8px 15px}
+.rx-field select {padding-right:10px;cursor:pointer;text-overflow:ellipsis}
+.rx-field select:has(option[value=""]:checked),.rx-field input::placeholder,.rx-field textarea::placeholder {color:var(--adm-muted);opacity:.89}
+.rx-field textarea {height:auto;min-height:64px;border-radius:9px;resize:vertical}
+.rx-card .adm-button {border-radius:24px;font:600 14px var(--body)}
+.rx-card .adm-secondary {background:transparent;border-color:var(--rx-line)}
+.rx-field [aria-invalid=true],.rx-editor input[aria-invalid=true]{border-color:var(--adm-warning);box-shadow:0 0 0 1px var(--adm-warning)}
+.rx-error,.rx-field small {font-size:13px;color:var(--adm-warning);font-weight:600}
+.rx-hint {color:var(--adm-muted);margin:-6px 0 0;font-size:14px}
+.rx-check {display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+.rx-editor .rx-check input {width:20px;height:20px;flex-shrink:0;margin:0}
+.rx-pattern,.rx-actions {padding-top:12px;margin-top:6px;border-top:1px solid var(--adm-border)}
+.rx-pattern summary {font-size:16px;font-weight:600}
+.rx-pattern summary span {display:block;font-size:14px;font-weight:400;color:var(--adm-muted);padding-left:20px}
+.rx-actions {display:flex;gap:8px;padding-top:18px}
+.rx-actions .adm-primary {flex:1}
+.rx-search ul {position:absolute;inset:68px 0 auto;z-index:4;max-height:210px;overflow:auto;background:var(--adm-panel);border:1px solid var(--adm-border);border-radius:12px;box-shadow:var(--adm-shadow);margin:0;padding:5px;list-style:none}
+.rx-search li {padding:10px;cursor:pointer}
+.rx-search li:hover,.rx-search li[aria-selected=true] {background:var(--adm-subtle)}
+@supports (appearance:base-select){
+  .rx-field select,.rx-field select::picker(select) {appearance:base-select}
+  .rx-field select::picker(select) {background:var(--adm-panel);color:var(--adm-text);border:1px solid var(--rx-line);border-radius:12px;padding:4px;box-shadow:var(--adm-shadow)}
+  .rx-field select option {min-height:35px;padding:5px 12px;border-radius:8px;cursor:pointer}
+  .rx-field select option:is(:checked,:hover,:focus){background:var(--adm-subtle);color:var(--adm-accent)}
+  .rx-field select::picker-icon {color:var(--adm-muted);margin-inline-start:auto}
+}
+@container (max-width:430px){
+  .rx-card .rx-pair {grid-template-columns:minmax(0,1fr)}
+  .rx-field :is(input,select){padding-inline:10px}
+}
+.rx-editor .rx-required {display:none}
+.rx-editor [data-checked=true] :invalid + .rx-required {display:block;color:var(--adm-warning)}
+.rx-editor [data-checked=true] :invalid {border-color:var(--adm-warning)}
+.rx-editor .rx-pattern summary {position:relative;list-style:none;color:var(--adm-text);padding-left:25px}
+.rx-pattern summary::-webkit-details-marker {display:none}
+.rx-pattern summary svg {position:absolute;left:0;top:calc(50% - 8px);color:var(--adm-gold)}
+.rx-pattern summary span {padding-left:0}
+.rx-pattern summary::after,.rx-field select::picker-icon {content:"";display:block;width:8px;height:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:4px}
+.rx-pattern summary::after {position:absolute;right:0;top:40%}
+.rx-pattern[open] summary::after {transform:rotate(225deg)}
+@media (forced-colors:none){
+  .rx-editor .rx-check input {appearance:none;border:1px solid var(--rx-line);border-radius:50%;cursor:pointer;display:grid;place-items:center}
+  .rx-editor .rx-check input:checked {background:var(--adm-text);color:var(--rx-sheet)}
+  .rx-check input:checked::before {content:"";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+}

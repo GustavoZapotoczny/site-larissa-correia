@@ -1,152 +1,272 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { adminPost } from '@/lib/admin/client-session';
-import { drug,rxFields,rxKeys,type DocumentDetail,type Drug,type RxModel } from '@/lib/admin/documents';
-import { foldSearch } from '@/lib/admin/search';
-import { AdminButton,AdminField,AdminNotice } from './Primitives';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {adminPost} from '@/lib/admin/client-session';
+import {model,prescriptionContent,type DocumentDetail,type Drug,type LibraryDrug,type Prescription,type RxModel,type RxPreferences} from '@/lib/admin/documents';
+import {foldSearch} from '@/lib/admin/search';
+import {AdminButton,AdminNotice} from './Primitives';
+import {categories,errors,Field,focusInvalid,lineFrom,MedicationFields,serialize,type Line} from './PrescriptionFields';
 
 type Source=Extract<DocumentDetail['document'],{kind:'prescription'}>['content'];
-type Context={patient:string;professional:string;age:number|null;address:string|null;allergies:{answer:string;detail:string}|null};
+type Profile={office:string;cro:string;phone:string;version:number};
+type Context={patient:string;professional:string;profile:Profile|null;age:number|null;address:string|null;allergies:{answer:string;detail:string}|null};
 type Version={id:string;version:number;date:string;actor:string;model:RxModel};
-const blank=(category:Drug['category']):Drug=>({category,name:'',strength:'',presentation:'',instructions:'',route:'',duration:'',quantity:'',unit:'',dcb:'',guidance:''});
+type Options={index?:number;row?:Version};
+type Props={id?:string;editing?:boolean;initial?:Source;busy?:boolean;children?:ReactNode;submitLabel?:string;
+  submit?:(form:FormData,content:Prescription,preferences:RxPreferences)=>void|Promise<void>};
+type Category=Drug['category'];
 async function request<T>(data:{op:string},signal?:AbortSignal):Promise<T>{
   const res=await adminPost('/api/admin/documentos',{action:'rx',data},data.op==='save'?'write':'read',signal);
   const value=await res.json();
   if(!res.ok)throw Error(value.mensagem||'Não foi possível concluir a operação.');
   return value;
 }
-export function PrescriptionEditor({id,editing,initial}:{id?:string;editing?:boolean;initial?:Source}){
+
+function QuickMedication({row,close,save}:{row?:Version;close:()=>void;save:(model:RxModel)=>Promise<void>}){
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [item,setItem]=useState(()=>({...lineFrom(row?.model.medications[0]),favorite:row?.model.favorite??false}));
+  const [show,setShow]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  useEffect(()=>{const el=dialog.current!;el.showModal();return ()=>el.close();},[]);
+  return <dialog className="rx-dialog" aria-labelledby="rx-quick-title" ref={dialog} onCancel={event=>{event.preventDefault();if(!busy)close();}}>
+    <form className="rx-stack rx-card" autoComplete="off" noValidate onSubmit={async event=>{
+      event.preventDefault();
+      if(busy)return;
+      setShow(true);
+      const parsed=model.safeParse({name:item.name.trim().slice(0,100),category:item.category,medications:[serialize(item)],favorite:item.favorite,archived:false});
+      if(!parsed.success||Object.keys(errors(item,true)).length){focusInvalid(event.currentTarget);return;}
+      setBusy(true);setError('');
+      try{await save(parsed.data);}
+      catch(err){setError(err instanceof Error?err.message:'Gravação não confirmada. Tente novamente.');setBusy(false);}
+    }}>
+      <div className="rx-brand"><strong>ICON</strong>MANAGEMENT · BIBLIOTECA
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <g transform="rotate(45 16 16)"><rect x="10" y="1" width="12" height="30" rx="6"/><path d="M10 16H22"/></g>
+        </svg>
+      </div>
+      <h2 id="rx-quick-title">{row?'Editar medicamento':'Novo medicamento'}</h2>
+      <p className="rx-hint">Cadastre uma vez e reutilize nas próximas prescrições.</p>
+      <MedicationFields quick item={item} change={setItem} show={show}/>
+      {error&&<AdminNotice kind="error">{error}</AdminNotice>}
+      <div className="rx-actions">
+        <AdminButton disabled={busy} onClick={close}>Cancelar</AdminButton>
+        <AdminButton disabled={busy} tone="primary" type="submit">{busy?'Salvando…':row?'Atualizar medicamento':'Salvar medicamento'}</AdminButton>
+      </div>
+    </form>
+  </dialog>;
+}
+
+function phoneMask(phone:string){
+  const digits=phone.replace(/\D/g,'').slice(0,11);
+  if(digits.length<=2)return digits;
+  const split=digits.length===11?7:6;
+  return '('+digits.slice(0,2)+') '+digits.slice(2,split)+(digits.length>split?'-'+digits.slice(split):'');
+}
+
+export function PrescriptionEditor(props:Props){
+  const {id,editing,initial}=props;
   const prior=initial&&'category' in initial?initial:undefined;
-  const [category,setCategory]=useState<Drug['category']>(prior?.category??'simple');
-  const [items,setItems]=useState<Drug[]>(()=>initial?initial.medications.map(m=>({...blank(category),...m})):[blank(category)]);
+  const [category,setCategory]=useState<Category>(prior?.category??'simple');
+  const [items,setItems]=useState<Line[]>(()=>initial?initial.medications.map(m=>lineFrom({category,...m})):[lineFrom({category})]);
   const [context,setContext]=useState<Context>();
   const [versions,setVersions]=useState<Version[]>([]);
-  const [open,setOpen]=useState(false);
+  const [open,setOpen]=useState(!id);
   const [tab,setTab]=useState('Biblioteca');
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState<Version>();
   const [name,setName]=useState('');
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
-  const [review,setReview]=useState(0);
+  const [review,setReview]=useState(false);
+  const [quick,setQuick]=useState<Options>();
+  const [template,setTemplate]=useState(false);
+  const [show,setShow]=useState(false);
+  const [showItems,setShowItems]=useState(false);
+  const [validateName,setValidateName]=useState(false);
+  const [remember,setRemember]=useState(false);
+  const [facts,setFacts]=useState({age:'',sex:'',address:'',cro:'',office:'',phone:''});
   const pending=useRef<{body:string;id:string;key:string}|null>(null);
+  const root=useRef<HTMLFormElement>(null);
   useEffect(()=>{
     const abort=new AbortController();
-    if(!id){
-      request<Version[]>({op:'list'},abort.signal).then(rows=>{setVersions(rows);setOpen(true);}).catch(()=>{
-        if(!abort.signal.aborted)setMessage('Biblioteca indisponível.');
-      });
-      return ()=>abort.abort();
+    const fail=()=>{if(!abort.signal.aborted)setMessage('Dados indisponíveis. Reabra a seleção.');};
+    request<Version[]>({op:'list'},abort.signal).then(setVersions).catch(fail);
+    if(id){
+      const source={op:editing?'document':'appointment',id};
+      request<Context>(source,abort.signal).then(c=>{
+        if(abort.signal.aborted)return;
+        setContext(c);
+        setFacts({age:String(c.age??prior?.age??''),sex:prior?.sex??'',address:c.address??prior?.address??'',
+          office:prior?.office??c.profile?.office??'',phone:phoneMask(prior?.phone??c.profile?.phone??''),cro:prior?.cro??c.profile?.cro??''});
+      }).catch(fail);
     }
-    const source={op:editing?'document':'appointment',id};
-    request<Context>(source,abort.signal).then(setContext).catch(()=>{if(!abort.signal.aborted)setMessage('Atendimento indisponível. Reabra a seleção.');});
     return ()=>abort.abort();
-  },[editing,id]);
-  async function library(row?:Version,model?:RxModel){
+  },[editing,id,prior]);
+
+  async function persist(m:RxModel,row?:Version){
+    const body=JSON.stringify([row?.id,row?.version,m]);
+    if(pending.current?.body!==body)pending.current={body,id:row?.id??crypto.randomUUID(),key:crypto.randomUUID()};
+    const command={op:'save',key:pending.current.key,id:pending.current.id,version:row?.version??0,model:m};
+    const result=await request<Version[]>(command);
+    pending.current=null;
+    setVersions(result);
+    if(selected?.id===row?.id)setSelected(undefined);
+    setMessage('Versão salva na sua biblioteca.');
+  }
+  async function library(m:RxModel,row?:Version){
     if(busy)return;
-    setBusy(true);
-    setMessage('');
-    try{
-      if(model){
-        if(!model.name.trim()||!model.medications.every(m=>drug.safeParse(m).success&&m.category===model.category))throw Error('Confira o nome do modelo, a categoria e os campos dos itens.');
-        const body=JSON.stringify([row?.id,row?.version,model]);
-        if(pending.current?.body!==body)pending.current={body,id:row?.id??crypto.randomUUID(),key:crypto.randomUUID()};
-        const command={op:'save',key:pending.current.key,id:pending.current.id,version:row?.version??0,model};
-        const result=await request<Version[]>(command);
-        pending.current=null;
-        setVersions(result);
-        if(selected?.id===row?.id)setSelected(undefined);
-        setMessage('Versão salva na sua biblioteca.');
-      }else{
-        setVersions(await request<Version[]>({op:'list'}));
-        setOpen(true);
-      }
-    }catch(error){setMessage(error instanceof Error?error.message:'Biblioteca indisponível.');}
+    setBusy(true);setMessage('');
+    try{await persist(m,row);}
+    catch(error){setMessage(error instanceof Error?error.message:'Biblioteca indisponível.');}
     finally{setBusy(false);}
+  }
+  function replace(index:number,item:Line){
+    setItems(current=>current.map((x,j)=>index===j?item:x));
+    setReview(false);
+  }
+  function pick(index:number,d:LibraryDrug){
+    if(d.category==='controlled'){setMessage('Controle especial disponível apenas para cadastro.');return;}
+    if(items.length===1)setCategory(d.category);
+    replace(index,lineFrom(d));
+    setMessage('Medicamento selecionado. Confira os dados antes de salvar.');
   }
   function copy(row:Version,edit=false){
     const m=row.model;
+    if(m.category==='controlled')return;
     setCategory(m.category);
-    setItems(structuredClone(m.medications));
-    setName(m.name);
-    setSelected(edit?row:undefined);
-    setOpen(false);
-    setReview(v=>v+1);
-    setMessage('Itens copiados. Confira a categoria e revise cada campo.');
+    setItems(m.medications.map(d=>lineFrom(d)));
+    setName(m.name);setTemplate(true);
+    setSelected(edit?row:undefined);setOpen(false);setReview(false);setShowItems(false);setValidateName(false);
+    setMessage('Itens copiados. O original só muda com atualização explícita.');
   }
-  const rows=versions.filter((v,i)=>tab==='Histórico'||(!v.model.archived&&versions.findIndex(r=>r.id===v.id)===i&&(tab!=='Favoritos'||v.model.favorite)))
+  const active=versions.filter((v,i)=>!v.model.archived&&versions.findIndex(r=>r.id===v.id)===i);
+  const drugs=active.filter(r=>r.model.medications.length===1&&r.model.category!=='controlled')
+    .sort((a,b)=>Number(b.model.favorite)-Number(a.model.favorite)).map(r=>r.model.medications[0]);
+  const rows=(tab==='Histórico'?versions:active).filter(r=>tab!=='Favoritos'||r.model.favorite)
     .filter(({model:m})=>foldSearch([m.name,...m.medications.flatMap(d=>[d.name,d.dcb])].join(' ')).includes(foldSearch(query)));
-  const model={name,category,medications:items.map(item=>drug.safeParse(item).data??item),favorite:selected?.model.favorite??false,archived:false};
   const allergy=context?.allergies;
+  const medications=items.map(serialize);
+  const issues=items.some(item=>Object.keys(errors(item,false,category)).length);
+  const phone=facts.phone.replace(/\D/g,'');
+  const invalid={
+    age:/^(0|[1-9]\d?|1[01]\d|120)$/.test(facts.age)?'':'Informe a idade de 0 a 120 anos.',
+    sex:!facts.sex||category==='antimicrobial'&&facts.sex==='NI'?'Informe o sexo para esta receita.':'',
+    address:facts.address.trim().length>300?'Limite o endereço a 300 caracteres.':facts.address.trim().length<5?'Informe o endereço residencial completo.':'',
+    office:facts.office.trim().length<5?'Informe o endereço profissional completo.':'',
+    cro:/^[A-Z]{2}-[1-9]\d{0,7}$/.test(facts.cro)?'':'Use a UF seguida do número do CRO.',
+    phone:phone.length<10?'Informe o DDD e o telefone com 10 ou 11 dígitos.':'',
+  };
+  function field(key:keyof typeof facts,label:string,placeholder:string){
+    return <Field label={label} placeholder={placeholder} value={facts[key]} numeric={key==='age'?'age':false}
+      limit={300} choices={key==='sex'?{F:'Feminino',M:'Masculino',...(category==='simple'?{NI:'Não informado'}:{})}:undefined}
+      error={show?invalid[key]:undefined} change={v=>{
+        if(key==='phone')v=phoneMask(v);
+        if(key==='cro')v=v.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^([A-Z]{2})(.+)$/,'$1-$2');
+        setFacts({...facts,[key]:v});setReview(false);
+      }}/>;
+  }
+  function saveModel(update?:Version){
+    setShowItems(true);setValidateName(true);
+    const parsed=model.safeParse({name,category,medications,favorite:update?.model.favorite??false,archived:false});
+    if(issues||!parsed.success){focusInvalid(root.current!);return;}
+    void library(parsed.data,update);
+  }
   if(id&&!context)return <AdminNotice>{message||'Conferindo atendimento…'}</AdminNotice>;
-  return <div className="rx-editor" onChange={()=>setReview(v=>v+1)}>
-    <div className="rx-row"><h2>{id?'Prescrição odontológica':'Biblioteca pessoal'}</h2><AdminButton disabled={busy} aria-expanded={open}
-      onClick={()=>open?setOpen(false):void library()}>Meus modelos</AdminButton></div>
+  return <div className="rx-editor">
+    <div className="rx-row"><h2>{id?'Dados da prescrição':'Biblioteca pessoal'}</h2>
+      <div className="adm-auth-actions">
+        {!id&&<><AdminButton tone="primary" onClick={()=>setQuick({})}>Novo medicamento</AdminButton>
+          <AdminButton onClick={()=>{setItems([lineFrom({category}),lineFrom({category})]);setTemplate(true);setSelected(undefined);setName('');setOpen(false);setShowItems(false);setValidateName(false);}}>Novo modelo</AdminButton></>}
+        <AdminButton disabled={busy} aria-expanded={open} onClick={()=>setOpen(!open)}>Meus modelos</AdminButton>
+      </div>
+    </div>
     {context&&<div className="rx-banner"><strong>{context.patient}</strong>
       <span role="status">Alergias · {allergy?.answer==='sim'?'Registradas':allergy?.answer==='nao'?'Ausência informada':allergy?.answer==='nao-aplicavel'?'Não aplicável':'Não informadas'} {allergy?.detail}</span>
       <small>Confira a anamnese. Não há verificação automática de interações.</small></div>}
+    {message&&<p role="status" className="rx-banner">{message}</p>}
     {open&&<section className="adm-card rx-editor">
       <h2>Medicamentos e modelos personalizados</h2>
       <div className="adm-auth-actions">{['Biblioteca','Favoritos','Histórico'].map(t=><AdminButton key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</AdminButton>)}</div>
-      <AdminField label="Pesquisar na biblioteca"><input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></AdminField>
+      <Field label="Pesquisar na biblioteca" placeholder="Nome ou princípio ativo" value={query} change={setQuery}/>
       <div className="rx-columns">{['Medicamentos individuais','Modelos de prescrição'].map((title,index)=>{
         const list=rows.filter(r=>Number(r.model.medications.length>1)===index);
         return <section key={title}><h3>{title}</h3>{!list.length&&<p>Nenhum item encontrado.</p>}
         {list.map(r=><article key={r.id+r.version} className="rx-entry">
-          <strong>{r.model.favorite?'★ ':''}{r.model.name}</strong> · v{r.version} · {new Date(r.date).toLocaleString('pt-BR')} · Você {r.model.archived?'· Arquivado':''}
-          <p>{r.model.medications.map(m=>m.dcb+' · '+m.strength).join(', ')}</p>
+          <p><strong>{r.model.favorite?'★ ':''}{r.model.name}</strong> · v{r.version} · {new Date(r.date).toLocaleString('pt-BR')} · Você {r.model.archived?'· Arquivado':''}</p>
+          <p>{categories[r.model.category]} · {r.model.medications.map(m=>m.dcb+' · '+m.strength).join(', ')}</p>
           <div className="adm-auth-actions">
-            <AdminButton onClick={()=>copy(r)}>Usar no rascunho</AdminButton>
+            {r.model.category!=='controlled'&&(id||index===1)&&<AdminButton onClick={()=>copy(r)}>Usar no rascunho</AdminButton>}
             {tab!=='Histórico'&&<>
-              <AdminButton onClick={()=>copy(r,true)}>Editar</AdminButton>
-              <AdminButton disabled={busy} onClick={()=>void library(undefined,{...r.model,name:('Cópia · '+r.model.name).slice(0,100)})}>Duplicar</AdminButton>
-              <AdminButton disabled={busy} aria-pressed={r.model.favorite} onClick={()=>void library(r,{...r.model,favorite:!r.model.favorite})}>Favorito</AdminButton>
-              <AdminButton disabled={busy} onClick={()=>void library(r,{...r.model,archived:true})}>Arquivar</AdminButton>
+              <AdminButton onClick={()=>index?copy(r,true):setQuick({row:r})}>Editar</AdminButton>
+              <AdminButton disabled={busy} onClick={()=>void library({...r.model,name:('Cópia · '+r.model.name).slice(0,100)})}>Duplicar</AdminButton>
+              <AdminButton disabled={busy} aria-pressed={r.model.favorite} onClick={()=>void library({...r.model,favorite:!r.model.favorite},r)}>Favorito</AdminButton>
+              <AdminButton disabled={busy} onClick={()=>void library({...r.model,archived:true},r)}>Arquivar</AdminButton>
             </>}
           </div>
         </article>)}</section>;
-      })}</div><p>Usar ou editar substitui os itens do rascunho. O modelo original só muda ao atualizar.</p>
+      })}</div><p>Usar um modelo substitui os itens do rascunho. O original só muda ao atualizar.</p>
     </section>}
-    {message&&<AdminNotice>{message}</AdminNotice>}
-    <fieldset className="rx-row"><legend>Tipo de receituário</legend>
-      {(['simple','antimicrobial'] as const).map(c=><label key={c}><input type="radio" name="category" value={c} checked={category===c}
-        onChange={()=>setCategory(c)}/> {c==='simple'?'Receita simples':'Antimicrobianos · duas vias'}</label>)}
-      <label><input type="radio" disabled/> Controle especial indisponível</label>
-    </fieldset>
-    {context&&<div className="rx-columns">
-      <section><h3>Dados do paciente</h3>
-        <AdminField label="Endereço residencial"><input required minLength={5} maxLength={300} name="address" defaultValue={context.address??prior?.address}/></AdminField>
-        <div className="rx-columns"><AdminField label="Idade (anos)"><input required type="number" min={0} max={120} name="age" defaultValue={context.age??prior?.age}/></AdminField>
-        <AdminField label="Sexo"><select name="sex" required defaultValue={prior?.sex??''}><option value="">Selecione</option><option value="F">Feminino</option><option value="M">Masculino</option>{category==='simple'&&<option value="NI">Não informado</option>}</select></AdminField></div>
-      </section>
-      <section><h3>Prescritor · {context.professional}</h3>
-        <AdminField label="Endereço profissional completo"><input required minLength={5} maxLength={300} name="office" defaultValue={prior?.office}/></AdminField>
-        <div className="rx-columns"><AdminField label="CRO (UF-número)"><input required pattern="[A-Z]{2}[-][1-9][0-9]{0,7}" name="cro" defaultValue={prior?.cro}/></AdminField>
-        <AdminField label="Telefone com DDD"><input required inputMode="tel" pattern="[0-9]{10,11}" name="phone" defaultValue={prior?.phone}/></AdminField></div>
-      </section>
-    </div>}
-    <input type="hidden" name="medications" value={JSON.stringify(items)}/>
-    <h3>{id?'Medicamentos prescritos':'Itens do modelo'}</h3>
-    {items.some(m=>m.category!==category)&&<AdminNotice kind="error">Categoria incompatível. Confira os itens antes de salvar.</AdminNotice>}
-    {items.map((m,i)=><section className="rx-entry" key={i}>
-      <div className="rx-row"><strong>Item {i+1}</strong>
-        <AdminButton disabled={items.length===16} onClick={()=>{setItems([...items,{...m}]);setReview(review+1);}}>Duplicar item</AdminButton>
-        <AdminButton disabled={items.length===1} onClick={()=>{setItems(items.filter((_,j)=>i!==j));setReview(review+1);}}>Remover</AdminButton></div>
-      <div className="rx-grid">{rxKeys.map(k=><AdminField key={k} label={rxFields[k]}><input value={m[k]} required={k!=='guidance'} maxLength={400}
-        pattern={k==='quantity'?'[1-9][0-9]{0,5}':undefined} onChange={e=>setItems(items.map((x,j)=>i===j?{...x,[k]:e.target.value}:x))}/></AdminField>)}
-        <AdminField label="Categoria confirmada"><select required value={m.category} onChange={e=>setItems(items.map((x,j)=>i===j?{...x,category:e.target.value as Drug['category']}:x))}>
-          <option value="simple">Simples</option><option value="antimicrobial">Antimicrobiano</option></select></AdminField>
+    {quick&&<QuickMedication row={quick.row} close={()=>setQuick(undefined)} save={async m=>{
+      await persist(m,quick.row);
+      if(quick.index!==undefined)pick(quick.index,m.medications[0]);
+      setQuick(undefined);
+    }}/>}
+    {(id||template)&&<form className="rx-editor" ref={root} autoComplete="off" noValidate onSubmit={event=>{
+      event.preventDefault();
+      if(!id||!props.submit||props.busy)return;
+      const form=new FormData(event.currentTarget);
+      setShow(true);setShowItems(true);setValidateName(false);
+      const parsed=prescriptionContent.safeParse({...facts,phone,category,medications,reviewed:review,notes:form.get('notes')});
+      if(issues||!parsed.success||!event.currentTarget.checkValidity()){focusInvalid(event.currentTarget);return;}
+      void props.submit(form,parsed.data,{items:items.map(m=>m.favorite?'favorite':m.save?'save':'skip'),
+        ...(remember?{profileVersion:context?.profile?.version??0}:{})});
+    }}>
+      <div className="rx-stack" data-checked={show}>{props.children}</div>
+      {context&&<div className="rx-columns">
+        <section><h3>Dados do paciente</h3>
+          {field('address','Endereço residencial','Rua, número, bairro, cidade e UF')}
+          <div className="rx-pair">{field('age','Idade (anos)','Anos')}{field('sex','Sexo','Selecione')}</div>
+        </section>
+        <section><h3>Prescritor · {context.professional}</h3>
+          {field('office','Endereço profissional completo','Rua, número, bairro, cidade e UF')}
+          <div className="rx-pair">{field('cro','CRO (UF-número)','UF-00000')}{field('phone','Telefone com DDD','(00) 00000-0000')}</div>
+          <label className="rx-check"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/>Salvar dados profissionais para as próximas prescrições</label>
+          <small>O CRO informado não comprova habilitação.</small>
+        </section>
+      </div>}
+      <fieldset className="rx-row"><legend>Tipo de receituário</legend>
+        {(['simple','antimicrobial'] as const).map(c=><label key={c}><input type="radio" name="category" checked={category===c} onChange={()=>{
+          setCategory(c);setReview(false);
+          setItems(items.map(m=>!m.name&&!m.dcb?{...m,category:c}:m));
+        }}/> {categories[c]}</label>)}
+        <label><input type="radio" disabled/> Controle especial indisponível</label>
+      </fieldset>
+      <div className="rx-cards">{items.map((item,i)=><section className="rx-card rx-stack" key={i}>
+        <h2>Prescrição odontológica{items.length>1?' · '+(i+1):''}</h2>
+        <MedicationFields draft={!!id} item={item} category={category} change={m=>replace(i,m)} show={showItems} drugs={drugs}
+          create={()=>setQuick({index:i})} pick={d=>pick(i,d)}/>
+        {item.category!==category&&<Field label="Conferir classificação do item" choices={{simple:categories.simple,antimicrobial:categories.antimicrobial}}
+          value={item.category} error={showItems?errors(item,false,category).category:undefined} change={v=>replace(i,{...item,category:v as Category})}/>}
+        {items.length>1&&<AdminButton onClick={()=>{setItems(items.filter((_,j)=>j!==i));setReview(false);}}>Remover item {i+1}</AdminButton>}
+      </section>)}</div>
+      <div className="adm-auth-actions">
+        <AdminButton disabled={items.length>=16} onClick={()=>{setItems([...items,lineFrom({category})]);setReview(false);}}>Adicionar medicamento</AdminButton>
+        {id&&<AdminButton onClick={()=>{setItems([...items,{...items[items.length-1]}]);setReview(false);}} disabled={items.length>=16}>Duplicar último item</AdminButton>}
       </div>
-    </section>)}
-    <AdminButton disabled={items.length===16} onClick={()=>{setItems([...items,blank(category)]);setReview(review+1);}}>Adicionar medicamento</AdminButton>
-    <details open={!id||!!selected}><summary>Salvar na biblioteca</summary>
-      <p>Use apenas dados genéricos nos itens e no nome do modelo. Não inclua informações do paciente.</p>
-      <AdminField label="Nome do modelo ou medicamento"><input maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></AdminField>
-      <AdminButton disabled={busy} onClick={()=>void library(undefined,model)}>Salvar como novo</AdminButton>
-      {selected&&<AdminButton disabled={busy} onClick={()=>void library(selected,model)}>Atualizar modelo v{selected.version}</AdminButton>}
-    </details>
-    <p className="rx-banner">FICTÍCIO — SEM VALIDADE · Apenas impressão de teste. Receitas eletrônicas, notificações e outras retenções indisponíveis.</p>
-    {id&&<label onChange={e=>e.stopPropagation()}><input key={review} required type="checkbox" name="reviewed"/> Revisei a identificação, a categoria de cada item, as alergias, as instruções e o escopo odontológico para este teste.</label>}
+      <details open={!id||!!selected}><summary>Salvar na biblioteca</summary>
+        <p>Não inclua dados de paciente no modelo. A gravação da receita não atualiza o original.</p>
+        <Field label="Nome do modelo ou medicamento" value={name} change={setName} limit={100} error={validateName&&!name.trim()?'Informe o nome do modelo.':undefined}/>
+        <AdminButton disabled={busy} onClick={()=>saveModel()}>Salvar como novo</AdminButton>
+        {selected&&<AdminButton disabled={busy} onClick={()=>saveModel(selected)}>Atualizar modelo v{selected.version}</AdminButton>}
+      </details>
+      {id&&<>
+        <label className="adm-field"><span>Orientações complementares (opcional)</span><textarea name="notes" maxLength={2000} defaultValue={initial?.notes} onChange={()=>setReview(false)}/></label>
+        <p className="rx-banner">FICTÍCIO — SEM VALIDADE · Apenas impressão de teste. Receitas eletrônicas e outras retenções indisponíveis.</p>
+        <label className="rx-check"><input type="checkbox" checked={review} aria-invalid={show&&!review} onChange={e=>setReview(e.target.checked)}/>Revisei a identificação, a categoria de cada item, as alergias, as instruções e o escopo odontológico para este teste.</label>
+        {show&&!review&&<small className="rx-error">Confirme a revisão profissional.</small>}
+        <AdminButton type="submit" tone="primary" disabled={props.busy||busy}>{props.submitLabel}</AdminButton>
+      </>}
+    </form>}
   </div>;
 }

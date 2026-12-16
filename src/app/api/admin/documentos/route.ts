@@ -39,12 +39,18 @@ export async function POST(request:Request) {
   if (!(operation==='finalize' ? scope.finalize : operation==='cancel' ? scope.cancel : scope.write)) {
     return adminError(403,'Operação não autorizada.');
   }
-  const {data,error} = await db.rpc('admin_document_write',{p_key:input.key,p_data:input.command});
+  const draft='preferences' in input.command && input.command.preferences;
+  if(draft&&(!scope.clinical||!('content' in input.command)||!('medications' in input.command.content)))
+    return adminError(403,'Operação não autorizada.');
+  const {data,error} = draft
+    ? await db.rpc('admin_rx',{p_data:{op:'draft',key:input.key,command:input.command}})
+    : await db.rpc('admin_document_write',{p_key:input.key,p_data:input.command});
   if (!error && data) return adminJson({id:data});
   switch (error?.code) {
     case '42501': return adminError(403,'Operação não autorizada.');
     case 'BK009': return adminError(404,'Documento, atendimento ou prontuário indisponível no seu escopo.');
-    case 'BK004': case 'BK010': return adminError(409,'Os dados mudaram. Atualize a página. Revise o rascunho para incorporar eventuais correções de horários.');
+    case 'BK010': if(draft)return adminError(409,'O documento ou os dados profissionais mudaram. Reabra a ficha antes de salvar.');
+    case 'BK004': return adminError(409,'Os dados mudaram. Atualize a página. Revise o rascunho para incorporar eventuais correções de horários.');
     case 'BK008': return adminError(422,'Os horários efetivos da jornada estão incompletos ou indisponíveis.');
     case 'BK022': return adminError(422,'O documento está protegido. Abra o histórico para verificar a situação.');
     case 'BK005': return adminError(422,'Confira os campos e os vínculos do documento.');

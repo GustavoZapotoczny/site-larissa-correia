@@ -8,7 +8,8 @@ import { privateEditionGrants } from '../../src/lib/admin/private-grants.mjs';
 const container = 'icon-v25102-postgres';
 const baseline = process.argv.includes('--baseline');
 const installerCompatibility = process.argv.includes('--installer-compatibility');
-const rx=process.argv.includes("--v25-11-1");
+const quick=process.argv.includes('--v25-11-2');
+const rx=quick||process.argv.includes("--v25-11-1");
 const easy = rx || installerCompatibility || process.argv.includes('--v25-11');
 const weekends = easy || process.argv.includes('--v25-10-5');
 const integrated = weekends || process.argv.includes('--v25-10-4');
@@ -205,6 +206,14 @@ function run() {
     const save={op:'save',id:randomUUID(),key:randomUUID(),version:0,model};
     const invoke=(cmd)=>read('admin_rx',json(cmd));
     const result=invoke(save);
+    if(quick){
+      const upgrade=readFileSync('supabase/private/20261216000200_icon_rx_easy.sql','utf8');
+      sql(upgrade.replace(')<>38',')<>39'),'P0001');
+      assert.equal(sql("select to_regclass('booking.rx_profiles') is null"),'t');
+      assert.match(sql(upgrade),/instalada\|38\|t/);
+      assert.deepEqual(invoke({op:'list'}),result);
+      sql(token()+'select * from booking.rx_profiles','42501');
+    }
     assert.equal(result.length,1);
     assert.deepEqual(invoke(save),result);
     sql(call('admin_rx',json({...save,key:randomUUID()})),'BK010');
@@ -241,6 +250,36 @@ function run() {
     assert.ok(archived[0].model.archived);
     assert.equal(archived[1].model.archived,false);
     sql(call('admin_rx',json({...second,model:{...model,patient:'proibido'}})),'BK005');
+    if(quick){
+      const minimal={...drug,quantity:'',unit:'',duration:'',instructions:'',route:''};
+      const put=(item)=>({...save,key:randomUUID(),id:randomUUID(),model:{...model,category:item.category,medications:[item]}});
+      assert.equal(invoke(put(minimal))[0].model.medications[0].duration,'');
+      sql(call('admin_rx',json(put({...minimal,dcb:''}))),'BK005');
+      const controlled={...minimal,category:'controlled',name:'Exemplo restrito'};
+      assert.equal(invoke(put(controlled))[0].model.category,'controlled');
+      const complete={...prescription,category:'simple',medications:[{...drug,category:'simple'}]};
+      const draft={op:'draft',key:randomUUID(),command:{op:'create',kind:'prescription',record,appointment,content:complete,
+        preferences:{profileVersion:0,items:['favorite']}}};
+      for(const item of [minimal,{...drug,category:'controlled'}]){
+        sql(call('admin_rx',json({...draft,command:{...draft.command,content:{...complete,category:item.category,medications:[item]}}})),'BK005');
+      }
+      sql(call('admin_rx',json(draft),dentist),'42501');
+      sql(call('admin_rx',json(draft),owner,{aal:'aal1'}),'42501');
+      const count=invoke({op:'list'}).length;
+      const saved=invoke(draft);
+      assert.equal(invoke(draft),saved);
+      assert.equal(invoke({op:'list'}).length,count+1);
+      const settings=invoke({op:'appointment',id:appointment}).profile;
+      assert.equal(settings.version,1);
+      assert.equal(settings.cro,complete.cro);
+      const docs=()=>sql('select count(*) from booking.clinical_documents');
+      const before=docs();
+      sql(call('admin_rx',json({...draft,key:randomUUID()})),'BK010');
+      assert.equal(docs(),before);
+      write('admin_document_write',{op:'finalize',id:saved,version:1});
+      assert.equal(read('admin_document_read',q(saved)).current,'final');
+      console.log('OK 38, legado, cadastro mínimo, controle bloqueado, RLS, configurações, revisão, repetição e rollback.');
+    }
     console.log('OK 37, rollback, biblioteca, versões, escopo, AAL2, conflito e categoria.');
   }
   const cases=[

@@ -38,7 +38,23 @@ export const prescriptionContent=collection.extend({
   cro:z.string().regex(/^[A-Z]{2}-[1-9][0-9]{0,7}$/),phone:z.string().regex(/^[0-9]{10,11}$/),
   notes:z.string().trim().max(2000),reviewed:z.literal(true),
 }).refine(v=>v.medications.every(m=>m.category===v.category)&&(v.category==='simple'||v.sex!=='NI'));
-const model=collection.extend({name:z.string().trim().min(1).max(100),favorite:z.boolean(),archived:z.boolean()});
+const libraryCategory=z.enum(['simple','antimicrobial','controlled']);
+const optionalPattern=z.string().trim().max(400);
+export const libraryDrug=drug.extend({
+  category:libraryCategory,quantity:z.string().regex(/^([1-9][0-9]{0,5})?$/),unit:optionalPattern,
+  duration:optionalPattern,instructions:optionalPattern,route:optionalPattern,
+});
+export const model=z.strictObject({
+  category:libraryCategory,name:z.string().trim().min(1).max(100),favorite:z.boolean(),archived:z.boolean(),
+  medications:z.array(libraryDrug).min(1).max(16)
+}).refine(m=>m.medications.every(item=>item.category===m.category)&&
+  (m.medications.length===1||collection.safeParse({category:m.category,medications:m.medications}).success));
+export type LibraryDrug=z.infer<typeof libraryDrug>;
+const preferences=z.strictObject({
+  profileVersion:z.number().int().nonnegative().optional(),
+  items:z.array(z.enum(['skip','save','favorite'])).min(1).max(16),
+}).optional();
+export type RxPreferences=z.infer<typeof preferences>;
 export type RxModel=z.infer<typeof model>;
 export type Drug=z.infer<typeof drug>;
 export type Prescription=z.infer<typeof prescriptionContent>;
@@ -47,11 +63,11 @@ const attendanceContent = z.object({}).strict();
 const content = z.union([prescriptionContent,certificateContent,attendanceContent]);
 const idVersion = { id:clinicalId, version:documentVersion };
 const write = z.discriminatedUnion('op', [
-  z.object({op:z.literal('create'),kind:documentKind,appointment:clinicalId,record:clinicalId.nullable(),content}).strict(),
-  z.object({op:z.literal('revise'),...idVersion,content}).strict(),
+  z.object({op:z.literal('create'),kind:documentKind,appointment:clinicalId,record:clinicalId.nullable(),content,preferences}).strict(),
+  z.object({op:z.literal('revise'),...idVersion,content,preferences}).strict(),
   z.object({op:z.literal('finalize'),...idVersion}).strict(),
   z.object({op:z.literal('cancel'),...idVersion,reason:z.string().trim().min(1).max(500)}).strict(),
-  z.object({op:z.literal('replace'),...idVersion,reason:z.string().trim().min(1).max(500),content}).strict(),
+  z.object({op:z.literal('replace'),...idVersion,reason:z.string().trim().min(1).max(500),content,preferences}).strict(),
 ]);
 export const documentFilters = z.object({
   patient:z.string().trim().max(100), professional:z.string().trim().max(100), kind:z.union([documentKind,z.literal('')]),

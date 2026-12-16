@@ -1,6 +1,6 @@
 # ICON Management — estado do projeto
 
-**V25.11.1 · ICON Prescrição & Easy Experience.** 36 migrations confirmadas pelo proprietário. Instalador 37 validado em banco descartável. Homologação remota, revisão normativa e aceite humano pendentes. Somente testes fictícios. Produção bloqueada. [Relatório](docs/V25-11-1-RELATORIO.md)
+**V25.11.2 · ICON Prescrição | Easy Experience.** Cadastro rápido, padrões opcionais, busca por nome e DCB, rascunho com múltiplos itens e identificação profissional reutilizável. Base V25.11.1 preservada em `snapshot/v25-11-1-pre-v25-11-2` (`8a3e68f`). Proprietário confirmou 37 migrations. Instalador 38 aprovado em PostgreSQL descartável. Aguardam autorização de instalação remota, reteste no Preview, aceite visual e revisão normativa. Somente dados fictícios. Produção e agendamento público bloqueados. [Relatório](docs/V25-11-2-RELATORIO.md) · [Entrega anterior](docs/V25-11-1-RELATORIO.md)
 
 **Revisão dos instaladores 35 e 36.** A homologação reportou rollback com 34 migrations após a recusa da definição de `booking.agenda_slot`. Os instaladores revisados passaram em sequência em PostgreSQL descartável, com o trecho fornecido e variações de formatação. Instalação remota aguarda autorização. [Migration 35](docs/V25-10-5-RELATORIO.md) · [Migration 36](docs/V25-11-RELATORIO.md)
 

@@ -1,6 +1,6 @@
 # V25 — Estado da Total Assurance
 
-**V25.11.1 · ICON Prescrição & Easy Experience.** 36 migrations confirmadas pelo proprietário. Instalador 37 validado em banco descartável. Homologação remota, revisão normativa e aceite humano pendentes. Somente testes fictícios. Produção bloqueada. [Relatório](docs/V25-11-1-RELATORIO.md)
+**V25.11.2 · ICON Prescrição | Easy Experience.** Cadastro rápido, padrões opcionais, busca por nome e DCB, rascunho com múltiplos itens e identificação profissional reutilizável. Base V25.11.1 preservada em `snapshot/v25-11-1-pre-v25-11-2` (`8a3e68f`). Proprietário confirmou 37 migrations. Instalador 38 aprovado em PostgreSQL descartável. Aguardam autorização de instalação remota, reteste no Preview, aceite visual e revisão normativa. Somente dados fictícios. Produção e agendamento público bloqueados. [Relatório](docs/V25-11-2-RELATORIO.md) · [Entrega anterior](docs/V25-11-1-RELATORIO.md)
 
 Histórico **V25.11 — Easy Experience**. A regressão integrada local aprovou o instalador privado 36 e os fluxos de Agenda e jornada. A homologação visual, a instalação no destino e o reteste no Preview seguem pendentes. [Entrega V25.11](docs/V25-11-RELATORIO.md)
 
