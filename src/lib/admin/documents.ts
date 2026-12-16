@@ -24,9 +24,24 @@ const medication = z.object({
   name:medicationText, strength:medicationText, presentation:medicationText, instructions:medicationText,
   route:medicationText, duration:medicationText, quantity:medicationText,
 }).strict();
-export const prescriptionContent = z.object({
+const legacyPrescription = z.object({
   medications:z.array(medication).min(1).max(16), notes:z.string().trim().max(2000),
 }).strict();
+const category=z.enum(['simple','antimicrobial']);
+export const rxFields={name:'Medicamento',dcb:'DCB',strength:'Concentração',presentation:'Forma farmacêutica',quantity:'Quantidade',unit:'Unidade',route:'Via',duration:'Duração',instructions:'Posologia',guidance:'Instruções adicionais (opcional)'};
+export const rxKeys=Object.keys(rxFields) as (keyof typeof rxFields)[];
+export const drug=medication.extend({category,dcb:medicationText,unit:medicationText,quantity:z.string().regex(/^[1-9][0-9]{0,5}$/),guidance:z.string().trim().max(400)});
+const collection=z.strictObject({category,medications:z.array(drug).min(1).max(16)});
+export const prescriptionContent=collection.extend({
+  address:z.string().trim().min(5).max(300),office:z.string().trim().min(5).max(300),
+  age:z.string().regex(/^(0|[1-9][0-9]?|1[01][0-9]|120)$/),sex:z.enum(['F','M','NI']),
+  cro:z.string().regex(/^[A-Z]{2}-[1-9][0-9]{0,7}$/),phone:z.string().regex(/^[0-9]{10,11}$/),
+  notes:z.string().trim().max(2000),reviewed:z.literal(true),
+}).refine(v=>v.medications.every(m=>m.category===v.category)&&(v.category==='simple'||v.sex!=='NI'));
+const model=collection.extend({name:z.string().trim().min(1).max(100),favorite:z.boolean(),archived:z.boolean()});
+export type RxModel=z.infer<typeof model>;
+export type Drug=z.infer<typeof drug>;
+export type Prescription=z.infer<typeof prescriptionContent>;
 export const certificateContent = z.object({ leave:z.string().trim().min(1).max(300), notes:z.string().trim().max(2000) }).strict();
 const attendanceContent = z.object({}).strict();
 const content = z.union([prescriptionContent,certificateContent,attendanceContent]);
@@ -43,6 +58,11 @@ export const documentFilters = z.object({
   state:z.union([documentState,z.literal('')]), date:z.union([z.iso.date(),z.literal('')]), page:z.number().int().min(0).max(100),
 }).strict();
 export const documentRequest = z.discriminatedUnion('action',[
+  z.strictObject({action:z.literal('rx'),data:z.union([
+    z.strictObject({op:z.literal('list')}),
+    z.strictObject({op:z.enum(['appointment','document']),id:clinicalId}),
+    z.strictObject({op:z.literal('save'),id:clinicalId,key:clinicalId,version:z.number().int().nonnegative(),model})
+  ])}),
   z.object({action:z.literal('list'),filters:documentFilters}).strict(),
   z.object({action:z.literal('encounters'),kind:documentKind,query:z.string().trim().max(100),lineage:clinicalId.optional()}).strict(),
   z.object({action:z.literal('write'),key:clinicalId,command:write}).strict(),
@@ -53,7 +73,7 @@ const snapshot = z.object({
 const facts = z.object({patient:z.string(),professional:z.string(),visitDate:z.iso.date()});
 export const documentDetail = z.object({
   document:z.discriminatedUnion('kind',[
-    snapshot.extend({kind:z.literal('prescription'),facts,content:prescriptionContent}),
+    snapshot.extend({kind:z.literal('prescription'),facts,content:z.union([prescriptionContent,legacyPrescription])}),
     snapshot.extend({kind:z.literal('certificate'),facts,content:certificateContent}),
     snapshot.extend({kind:z.literal('attendance'),facts:facts.extend({arrival:z.string(),departure:z.string(),seconds:z.number().int().nonnegative()}),content:attendanceContent}),
   ]),
@@ -102,6 +122,14 @@ export function documentSections(doc:DocumentDetail['document']) {
       return [{title:'Identificação e afastamento',fields:[...base,['Período determinado pelo profissional',doc.content.leave],
         ...(doc.content.notes ? [['Observações autorizadas',doc.content.notes]] : [])]}];
     case 'prescription':
+      if('category' in doc.content){
+        const c=doc.content;
+        return [{title:c.category==='simple'?'Receita simples':'Receita de antimicrobiano',fields:[
+          ...base.slice(0,2),['Endereço residencial',c.address],['Idade e sexo',c.age+' anos · '+(c.sex==='NI'?'Não informado':c.sex)],
+          ['CRO/UF informado para teste',c.cro],['Endereço profissional',c.office],['Telefone',c.phone],...base.slice(3)
+        ]},...c.medications.map((m,i)=>({title:'Medicamento '+(i+1),fields:rxKeys.filter(k=>m[k]).map(k=>[rxFields[k],m[k]])})),
+        ...(c.notes?[{title:'Orientações',fields:[['Complemento',c.notes]]}]:[])];
+      }
       return [{title:'Identificação',fields:base},
         ...doc.content.medications.map((item,index) => ({
           title:'Medicamento ' + (index + 1),

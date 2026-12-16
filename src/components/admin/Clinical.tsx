@@ -14,7 +14,7 @@ import { ClinicalOdontogram } from './ClinicalOdontogram';
 
 const endpoint = '/api/admin/clinico';
 
-export function ClinicalDirectory({ patients }: { patients: ClinicalPatient[] | null }) {
+export function ClinicalDirectory({ patients, teeth }: { teeth?:boolean; patients: ClinicalPatient[] | null }) {
   const [rows, setRows] = useState(patients ?? []);
   const [error, setError] = useState(patients === null);
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export function ClinicalDirectory({ patients }: { patients: ClinicalPatient[] | 
   }
 
   return <div className="adm-ops adm-clinical">
-    <AdminTitle title="Prontuários" category="ICON · Área clínica"
+    <AdminTitle title={teeth?'Odontograma · Selecione o paciente':'Prontuários'} category="ICON · Área clínica"
       description="Acesse os pacientes vinculados aos seus atendimentos confirmados ou concluídos."/>
     <form className="adm-card adm-ops-filters" onSubmit={search}>
       <AdminField label="Buscar pelo nome"><input name="query" type="search" maxLength={100} autoComplete="off"/></AdminField>
@@ -46,8 +46,8 @@ export function ClinicalDirectory({ patients }: { patients: ClinicalPatient[] | 
       : <p className="adm-caption" role="status">{rows.length === 50 ? '50 registros exibidos. Refine a busca pelo nome.' : rows.length + ' pacientes no seu escopo'}</p>}
     <ul className="adm-clinical-directory">
       {rows.map((patient) => <li key={patient.id}>
-        <Link prefetch={false} className="adm-card adm-clinical-patient" href={clinicalPath + '/' + patient.id}>
-          <strong>{patient.socialName || patient.name}</strong><span>Abrir prontuário →</span>
+        <Link prefetch={false} className="adm-card adm-clinical-patient" href={clinicalPath + '/' + patient.id+(teeth?'?secao=odontograma':'')}>
+          <strong>{patient.socialName || patient.name}</strong><span>{teeth?'Abrir odontograma':'Abrir prontuário'} →</span>
         </Link>
       </li>)}
     </ul>

@@ -8,7 +8,8 @@ import { privateEditionGrants } from '../../src/lib/admin/private-grants.mjs';
 const container = 'icon-v25102-postgres';
 const baseline = process.argv.includes('--baseline');
 const installerCompatibility = process.argv.includes('--installer-compatibility');
-const easy = installerCompatibility || process.argv.includes('--v25-11');
+const rx=process.argv.includes("--v25-11-1");
+const easy = rx || installerCompatibility || process.argv.includes('--v25-11');
 const weekends = easy || process.argv.includes('--v25-10-5');
 const integrated = weekends || process.argv.includes('--v25-10-4');
 const fixtures = { documents:{}, budgets:{} };
@@ -120,6 +121,13 @@ function run() {
     if(installerCompatibility) return;
   }
 
+  if(rx){
+    const installer=readFileSync('supabase/private/20261216000100_icon_prescription.sql','utf8');
+    sql(installer.replace('if not (select relrowsecurity','if true or not (select relrowsecurity'),'P0001');
+    assert.equal(sql("select to_regclass('booking.rx_library') is null"),'t');
+    assert.match(sql(installer),/instalada\|37\|t/);
+    sql(installer,'P0001');
+  }
   const operations=[
     ['admin_agenda_read','current_date,current_date'], ['admin_operational_read',q('reception')],
     ['admin_operational_read',q('requests')], ['admin_operational_read',q('waiting')],
@@ -189,9 +197,55 @@ function run() {
   if(addendum) assert.ok(chart.records.some((item)=>item.id===addendum&&item.state==='addendum'&&item.parent_id===record));
   reception('finish');
   reception('depart');
+  const drug={category:'antimicrobial',name:'Produto sintético',dcb:'Substância fictícia',strength:'Simulada',presentation:'Forma fictícia',quantity:'1',unit:'unidade',route:'Simulada',instructions:'Não administrar',duration:'Teste',guidance:''};
+  const prescription={category:drug.category,medications:[drug],notes:'Somente teste',address:'Endereço residencial fictício',office:'Consultório fictício',cro:'SP-99999999',phone:'00000000000',age:'31',sex:'F',reviewed:true};
+  if(rx){
+    fixtures.appointment=appointment;
+    const model={name:'Item de demonstração',medications:[drug],category:drug.category,favorite:true,archived:false};
+    const save={op:'save',id:randomUUID(),key:randomUUID(),version:0,model};
+    const invoke=(cmd)=>read('admin_rx',json(cmd));
+    const result=invoke(save);
+    assert.equal(result.length,1);
+    assert.deepEqual(invoke(save),result);
+    sql(call('admin_rx',json({...save,key:randomUUID()})),'BK010');
+    sql(call('admin_rx',json({...save,model:{...model,name:'Outro'}})),'BK004');
+    sql(call('admin_rx',json({op:'list'}),owner,{aal:'aal1'}),'42501');
+    sql(call('admin_rx',json({op:'list'}),dentist),'42501');
+    sql(token()+'select * from booking.rx_library','42501');
+    // Reatribuição temporária e exclusiva da concessão no banco descartável.
+    const other={id:randomUUID(),sid:randomUUID()};
+    const isolated=sql(`begin;
+      insert into auth.users(id) values('${other.id}');
+      insert into auth.sessions(id,user_id) values('${other.sid}','${other.id}');
+      insert into booking.admin_users(user_id,role,active,permissions)
+        values('${other.id}','proprietario',true,${grantsSql(privateEditionGrants.owner)});
+      update booking.homologation_owner_grant set owner_id='${other.id}';
+      ${call('admin_rx',json({op:'list'}),other)}
+      ${call('admin_rx',json({...save,model:{...model,name:'Modelo independente'}}),other)}
+      rollback;`);
+    const [empty,own]=isolated.split('\n').map(line=>JSON.parse(line));
+    assert.deepEqual(empty,[]);
+    assert.equal(own.length,1);
+    assert.equal(own[0].actor,other.id);
+    assert.deepEqual(invoke({op:'list'}),result);
+    const versions=invoke({...save,key:randomUUID(),version:1,model:{...model,name:'Versão editada'}});
+    assert.deepEqual(versions[1],result[0]);
+    assert.equal(invoke({op:'appointment',id:appointment}).patient,'Pessoa Fictícia da Homologação');
+    for(const change of [{category:'simple'},{category:'controlled'},{reviewed:false},{office:''},{sex:'NI'},{medications:[{...drug,quantity:'zero'}]}]){
+      sql(call('admin_document_write',q(randomUUID())+','+json({op:'create',kind:'prescription',appointment,record,content:{...prescription,...change}})),'BK005');
+    }
+    const multiple={...model,name:'Modelo de teste com dois itens',medications:[drug,{...drug,name:'Segundo produto sintético',dcb:'Outro item fictício'}]};
+    const second={...save,id:randomUUID(),key:randomUUID(),model:multiple};
+    assert.equal(invoke(second)[0].model.medications.length,2);
+    const archived=invoke({...second,version:1,key:randomUUID(),model:{...multiple,archived:true}});
+    assert.ok(archived[0].model.archived);
+    assert.equal(archived[1].model.archived,false);
+    sql(call('admin_rx',json({...second,model:{...model,patient:'proibido'}})),'BK005');
+    console.log('OK 37, rollback, biblioteca, versões, escopo, AAL2, conflito e categoria.');
+  }
   const cases=[
     ['certificate',{leave:'Período fictício',notes:''}],
-    ['prescription',{notes:'Somente teste',medications:[{name:'Item fictício',strength:'Exemplo',presentation:'Exemplo',instructions:'Exemplo',route:'Exemplo',duration:'Exemplo',quantity:'Exemplo'}]}],
+    ['prescription',rx?prescription:{notes:'Somente teste',medications:[{name:'Item fictício',strength:'Exemplo',presentation:'Exemplo',instructions:'Exemplo',route:'Exemplo',duration:'Exemplo',quantity:'Exemplo'}]}],
     ['attendance',{}],
   ];
   for(const [kind,content] of cases) {

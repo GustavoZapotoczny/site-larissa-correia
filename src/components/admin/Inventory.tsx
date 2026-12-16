@@ -366,14 +366,35 @@ function OrderForm({options,write,disabled,show,can}:Shared){
   const freightCents=readMoney(freight)||0;
   const selected=materials.find(({id})=>id===chosen);
   const preferred=selected?.supplier_id===supplier;
+  const list=useId();
+  const [term,setTerm]=useState('');
+  const [expanded,setExpanded]=useState(false);
+  const [index,setIndex]=useState(0);
+  const [status,setStatus]=useState('');
+  const [suggestion,setSuggestion]=useState<number>();
   useEffect(()=>{
+    if(!expanded)return;
     let live=true;
-    void read({op:'materials',status:'active'}).then((rows)=>{if(live)setMaterials(rows);})
-      .catch((error)=>{if(live)show(messageOf(error),true);});
-    return ()=>{live=false;};
-  },[show]);
+    setStatus('Buscando materiais…');
+    setIndex(0);
+    const timer=setTimeout(()=>{
+      void read({op:'materials',search:term.trim(),status:'active'}).then(rows=>{
+        if(live){setMaterials(rows);setStatus(rows.length?'':'Nenhum material encontrado.');}
+      }).catch(()=>{if(live)setStatus('Busca indisponível. Tente novamente.');});
+    },220);
+    return ()=>{live=false;clearTimeout(timer);};
+  },[expanded,term]);
   function choose(id:string,rows=materials) {
+    const m=rows.find(x=>x.id===id);
+    if(!m)return;
     setChosen(id);
+    setExpanded(false);
+    setTerm(m.code+' · '+m.name);
+    // Movimento em milésimos da unidade de consumo. Conversão na mesma escala.
+    const price=m.last_purchase_value!=null&&m.last_purchase_quantity
+      ?Number((BigInt(m.last_purchase_value)*BigInt(m.conversion)+BigInt(m.last_purchase_quantity)/BigInt(2))/BigInt(m.last_purchase_quantity)):undefined;
+    setSuggestion(price);
+    setLinePrice(price===undefined?'':plainMoney(price));
     const preferredSupplier=rows.find((item)=>item.id===id)?.supplier_id;
     if(preferredSupplier)setSupplier((current)=>current||preferredSupplier);
   }
@@ -397,13 +418,32 @@ function OrderForm({options,write,disabled,show,can}:Shared){
         setMaterials(merged);choose(id,merged);setNewMaterial(false);
       }).catch((error)=>show(messageOf(error),true))}/>
     </section>}
-    <MaterialSearch disabled={disabled} show={show} setResults={(rows)=>{setMaterials(rows);setChosen('');}}/>
-    <Form label="Adicionar item" disabled={disabled} action={add}>
-      <Pick name="material" label="Material da compra" options={materials.map((item)=>({id:item.id,name:item.name+' · '+item.code+' · '+item.purchase_unit}))}
-        value={chosen} onChange={choose}/>
-      <Quantity label="Quantidade na unidade de compra" onChange={setLineQuantity}/>
-      <MoneyField name="price" label="Valor unitário de compra (R$)" onChange={setLinePrice}/>
-      <MoneyField name="discount" label="Desconto da linha (R$)" value={0}/>
+    <div onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setExpanded(false);}}>
+      <AdminField label="Material da compra"><input role="combobox" autoComplete="off" aria-autocomplete="list" disabled={disabled}
+        aria-expanded={expanded} aria-controls={list} aria-activedescendant={expanded&&!status&&materials[index]?list+'-'+index:undefined}
+        placeholder="Buscar por código ou nome" value={term} maxLength={120} onFocus={e=>{e.target.select();if(!chosen)setExpanded(true);}}
+        onChange={e=>{setChosen('');setTerm(e.target.value);setStatus('Buscando materiais…');setExpanded(true);setSuggestion(undefined);setLinePrice('');}}
+        onKeyDown={e=>{
+          if(e.key==='Escape'){setExpanded(false);return;}
+          if(e.key==='Enter'&&expanded){e.preventDefault();if(!status&&materials[index])choose(materials[index].id);}
+          if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+            e.preventDefault();setExpanded(true);
+            const next=Math.max(0,Math.min(materials.length-1,index+(e.key==='ArrowDown'?1:-1)));
+            setIndex(next);document.getElementById(list+'-'+next)?.scrollIntoView({block:'nearest'});
+          }
+        }}/></AdminField>
+      {expanded&&status&&<p role="status">{status}</p>}
+      <ul className="adm-material-options" role="listbox" aria-label="Materiais encontrados" id={list} hidden={!expanded||!!status}>
+        {materials.map((m,i)=><li key={m.id} role="option" id={list+'-'+i} aria-selected={index===i}
+          onMouseDown={e=>e.preventDefault()} onClick={()=>choose(m.id)}>{m.code} · {m.name} · {m.purchase_unit}</li>)}
+      </ul>
+    </div>
+    {selected&&<p>1 {selected.purchase_unit} = {qty(selected.conversion)} {selected.consumption_unit}
+      {suggestion!==undefined&&' · Última entrada por unidade de compra: '+money(suggestion)+' (editável)'}</p>}
+    <Form label="Adicionar material" disabled={disabled} action={add}>
+      <Quantity label={'Quantidade em '+(selected?.purchase_unit??'unidades de compra')} onChange={setLineQuantity}/>
+      <AdminField label="Valor unitário de compra (R$)"><AdminInput name="price" format="money" required value={linePrice} onChange={e=>setLinePrice(e.target.value)}/></AdminField>
+      <details><summary>Desconto opcional</summary><MoneyField name="discount" label="Desconto da linha (R$)" value={0}/></details>
       <output className="adm-live-total">Subtotal bruto <strong>{money(lineSubtotal(readStockQuantity(lineQuantity),readMoney(linePrice)))}</strong></output>
     </Form>
     {drafts.length>0&&<AdminTable caption="Itens do novo pedido" columns={['Material','Quantidade','Preço unitário','Desconto','Subtotal','Ações']} numeric={[1,2,3,4]}

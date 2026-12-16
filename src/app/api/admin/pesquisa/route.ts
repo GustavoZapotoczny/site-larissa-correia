@@ -31,6 +31,9 @@ export async function POST(request:Request) {
   const items:AdminSearchResult['items']=adminNavigation.flatMap(({items})=>items)
     .filter((item)=>canOpenAdminModule(profile,item)&&foldSearch(item.name).includes(keyword))
     .slice(0,6).map(({name,path})=>({category:'Funcionalidades',label:name,href:adminHref(path)}));
+  if(permits(profile,'clinical.read')&&['odontograma','mapa dental','mapa dentário','dentes','arcada dentária','ficha dental'].some(t=>foldSearch(t).includes(keyword))){
+    items.unshift({category:'Funcionalidades',label:'Odontograma',href:'/admin/prontuarios?secao=odontograma'});
+  }
   const unavailable:AdminSearchResult['unavailable']=[];
   const maySchedule=permits(profile,'agenda.read')&&permits(profile,'agenda.create')&&permits(profile,'patients.link');
   const [patients,appointments,budgets,materials,finance]=await Promise.all([

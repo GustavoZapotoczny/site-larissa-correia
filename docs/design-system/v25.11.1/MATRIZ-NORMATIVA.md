@@ -1,0 +1,24 @@
+# Prescrição odontológica • revisão preliminar V25.11.1
+
+**Somente FICTÍCIO — SEM VALIDADE.** Em 16/12/2026 o proxy recusou com CONNECT 403 as consultas diretas às fontes abaixo, inclusive a segunda tentativa dos seis links do pacote. Sem confirmação de redação consolidada, vigência, listas, prazos transitórios ou atos locais. A matriz distingue requisitos recebidos e hipóteses a verificar. Não autoriza uso clínico.
+
+| Modalidade e referência para conferência | Campos e suporte no ensaio | Vias, validade, limites e impedimentos |
+|---|---|---|
+| Escopo odontológico • Lei 5.081/1966 art. 6º, I, II e III | Somente atendimento autorizado com evolução finalizada. Profissional do vínculo e autoria da sessão ficam distintos. O proprietário simula revisão no ambiente privado. | Confirmar habilitação e pertinência odontológica com o RT. Nenhum registro profissional é certificado pelo sistema. |
+| Simples física • Lei 5.991/1973 art. 35 | Paciente e residência, profissional, CRO com UF, consultório, telefone, data de emissão na finalização, DCB, apresentação, concentração, quantidade, unidade, via, instruções e duração. | Uma via ilustrativa com espaço para assinatura manual. Sem número oficial. Conferir regras específicas por substância e eventual limite local. |
+| Antimicrobiano físico • RDC 471/2021 arts. 5, 6, 8, 9 e 10 e alterações | Acima, idade e sexo obrigatórios, quantidade em algarismos, espaço para identificação gráfica, assinatura, dispensação por item, data, quantidade, lote e rubrica. | Primeira via paciente, segunda retida na farmácia. Verificar prazo ordinário de 10 dias, uso prolongado até 90 dias e exceções antes de qualquer uso. Não automatizados. Sem numeração sanitária. |
+| Outras retenções, inclusive RET | Bloqueadas. Conferir lista e ato específico aplicável, vigência, limites, quantidade de vias e retenção. | Sem reaproveitamento da regra de antimicrobianos. |
+| Controle especial • Portaria 344/1998, arts. 52–60, listas C1 e C5 e adendos a conferir | Bloqueado. Conferir prescrição odontológica permitida por lista, vias, campos do adquirente e dispensador e modelo oficial. | Não há formulários oficiais, números, prazos, doses ou limites validados. |
+| Notificações • Portaria 344/1998 arts. 35–51, listas A1/A2/A3, B1/B2, C2, C3 e normas específicas | Bloqueadas. Confirmar separadamente elegibilidade, restrições profissionais, dimensões, cores, termos, vias e numeração autorizada. | Exigência de versão física 2 para novas impressões desde 18/05/2026 informada no pacote, pendente de confirmação oficial. |
+| Eletrônica • RDC 1000/2025, normas supervenientes e SNCR | Indisponível para toda categoria. Não há assinatura eletrônica, certificado, QR, integração, número oficial ou dispensação eletrônica. | Conferir artigos aplicáveis, cronograma e transição RCE/RET até 03/03/2027 informada pelo solicitante. |
+| Atestado • Lei 5.081/1966 art. 6º III e normas éticas CFO/CRO | Conferido fluxo de afastamento definido pelo profissional, atendimento, identificação, data e histórico. Sem diagnóstico automático, assinatura ou CRO inventado. | Apenas teste, sem validade laboral. Conferir identificação, consentimento, sigilo, emissão, prazo e assinatura. |
+| Declaração de comparecimento e horas | Preserva horários efetivos da jornada e duração. Não concede afastamento. | Conferir com CFO/CRO e vigilância local emissor, requisitos formais e regras para acompanhante. |
+
+As categorias declaradas dos itens precisam coincidir. A verificação complementar de nomes no SQL cobre somente parte dos antimicrobianos e pode ter falsos positivos. Texto livre não comprova classificação, DCB, habilitação ou segurança do medicamento. A categoria, a lista vigente, os dados digitados e as alergias exigem conferência humana. Não há validação farmacológica de interações. Os limites técnicos de 16 itens e seis algarismos não são limites regulatórios.
+
+## Fontes oficiais a reconsultar com acesso de rede
+
+- [Lei 5.991](https://www.planalto.gov.br/ccivil_03/leis/l5991.htm) e [Lei 5.081](https://www.planalto.gov.br/ccivil_03/leis/l5081.htm)
+- [RDC 471](https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2020/rdc0471_23_02_2021.pdf) e [Portaria 344](https://bvsms.saude.gov.br/bvs/saudelegis/svs/1998/prt0344_12_05_1998_rep.html)
+- [Modelos físicos](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/controlados/sncr/receituario-fisico/modelos-vigentes), [eletrônicos](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/controlados/sncr/receituario-eletronico) e [situação SNCR](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/controlados/sncr/situacao-do-sncr-ocorrencias-e-orientacoes)
+- [CFO](https://website.cfo.org.br), [CROSP](https://www.crosp.org.br), [CVS-SP](https://cvs.saude.sp.gov.br). A consulta municipal e a validação pelo responsável técnico permanecem pendentes.

@@ -1,6 +1,8 @@
 # V25 — Estado da Total Assurance
 
-Versão atual **V25.11 — Easy Experience**. A regressão integrada local aprovou o instalador privado 36 e os fluxos de Agenda e jornada. A homologação visual, a instalação no destino e o reteste no Preview seguem pendentes. [Entrega V25.11](docs/V25-11-RELATORIO.md)
+**V25.11.1 · ICON Prescrição & Easy Experience.** 36 migrations confirmadas pelo proprietário. Instalador 37 validado em banco descartável. Homologação remota, revisão normativa e aceite humano pendentes. Somente testes fictícios. Produção bloqueada. [Relatório](docs/V25-11-1-RELATORIO.md)
+
+Histórico **V25.11 — Easy Experience**. A regressão integrada local aprovou o instalador privado 36 e os fluxos de Agenda e jornada. A homologação visual, a instalação no destino e o reteste no Preview seguem pendentes. [Entrega V25.11](docs/V25-11-RELATORIO.md)
 
 V25.8 concluída com homologação técnica parcial e parecer de lançamento não apto. Base V25.7 `e0f7250`, preservada pelo snapshot `snapshot/v25-7-pre-v25-8`. Branch `feature/v25-total-assurance`. [Relatório final](docs/V25-RELATORIO-FINAL.md)
 

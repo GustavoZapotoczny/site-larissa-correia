@@ -8,7 +8,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { documentScope } from '@/lib/admin/document-access';
 import {
   documentKinds, documentStates, documentWarning, documentOperations, documentSections, documentDateTime,
-  documentsPath, medicationFields, medicationKeys, prescriptionContent,
+  documentsPath, prescriptionContent,
   type DocumentCommand, type DocumentContent, type DocumentDetail, type DocumentEncounters,
   type DocumentFilters, type DocumentKind, type DocumentRows,
 } from '@/lib/admin/documents';
@@ -17,7 +17,7 @@ import { AdminButton, AdminEmpty, AdminField, AdminNotice, AdminTable, AdminTitl
 const endpoint='/api/admin/documentos';
 const defaults:DocumentFilters={patient:'',professional:'',kind:'',state:'',date:'',page:0};
 type Scope=ReturnType<typeof documentScope>;
-type Medication=typeof prescriptionContent._output.medications[number];
+import { PrescriptionEditor } from './PrescriptionEditor';
 
 async function documentRequest<T>(data:unknown) {
   const response=await adminAction(endpoint,data,['list','encounters']);
@@ -61,6 +61,7 @@ export function DocumentsDirectory({initial,scope,lineage,initialKind,initialEnc
 }) {
   const [results,setResults]=useState(initial);
   const [criteria,setCriteria]=useState(defaults);
+  const [library,setLibrary]=useState(false);
   const [creating,setCreating]=useState(Boolean(lineage && scope.write));
   const network=useDocumentRequest();
   const kinds=scope.clinical ? scope.attendance ? ['prescription','certificate','attendance'] as const
@@ -85,6 +86,10 @@ export function DocumentsDirectory({initial,scope,lineage,initialKind,initialEnc
       action={scope.write && <AdminButton tone="primary" aria-expanded={creating}
         onClick={()=>setCreating(!creating)}>{creating ? 'Fechar formulário' : 'Novo documento'}</AdminButton>}/>
     <AdminNotice>{documentWarning}</AdminNotice>
+    {!creating&&scope.clinical&&scope.write&&<>
+      <AdminButton aria-expanded={library} onClick={()=>setLibrary(!library)}>{library?'Fechar biblioteca':'Medicamentos e modelos'}</AdminButton>
+      {library&&<section className="adm-card adm-patient-section"><PrescriptionEditor/></section>}
+    </>}
     {creating && <NewDocument kinds={kinds} lineage={lineage} initialKind={initialKind} initialEncounters={initialEncounters}/>}
     <section className="adm-ops" aria-labelledby="document-history">
       <h2 id="document-history">Histórico de documentos</h2>
@@ -143,7 +148,7 @@ function NewDocument({kinds,lineage,initialKind,initialEncounters}:{
       <AdminButton type="submit" disabled={network.busy}>Buscar atendimentos</AdminButton>
     </form>
     {encounters && !encounters.length && <AdminNotice>Nenhum atendimento elegível. Declarações exigem chegada e saída registradas, e receituários e atestados exigem evolução finalizada no atendimento.</AdminNotice>}
-    {Boolean(encounters?.length) && <DocumentForm key={kind+appointment} kind={kind} busy={network.busy} submitLabel="Salvar e visualizar rascunho"
+    {Boolean(encounters?.length) && <DocumentForm key={kind+appointment} kind={kind} appointment={appointment} busy={network.busy} submitLabel="Salvar e visualizar rascunho"
       submit={async (fields,content)=>{
         if (!selected) return;
         const result=await network.write({op:'create',kind,appointment,record:String(fields.get('record') ?? '') || null,content});
@@ -164,13 +169,11 @@ function NewDocument({kinds,lineage,initialKind,initialEncounters}:{
   </section>;
 }
 
-function DocumentForm({kind,initial,busy,submit,submitLabel,children}:{
-  kind:DocumentKind;initial?:DocumentContent;busy:boolean;submitLabel:string;
+function DocumentForm({appointment,docId,kind,initial,busy,submit,submitLabel,children}:{
+  appointment?:string;docId?:string;kind:DocumentKind;initial?:DocumentContent|Extract<DocumentDetail['document'],{kind:'prescription'}>['content'];busy:boolean;submitLabel:string;
   submit:(form:FormData,content:DocumentContent)=>void|Promise<void>;children?:ReactNode;
 }) {
-  const first='medications' in (initial ?? {}) ? (initial as {medications:Medication[]}).medications : [];
-  const [medications,setMedications]=useState(()=>Array.from({length:Math.max(first.length,1)},(_,index)=>index));
-  const nextKey=useRef(medications.length);
+  const [invalid,setInvalid]=useState(false);
   const notes=initial && 'notes' in initial ? initial.notes : '';
   const leave=initial && 'leave' in initial ? initial.leave : '';
   return <form className="adm-clinical-form" autoComplete="off" onSubmit={(event)=>{
@@ -180,22 +183,21 @@ function DocumentForm({kind,initial,busy,submit,submitLabel,children}:{
     switch (kind) {
       case 'attendance': void submit(form,{}); break;
       case 'certificate': void submit(form,{leave:text('leave'),notes:text('notes')}); break;
-      case 'prescription': void submit(form,{notes:text('notes'),medications:medications.map((id)=>
-        Object.fromEntries(medicationKeys.map((key)=>[key,text(id+'-'+key)])) as Medication)}); break;
+      case 'prescription': {
+        if(!form.has('medications')){setInvalid(true);return;}
+        const payload=prescriptionContent.safeParse({
+          category:text('category'),age:text('age'),address:text('address'),sex:text('sex'),office:text('office'),
+          cro:text('cro'),phone:text('phone'),notes:text('notes'),reviewed:form.has('reviewed'),medications:JSON.parse(text('medications'))
+        });
+        setInvalid(!payload.success);
+        if(payload.success)void submit(form,payload.data);
+        break;
+      }
     }
   }}>
     {children}
-    {kind==='prescription' && <>
-      <AdminNotice>Preencha a prescrição comum conforme o registro do dentista. Receituários de controle especial ficam fora deste fluxo.</AdminNotice>
-      {medications.map((id,index)=><fieldset className="adm-clinical-question" key={id}>
-        <legend>Medicamento {index+1}</legend>
-        <div className="adm-clinical-grid">{medicationKeys.map((key)=><AdminField key={key} label={medicationFields[key]}>
-          <textarea name={id+'-'+key} required maxLength={400} defaultValue={first[id]?.[key]}/>
-        </AdminField>)}</div>
-        {medications.length>1 && <AdminButton onClick={()=>setMedications(medications.filter((entry)=>entry!==id))}>Remover medicamento {index+1}</AdminButton>}
-      </fieldset>)}
-      <AdminButton disabled={medications.length>=16} onClick={()=>setMedications([...medications,nextKey.current++])}>Adicionar medicamento</AdminButton>
-    </>}
+    {kind==='prescription' && (appointment||docId) && <PrescriptionEditor id={appointment||docId!} editing={!!docId}
+      initial={initial&&'medications' in initial?initial as Extract<DocumentDetail['document'],{kind:'prescription'}>['content']:undefined}/>}
     {kind==='certificate' && <AdminField label="Período de afastamento determinado pelo profissional">
       <textarea name="leave" required maxLength={300} defaultValue={leave}/>
     </AdminField>}
@@ -204,6 +206,7 @@ function DocumentForm({kind,initial,busy,submit,submitLabel,children}:{
         <textarea name="notes" maxLength={2000} defaultValue={notes}/>
       </AdminField>
       : <p className="adm-caption">A declaração usa os horários de chegada e saída registrados na Reception Pro.</p>}
+    {invalid&&<AdminNotice kind="error">Confira a identificação, categoria e os campos dos medicamentos.</AdminNotice>}
     <AdminButton type="submit" tone="primary" disabled={busy}>{submitLabel}</AdminButton>
   </form>;
 }
@@ -212,6 +215,7 @@ export function DocumentWorkspace({detail,scope,historical}:{detail:DocumentDeta
   const router=useRouter();
   const {document}=detail;
   const state=detail.current;
+  const legacy=document.kind==='prescription'&&!('category' in document.content);
   const [editing,edit]=useState<'revise'|'replace'|'cancel'|'finalize'>();
   const network=useDocumentRequest();
   const pdf=endpoint+'/'+document.id+'/pdf';
@@ -230,12 +234,13 @@ export function DocumentWorkspace({detail,scope,historical}:{detail:DocumentDeta
     <AdminTitle title={documentKinds[document.kind]} category="ICON · Prévia do documento"
       description={documentStates[document.state]+' · Versão '+document.version}/>
     {(state==='cancelled' || detail.substituted) && <AdminNotice>{state==='cancelled' ? 'Documento cancelado.' : 'Documento substituído.'} O histórico continua disponível.</AdminNotice>}
+    {legacy&&state==='draft'&&<AdminNotice>Revise os campos da prescrição anterior antes da finalização.</AdminNotice>}
     {historical && <Link className="adm-inline-link" prefetch={false} href={documentsPath+'/'+document.id}>Ver versão atual</Link>}
     <div className="adm-auth-actions">
       <a className="adm-button" href={print} target="_blank" rel="noopener noreferrer">Abrir PDF para imprimir</a>
       <a className="adm-button" href={pdf+(version ? '?'+version : '')}>Baixar PDF</a>
       {!historical && !editing && state==='draft' && scope.write && <AdminButton onClick={()=>edit('revise')}>Revisar rascunho</AdminButton>}
-      {!historical && !editing && state==='draft' && scope.finalize && <AdminButton tone="primary" onClick={()=>edit('finalize')}>Finalizar para teste</AdminButton>}
+      {!historical && !editing && state==='draft' && !legacy && scope.finalize && <AdminButton tone="primary" onClick={()=>edit('finalize')}>Finalizar para teste</AdminButton>}
       {!historical && !editing && state==='final' && scope.cancel && <AdminButton onClick={()=>edit('cancel')}>Cancelar documento</AdminButton>}
       {!historical && !editing && state!=='draft' && scope.write && !detail.successor && <AdminButton onClick={()=>edit('replace')}>Criar substituto</AdminButton>}
     </div>
@@ -254,7 +259,7 @@ export function DocumentWorkspace({detail,scope,historical}:{detail:DocumentDeta
         <AdminField label="Motivo do cancelamento"><textarea required name="reason" maxLength={500}/></AdminField>
         <AdminButton type="submit" tone="primary" disabled={network.busy}>Confirmar cancelamento</AdminButton>
       </form>}
-      {(editing==='revise' || editing==='replace') && <DocumentForm kind={document.kind} initial={document.content}
+      {(editing==='revise' || editing==='replace') && <DocumentForm docId={document.id} kind={document.kind} initial={document.content}
         busy={network.busy} submitLabel={editing==='revise' ? 'Salvar revisão' : 'Salvar rascunho substituto'}
         submit={(form,content)=>act(editing==='revise'
           ? {op:editing,id:document.id,version:document.version,content}

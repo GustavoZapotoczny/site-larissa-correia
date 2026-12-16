@@ -48,6 +48,7 @@ export function UniversalSearch() {
 }
 
 function SearchResults({input,close}:{input:React.RefObject<HTMLInputElement|null>;close:()=>void}) {
+  const patient=usePathname().match(/^\/admin\/(?:pacientes|prontuarios)\/([a-f0-9-]{36})$/i)?.[1];
   const [term,setTerm]=useState('');
   const [response,setResponse]=useState<AdminSearchResult>();
   const [error,setError]=useState('');
@@ -89,7 +90,7 @@ function SearchResults({input,close}:{input:React.RefObject<HTMLInputElement|nul
       return group.length>0&&<section key={category} aria-label={category}>
         <h3>{category}</h3>
         <ul>{group.map((item,index)=><li key={item.href+index}>
-          <Link href={item.href} prefetch={false} onClick={close}><strong>{item.label}</strong>{item.detail&&<small>{item.detail}</small>}</Link>
+          <Link href={patient&&item.href==='/admin/prontuarios?secao=odontograma'?'/admin/prontuarios/'+patient+'?secao=odontograma':item.href} prefetch={false} onClick={close}><strong>{item.label}</strong>{item.detail&&<small>{item.detail}</small>}</Link>
           {item.action&&<Link href={item.action.href} prefetch={false} className="adm-button adm-secondary" onClick={close}>{item.action.label}</Link>}
         </li>)}</ul>
       </section>;

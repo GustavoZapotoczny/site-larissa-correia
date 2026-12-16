@@ -1,0 +1,1 @@
+Referências visuais aprovadas. Não são documentos válidos. Imagem 03: vias invertidas, corrigir para 1ª paciente e 2ª farmácia. Imagem 01: categoria incompatível com antimicrobiano, corrigir. Não utilizar nomes, CRO, endereços, doses ou medicamentos ilustrados como dados reais ou padrões. Ver prompt mestre.

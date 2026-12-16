@@ -3,7 +3,7 @@ import { logPdfFailure, makeIconPdf } from '@/lib/admin/document-pdf';
 import { adminError } from '@/lib/admin/http';
 import { permits } from '@/lib/admin/permissions';
 import { authClient,getAccess } from '@/lib/admin/session';
-import { budgetDetail,budgetSections,budgetStates } from '@/lib/admin/treatment';
+import { budgetDetail,budgetStates } from '@/lib/admin/treatment';
 
 export const runtime='nodejs';
 export async function GET(request:Request,{params}:{params:Promise<{id:string}>}) {
@@ -26,7 +26,7 @@ export async function GET(request:Request,{params}:{params:Promise<{id:string}>}
   const stamp=(budget.supersededBy ? 'Substituído' : budget.current==='cancelled' ? 'Cancelado'
     : budget.current==='expired' ? 'Expirado' : budgetStates[budget.status]).toLocaleUpperCase('pt-BR');
   try {
-    const pdf=await makeIconPdf({title:'Proposta comercial',stamp,version:budget.version,sections:budgetSections(budget,true)});
+    const pdf=await makeIconPdf({title:'Proposta comercial',stamp,version:budget.version,sections:[],budget});
     return new Response(Uint8Array.from(pdf),{headers:{
       'Content-Type':'application/pdf','Content-Disposition':(search.get('modo')==='imprimir' ? 'inline' : 'attachment')+'; filename="ICON-proposta-ficticia.pdf"',
       'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',

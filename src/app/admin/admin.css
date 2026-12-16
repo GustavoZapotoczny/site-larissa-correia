@@ -679,3 +679,21 @@
   .adm-profile summary { padding-inline: 8px; white-space: nowrap; }
   .adm-profile-menu-role { padding: 8px 10px; color: var(--adm-muted); font-size: .8rem; }
 }
+
+/* V25.11.1 */
+.rx-editor,.rx-editor section,.rx-entry {display:grid;gap:14px;min-width:0;align-content:start;overflow-wrap:anywhere}
+.rx-editor .adm-card,.rx-entry,.rx-banner,.rx-editor fieldset {padding:16px;border:1px solid var(--adm-border);border-radius:14px}
+.rx-banner,.rx-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.rx-banner {background:var(--adm-subtle);color:var(--adm-text)}
+.rx-banner span {color:var(--adm-warning);font-weight:600}
+.rx-columns,.rx-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.rx-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.rx-editor input:is([type=radio],[type=checkbox]) {width:17px;height:17px;accent-color:var(--adm-accent);vertical-align:middle}
+.rx-editor label:has(:checked),.rx-editor [aria-pressed=true]{color:var(--adm-accent);font-weight:700}
+.rx-editor summary {cursor:pointer;color:var(--adm-accent);padding-block:10px}
+.adm-crm .adm-new-deal fieldset {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-items:end;gap:16px}
+.adm-new-deal :is(.adm-field input,.adm-field select,button) {min-height:44px}
+.adm-new-deal .adm-field {min-width:0;gap:6px}
+.adm-material-options {max-height:240px;overflow:auto;background:var(--adm-panel);border-radius:10px;box-shadow:var(--adm-shadow)}
+.adm-material-options [role=option] {padding:12px;cursor:pointer}
+.adm-material-options [aria-selected=true] {background:var(--adm-subtle);color:var(--adm-text)}

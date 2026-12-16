@@ -2,6 +2,7 @@ import 'server-only';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import PDFDocument from 'pdfkit';
+import {money,simpleDate,type BudgetDetail} from './treatment';
 import sharp from 'sharp';
 import { documentKinds, documentSections, documentWarning, type DocumentDetail } from './documents';
 
@@ -19,10 +20,16 @@ export function makeDocumentPdf(detail:DocumentDetail) {
   const document = detail.document;
   const stamp = detail.current==='cancelled' ? 'CANCELADO' : detail.substituted ? 'SUBSTITUÍDO'
     : document.state==='draft' ? 'RASCUNHO' : 'FINALIZAÇÃO INTERNA DE TESTE';
+  if(document.kind==='prescription'&&'category' in document.content){
+    const antimicrobial=document.content.category==='antimicrobial';
+    return makeIconPdf({title:antimicrobial?'Receita de antimicrobiano':'Receita simples',stamp,version:document.version,
+      sections:documentSections(document),copies:antimicrobial?['1ª via · Paciente','2ª via · Retenção pela farmácia']:['Via do paciente']});
+  }
   return makeIconPdf({title:documentKinds[document.kind],stamp,version:document.version,sections:[...documentSections(document),{title:'Assinatura profissional',fields:[['Espaço reservado para assinatura','Modelo de teste sem assinatura, carimbo ou certificação.']]}]});
 }
 
-export async function makeIconPdf({title,stamp,version,sections}:{
+export async function makeIconPdf({title,stamp,version,sections,copies,budget}:{
+  copies?:string[];budget?:BudgetDetail;
   title:string;stamp:string;version:number;sections:readonly {title:string;fields:readonly string[][];pairedRows?:readonly number[]}[];
 }) {
   const brand = await loadBrand();
@@ -43,16 +50,87 @@ export async function makeIconPdf({title,stamp,version,sections}:{
     active={font,size,color};
     return pdf.font(font).fontSize(size).fillColor(color);
   }
+  let suffix='';
   pdf.on('pageAdded',() => {
     const width=pdf.page.width-108;
     pdf.image(brand.logo,54,41,{width:126});
     pdf.font('Body').fontSize(11).fillColor(ink).text(documentWarning,54,53,{width,align:'right',lineBreak:false});
-    pdf.fontSize(9).fillColor(gold).text(stamp,54,74,{width,align:'right',lineBreak:false});
+    pdf.fontSize(9).fillColor(gold).text(stamp+suffix,54,74,{width,align:'right',lineBreak:false});
     pdf.moveTo(54,99).lineTo(pdf.page.width-54,99).strokeColor(pale).stroke();
     pdf.font(active.font).fontSize(active.size).fillColor(active.color);
     pdf.x=54;
     pdf.y=119;
   });
+  const width=487;
+  function line(text:string,size=10,gap=6,color=ink){
+    const h=style('Body',size,color).heightOfString(text,{width});
+    if(pdf.y+h>776)pdf.addPage();
+    style('Body',size,color).text(text,54,pdf.y,{width});
+    pdf.y+=gap;
+  }
+  if(budget){
+    const {terms:t,acceptance:a}=budget;
+    suffix=' · v'+version+' · '+budget.id.slice(0,8).toUpperCase();
+    pdf.addPage();
+    style('Editorial',26,ink).text('Proposta de tratamento');
+    const created=budget.history.find(h=>h.version===version)?.date;
+    line(budget.id.toUpperCase()+(created?'   ·   '+new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo'}).format(new Date(created)):'' )+'   ·   Validade '+simpleDate(t.validUntil),9,10,gold);
+    line('Paciente   '+t.patient+'     ·     Profissional   '+t.professional);
+    line('Plano   '+budget.title);
+    const widths=[193,36,86,80,92];
+    function row(values:string[],header=false){
+      const h=12+Math.max(...values.map((v,i)=>style('Body',9,ink).heightOfString(v,{width:widths[i]-10})));
+      if(!header&&pdf.y+h>776){pdf.addPage();tableHead();}
+      const y=pdf.y;
+      if(header)pdf.rect(54,y,width,h).fill(gold);
+      let x=54;
+      values.forEach((v,i)=>{
+        style('Body',9,header?'#fff':ink).text(v,x+5,y+6,{width:widths[i]-10,align:i?'right':'left'});
+        x+=widths[i];
+      });
+      pdf.moveTo(54,y+h).lineTo(541,y+h).strokeColor(pale).stroke();
+      pdf.x=54;pdf.y=y+h;
+    }
+    function tableHead(){row(['Tratamento','Qtd.','Unitário','Desconto','Total'],true);}
+    tableHead();
+    for(const item of t.items)row([item.code+' · '+item.name+(a?(a.items.some(i=>i.item===item.item)?' (aceito)':' (fora do aceite)'):''),
+      String(item.quantity),money(item.unit),money(item.discount),money(item.amount)]);
+    if(pdf.y>680)pdf.addPage();
+    pdf.y+=12;
+    line('Subtotal '+money(t.subtotal)+'   ·   Descontos nos itens '+money(t.itemDiscounts)+'   ·   Geral '+money(t.discount));
+    line('Total da proposta     '+money(t.total),15,10,gold);
+    const payment=(terms:typeof t|NonNullable<typeof a>)=>line('Entrada '+money(terms.entry)+'   ·   '+terms.installments.map((v,i)=>'Parcela '+(i+1)+'  '+money(v)).join('   ·   '));
+    payment(t);
+    if(t.paymentNotes)line(t.paymentNotes);
+    if(a){
+      line('Aceite comercial fictício   '+simpleDate(a.date.slice(0,10))+'   ·   '+money(a.total)+'   ·   Desconto proporcional '+money(a.discount),10,6,gold);
+      line(a.manifestation);
+      payment(a);
+    }
+    line('Proposta ilustrativa. O aceite comercial não equivale a consentimento clínico.',9,20);
+    line('_________________________                           _________________________',10,3);
+    line('Profissional responsável                                       Paciente ou responsável',9);
+  }else if(copies){
+    for(const copy of copies){
+      suffix=' · '+copy;
+      pdf.addPage();
+      style('Editorial',25,ink).text(title);
+      line(copy+'    ·    Versão '+version,12,12,gold);
+      for(const [index,section] of sections.entries()){
+        if(pdf.y>695)pdf.addPage();
+        if(index)line(section.title,12,5,gold);
+        for(const [label,value] of section.fields)line(label+'   ·   '+value,10,4);
+      }
+      if(pdf.y>655)pdf.addPage();
+      pdf.y+=16;
+      line('________________________________________',10,4);
+      line('Espaço de teste para assinatura e identificação gráfica do profissional',9,14);
+      if(copies.length>1){
+        line('Dispensação por item · Data __________   Quantidade __________   Lote __________');
+        line('Identificação e rubrica do farmacêutico ____________________________________');
+      }
+    }
+  }else{
   pdf.addPage();
   style('Editorial',29,ink).text(title);
   pdf.moveDown(.4);
@@ -91,6 +169,7 @@ export async function makeIconPdf({title,stamp,version,sections}:{
       }
     }
     pdf.moveDown(.4);
+  }
   }
   const pages=pdf.bufferedPageRange();
   for (let i=0; i<pages.count; i++) {

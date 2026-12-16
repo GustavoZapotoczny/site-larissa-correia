@@ -63,7 +63,7 @@ function useRead<K extends CrmQuery['op']>(query:CrmQuery&{op:K},revision:number
 
 function Form({children,label,disabled,onSubmit}:{children:ReactNode;label:string;disabled?:boolean;onSubmit:(data:FormData)=>void}){
   function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();onSubmit(new FormData(event.currentTarget));}
-  return <form className="adm-finance-form" onSubmit={submit}><fieldset disabled={disabled}>
+  return <form className={label==="Criar oportunidade"?"adm-finance-form adm-new-deal":"adm-finance-form"} onSubmit={submit}><fieldset disabled={disabled}>
     {children}<AdminButton tone="primary" type="submit">{label}</AdminButton>
   </fieldset></form>;
 }

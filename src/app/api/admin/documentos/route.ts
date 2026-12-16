@@ -14,6 +14,14 @@ export async function POST(request:Request) {
   const input = await readAdminBody(request,documentRequest,50000);
   if (!input) return adminError(400,'Confira os campos do documento.');
   const db = authClient(access.config,access.token);
+  if(input.action==='rx'){
+    if(!scope.clinical||!scope.write)return adminError(403,'Acesso negado.');
+    const {data,error}=await db.rpc('admin_rx',{p_data:input.data});
+    if(error?.code==='42501')return adminError(403,'Acesso negado.');
+    if(error?.code==='BK010'||error?.code==='BK004')return adminError(409,'Modelo alterado. Reabra a biblioteca.');
+    if(error?.code==='BK005')return adminError(422,'Confira a categoria e os dados dos medicamentos.');
+    return !error&&data?adminJson(data):adminError(503,'Dados de prescrição indisponíveis.');
+  }
   if (input.action==='list') {
     const {data,error} = await db.rpc('admin_documents_list',{p_filters:input.filters});
     if (error?.code==='42501') return adminError(403,'Acesso negado.');
