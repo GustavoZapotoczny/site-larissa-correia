@@ -52,3 +52,9 @@ Base relatada `ed3f486` (V25.10.3), branch `feature/v25-total-assurance`; verifi
 4. Lint, TypeScript, build, testes direcionados de banco/HTTP/Chromium, regressão de Agenda drag-and-drop/recepção/financeiro, testes de estoque (saldo inicial, entradas, consumo, ajuste, custos e duplicidades), clínica (vínculo, edição guiada, adendo), PDF e sessão. Testar permissões profissional e proprietário e bloqueio de produção.
 5. Se houver migration, entregar instalador único transacional, testado contra estado equivalente às 33 migrations remotas, pré e pós-condições, registro de histórico e SHA-256. Não alterar migrations históricas nem banco remoto. Documentar divergências e instruções precisas de execução.
 6. Publicar somente na branch autorizada, relatório V25.10.4, screenshots reais, lista do que foi efetivamente testado, pendências, roteiro reduzido de reteste e atualização de AGENTS.md/PROJECT-STATE.md/V25-STATE.md para referenciar este design system. Produção segue NO-GO até modo definitivo, destino, segurança, restauração e aceites necessários.
+
+## V25.11 · Easy Experience
+
+A hierarquia parte da rotina do dia. O cabeçalho oferece pesquisa universal por teclado. Resultados usam rótulos curtos e ações autorizadas. A seção ativa mantém o contexto do paciente, atendimento ou item. Use o componente de painel lateral existente para tarefas simples, preserve o rascunho original ao abrir um cadastro auxiliar e recolha campos complementares. Confirme gravações com a resposta real da operação. Vazio, falha e valor zero têm estados distintos.
+
+A paleta Quiet Luxury, Cormorant Garamond, Figtree, foco visível e contraste em ambos os temas se aplicam também aos atalhos e painéis novos. Preserve o desenho e a anatomia aprovados do odontograma e as regras clínicas e financeiras existentes. [Pranchas e observações](v25.11/referencias/README.md) · [Matriz de telas](v25.11/MATRIZ.md)
