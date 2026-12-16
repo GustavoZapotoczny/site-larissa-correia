@@ -60,10 +60,10 @@ type FormState = { kind: 'new' } | { kind: 'edit' | 'addendum'; id: string };
 
 export function ClinicalPanel({ data, permissions, appointment, actor, initialView = 'evolution' }: {
   data: ClinicalWorkspace; permissions: readonly Permission[]; appointment?: string; actor: string;
-  initialView?: 'evolution' | 'anamnesis' | 'teeth';
+  initialView?: 'summary' | 'evolution' | 'anamnesis' | 'teeth';
 }) {
   const router = useRouter();
-  const [view, setView] = useState<'evolution' | 'anamnesis' | 'teeth'>(initialView);
+  const [view, setView] = useState<'summary' | 'evolution' | 'anamnesis' | 'teeth'>(initialView);
   const [form, setForm] = useState<FormState>();
   const [finalizing, setFinalizing] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -114,6 +114,12 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
   const canRecordFacts = (id: string | null) => data.appointments.find((item) => item.id === id)?.facts_allowed !== false;
   const title = (id: string) => 'Registro ' + references[id];
   const linkedRecord=data.records.find((entry)=>entry.state!=='addendum'&&(!appointment||entry.appointment_id===appointment));
+  const lineage=appointment&&data.appointments.find(({id})=>id===appointment)?.lineage_id;
+  const documentActions=[
+    {kind:'prescription',label:'Receituário',allowed:has('documents.clinical')},
+    {kind:'certificate',label:'Atestado',allowed:has('documents.clinical')},
+    {kind:'attendance',label:'Declaração de horas',allowed:has('documents.attendance')},
+  ].filter(({allowed})=>allowed);
   async function createDentalDraft(encounter:string,complaint:string) {
     const content = {complaint,history:'',assessment:'',diagnoses:'',procedures:'',evolution:'',observations:''};
     return send({op:'create',appointment:encounter,content});
@@ -131,7 +137,7 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
     </AdminIdentity>
     <div className="adm-auth-actions">
       <AdminTabs label="Seções do prontuário" items={[
-        {value:'evolution',label:'Evolução clínica'},{value:'anamnesis',label:'Anamnese'},{value:'teeth',label:'Odontograma'},
+        {value:'summary',label:'Resumo'},{value:'anamnesis',label:'Anamnese'},{value:'teeth',label:'Odontograma'},{value:'evolution',label:'Evolução clínica'},
       ]} value={view} onChange={setView}/>
       {appointment && (has('documents.clinical') || has('documents.attendance')) &&
         <Link className="adm-button" prefetch={false} href={'/admin/documentos-clinicos?atendimento='
@@ -139,6 +145,21 @@ export function ClinicalPanel({ data, permissions, appointment, actor, initialVi
       {linkedRecord&&has('plans.read')&&has('plans.write')&&
         <Link className="adm-button" prefetch={false} href={'/admin/planos-de-tratamento?registro='+linkedRecord.id}>Plano de tratamento</Link>}
     </div>
+    {lineage&&has('documents.write')&&documentActions.length>0&&<nav className="adm-auth-actions" aria-label="Emitir documento vinculado">
+      {documentActions.map(({kind,label})=><Link key={kind} className="adm-button" prefetch={false}
+        href={'/admin/documentos-clinicos?atendimento='+lineage+'&tipo='+kind}>{label}</Link>)}
+    </nav>}
+    {view==='summary'&&<div className="adm-dashboard-grid">
+      <section className="adm-card adm-dashboard-list"><h2>Evoluções recentes</h2>
+        {data.records.length?<ul>{data.records.slice(0,4).map((entry)=><li key={entry.id}>
+          <strong>{entry.state==='addendum'?'Adendo':title(entry.id)}</strong><span>{clinicalDate(entry.created_at)}</span>
+        </li>)}</ul>:<p>Nenhuma evolução registrada.</p>}
+        <AdminButton onClick={()=>setView('evolution')}>Ver evolução e histórico</AdminButton>
+      </section>
+      <section className="adm-card adm-dashboard-list"><h2>Atendimentos vinculados</h2>
+        <ul>{data.appointments.slice(0,5).map((entry)=><li key={entry.id}>{labelAppointment(entry.id)}</li>)}</ul>
+      </section>
+    </div>}
     <div aria-live="polite" aria-atomic="true">{message && <AdminNotice kind={message.kind}>{message.text}</AdminNotice>}</div>
     {view === 'evolution' && <section className="adm-ops" aria-labelledby="clinical-evolution">
       <div className="adm-clinical-row">

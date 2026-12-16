@@ -11,6 +11,7 @@ import { eventGrant, labEventNames, labResults, labStates, labTransitions, type 
 import { permits, type AdminProfile, type Permission } from '@/lib/admin/permissions';
 import { localToday, money, plainMoney, readMoney, simpleDate } from '@/lib/admin/treatment';
 import { inventoryResults, readStockQuantity, formatStockQuantity } from '@/lib/admin/inventory';
+import { AdminDrawer } from './Drawer';
 
 const api='/api/admin/laboratorio';
 const storage='icon-lab-operation';
@@ -139,6 +140,7 @@ function Central({initialOrders,initialMetrics,patient,plan,revision,...props}:S
 }){
   const [query,setQuery]=useState<Filters>({op:'orders',patient,plan,page:0});
   const [rows,setRows]=useState(initialOrders),[metrics,setMetrics]=useState(initialMetrics),[loading,setLoading]=useState(false);
+  const [creating,setCreating]=useState(false);
   const request=useRef(0);
   const fetchPage=useRef<()=>void>(()=>{});
   fetchPage.current=()=>{
@@ -151,8 +153,12 @@ function Central({initialOrders,initialMetrics,patient,plan,revision,...props}:S
   useEffect(()=>fetchPage.current(),[query,revision]);
   const busy=loading||props.disabled;
   return <>
-    {props.can('lab.request')&&<details className="adm-card adm-finance-panel"><summary>Nova ordem de serviço</summary>
-      <NewOrder {...props} disabled={busy} patient={patient} planFilter={plan}/></details>}
+    {props.can('lab.request')&&<>
+      <div className="adm-auth-actions"><AdminButton tone="primary" onClick={()=>setCreating(true)}>Nova guia laboratorial</AdminButton></div>
+      <AdminDrawer title="Nova guia laboratorial" open={creating} close={()=>{if(!props.disabled)setCreating(false);}}>
+        {creating&&<NewOrder {...props} disabled={busy} patient={patient} planFilter={plan}/>}
+      </AdminDrawer>
+    </>}
     <section className="adm-card adm-finance-panel"><Form label="Filtrar ordens e indicadores" disabled={busy} action={(data)=>setQuery({
       op:'orders',patient,plan,page:0,search:field(data,'search')||undefined,supplier:field(data,'supplier')||undefined,
       state:(field(data,'state')||'all') as Filters['state'],from:field(data,'from')||undefined,to:field(data,'to')||undefined,

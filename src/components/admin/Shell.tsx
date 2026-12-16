@@ -5,12 +5,14 @@ import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/home/Icon';
 import { adminHref, adminNavigation } from '@/lib/admin/navigation';
+import { canOpenAdminModule } from '@/lib/admin/module-access';
 import { adminRelease } from '@/lib/admin/release';
 import { adminProfileLabel, permits, type AdminProfile } from '@/lib/admin/permissions';
 import { LogoutButton } from './AuthForms';
 import { AdminDrawer } from './Drawer';
 import { AdminButton, AdminEmpty, AdminMark, AdminNotice } from './Primitives';
 import { adminSessionExpired } from '@/lib/admin/client-session';
+import { UniversalSearch } from './UniversalSearch';
 
 export type Theme = 'claro' | 'escuro';
 type Preferences = { theme: Theme; collapsed: boolean; toggleTheme: () => void; toggleMenu: () => void };
@@ -41,9 +43,7 @@ function Sidebar({ profile, close }: { profile: AdminProfile; close?: () => void
   const pathname = usePathname();
   return <nav className="adm-navigation" aria-label="Menu administrativo">
     {adminNavigation.map(({ label, items }) => {
-      const visible = items.filter(({ permission, anyPermission, homologationOnly }) =>
-        (!homologationOnly || profile.homologacao) && permits(profile, permission)
-        && (!anyPermission || anyPermission.some((grant) => permits(profile, grant))));
+      const visible = items.filter((item)=>canOpenAdminModule(profile,item));
       if (!visible.length) return null;
       return <div className="adm-nav-group" key={label}>
         <p>{label}</p>
@@ -118,6 +118,7 @@ export function AdminShell({ children, profile, initialTheme, initialCollapsed, 
             <span className="adm-clinic-name">ICON Smile Clinic</span>
           </div>
           <div className="adm-top-end">
+            <UniversalSearch/>
             <span className="adm-badge adm-env">{adminRelease} · {environment}</span>
             <AdminButton aria-label={theme === 'claro' ? 'Ativar tema escuro' : 'Ativar tema claro'}
               onClick={toggleTheme}><Icon name={theme === 'claro' ? 'sparkle' : 'sun'} size={17}/></AdminButton>

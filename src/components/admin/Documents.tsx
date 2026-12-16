@@ -56,7 +56,9 @@ function useDocumentRequest() {
   return {busy,error,run,write};
 }
 
-export function DocumentsDirectory({initial,scope,lineage}:{initial:DocumentRows|null;scope:Scope;lineage?:string}) {
+export function DocumentsDirectory({initial,scope,lineage,initialKind,initialEncounters}:{
+  initial:DocumentRows|null;scope:Scope;lineage?:string;initialKind?:DocumentKind;initialEncounters?:DocumentEncounters;
+}) {
   const [results,setResults]=useState(initial);
   const [criteria,setCriteria]=useState(defaults);
   const [creating,setCreating]=useState(Boolean(lineage && scope.write));
@@ -83,7 +85,7 @@ export function DocumentsDirectory({initial,scope,lineage}:{initial:DocumentRows
       action={scope.write && <AdminButton tone="primary" aria-expanded={creating}
         onClick={()=>setCreating(!creating)}>{creating ? 'Fechar formulário' : 'Novo documento'}</AdminButton>}/>
     <AdminNotice>{documentWarning}</AdminNotice>
-    {creating && <NewDocument kinds={kinds} lineage={lineage}/>}
+    {creating && <NewDocument kinds={kinds} lineage={lineage} initialKind={initialKind} initialEncounters={initialEncounters}/>}
     <section className="adm-ops" aria-labelledby="document-history">
       <h2 id="document-history">Histórico de documentos</h2>
       <form className="adm-card adm-ops-filters" onSubmit={search} autoComplete="off">
@@ -113,12 +115,14 @@ export function DocumentsDirectory({initial,scope,lineage}:{initial:DocumentRows
   </div>;
 }
 
-function NewDocument({kinds,lineage}:{kinds:readonly DocumentKind[];lineage?:string}) {
+function NewDocument({kinds,lineage,initialKind,initialEncounters}:{
+  kinds:readonly DocumentKind[];lineage?:string;initialKind?:DocumentKind;initialEncounters?:DocumentEncounters;
+}) {
   const router=useRouter();
   const network=useDocumentRequest();
-  const [kind,setKind]=useState<DocumentKind>(lineage && kinds.includes('attendance') ? 'attendance' : kinds[0]);
-  const [encounters,setEncounters]=useState<DocumentEncounters|null>(null);
-  const [appointment,setAppointment]=useState('');
+  const [kind,setKind]=useState<DocumentKind>(initialKind??kinds[0]);
+  const [encounters,setEncounters]=useState<DocumentEncounters|null>(initialEncounters??null);
+  const [appointment,setAppointment]=useState(initialEncounters?.length===1?initialEncounters[0].appointment:'');
   const selected=encounters?.find((item)=>item.appointment===appointment);
   async function find(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();

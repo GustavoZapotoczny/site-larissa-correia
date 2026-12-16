@@ -79,9 +79,9 @@ function Pager({page,length,size=25,change,disabled}:{page:number;length:number;
     <span>Página {page+1}</span><AdminButton disabled={disabled||length<size} onClick={()=>change(page+1)}>Próxima</AdminButton></div>:null;
 }
 
-export function InventoryWorkspace({screen,profile,initialOptions,initialSummary,initialMaterials}:{
+export function InventoryWorkspace({screen,profile,initialOptions,initialSummary,initialMaterials,material}:{
   screen:InventoryScreen;profile:AdminProfile;initialOptions:Options|null;
-  initialSummary:InventoryResult<'summary'>|null;initialMaterials:Material[];
+  initialSummary:InventoryResult<'summary'>|null;initialMaterials:Material[];material?:string;
 }){
   const [options,setOptions]=useState(initialOptions??emptyOptions);
   const [notice,setNotice]=useState<{text:string;error?:boolean}|null>(null);
@@ -138,7 +138,7 @@ export function InventoryWorkspace({screen,profile,initialOptions,initialSummary
         {pending.command&&<AdminButton disabled={busy} onClick={()=>pending.command&&void write(pending.command,pending.key)}>Repetir com a mesma referência</AdminButton>}
         <AdminButton disabled={busy} onClick={()=>{if(window.confirm('Confira o histórico antes de iniciar outra operação.')){clear();setRevision((old)=>old+1);}}}>Voltar ao histórico</AdminButton></div>
     </section>}
-    {screen==='stock'&&<Stock {...props} initialSummary={initialSummary} initialMaterials={initialMaterials}/>}
+    {screen==='stock'&&<Stock {...props} initialSummary={initialSummary} initialMaterials={initialMaterials} initialMaterial={material}/>}
     {screen==='orders'&&<Orders {...props}/>}
     {screen==='movements'&&<Movements {...props}/>}
   </div>;
@@ -181,12 +181,14 @@ function MaterialForm({material,options,write,disabled,onSaved}:{material?:Mater
   </Form>;
 }
 
-function Stock({initialSummary,initialMaterials,...props}: Shared & {initialSummary:InventoryResult<'summary'>|null;initialMaterials:Material[]}){
+function Stock({initialSummary,initialMaterials,initialMaterial,...props}: Shared & {
+  initialSummary:InventoryResult<'summary'>|null;initialMaterials:Material[];initialMaterial?:string;
+}){
   const {can,options,write,disabled,revision,show}=props;
   const [summary,setSummary]=useState(initialSummary);
   const [rows,setRows]=useState(initialMaterials);
   const [filter,setFilter]=useState({search:'',status:'all',page:0});
-  const [selected,setSelected]=useState<string|null>(null);
+  const [selected,setSelected]=useState<string|null>(initialMaterial??null);
   const [current,setCurrent]=useState<Material|null>(null);
   const [loading,setLoading]=useState(false);
   useEffect(()=>{

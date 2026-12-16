@@ -105,3 +105,18 @@ Base funcional: `be65840` (V25.10.5). Inventário anterior às alterações, com
 | `/sobre` | [page.tsx](../../../src/app/sobre/page.tsx) |
 | `/tratamentos` | [page.tsx](../../../src/app/tratamentos/page.tsx) |
 | `/tratamentos/[slug]` | [page.tsx](../../../src/app/tratamentos/[slug]/page.tsx) |
+
+## Alterações da V25.11
+
+| Área | Rotas e estados adicionados ou alterados |
+| --- | --- |
+| Cabeçalho | Pesquisa universal presente nas páginas autenticadas e endpoint `POST /api/admin/pesquisa`. |
+| Recepção e pacientes | Fila e cadastro na mesma página, busca, ficha resumida, cadastro rápido e acesso ao perfil completo. |
+| Agenda | Calendário auxiliar, abertura por URL autorizada, cadastro dentro da consulta, duração ajustável e encaixes existentes. |
+| Clínica | Resumo, anamnese, odontograma, evolução, atalhos de tratamento e documentos por atendimento. |
+| Documentos | Tipo e atendimento autorizados preenchidos a partir do prontuário, com PDF e trilha existentes. |
+| Orçamentos | Painel de criação, busca de procedimentos do plano, cadastro relacionado e total estimado. |
+| Financeiro | Nova rota `/admin/financeiro`, navegação compartilhada e atalhos de recebimento e despesa. |
+| Estoque e laboratório | Ficha acessível pela busca e criação de guia em painel lateral. Compras, lotes e histórico permanecem acessíveis. |
+| CRM, BI, Portal e Inteligência | Entradas existentes e pesquisa de funcionalidades por perfil. Tarefas e lista de espera disponíveis a partir do painel diário. |
+| Configurações | Grupos de atalhos operacionais, financeiros e de segurança, além das preferências existentes. |

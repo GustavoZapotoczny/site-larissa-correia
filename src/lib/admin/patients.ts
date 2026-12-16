@@ -34,6 +34,7 @@ export const patientRegistration = z.strictObject({
 export const patientRequest = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('list'), search: optional(80), state: z.enum(['','active','inactive','incomplete']),
     page: z.number().int().min(0).max(199) }),
+  z.strictObject({ kind: z.literal('profile'), id:patientId }),
   z.strictObject({ kind: z.literal('save'), key: patientId, registration: patientRegistration,
     target: z.strictObject({ id: patientId, version: instant }).optional(), allowDuplicate: z.boolean() }),
 ]);
@@ -67,5 +68,6 @@ export const patientProfile = patientSummary.extend({
 
 export type PatientProfile = z.infer<typeof patientProfile>;
 export type PatientSummary = z.infer<typeof patientSummary>;
+export type PatientChoice = Pick<PatientSummary,'id'|'name'|'socialName'>;
 export type PatientRequest = z.infer<typeof patientRequest>;
 export type PatientRegistration = z.infer<typeof patientRegistration>;

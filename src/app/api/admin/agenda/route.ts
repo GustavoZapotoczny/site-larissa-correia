@@ -51,9 +51,10 @@ export async function POST(request: Request) {
   }
   if (data.kind === 'availability') {
     if (!permits(access.profile, data.eventId ? 'agenda.reschedule' : 'agenda.create')) return adminError(403, 'Sessão sem autorização.');
-    const result = await client.rpc('admin_agenda_availability', {
-      p_service: data.serviceId, p_professional: data.professionalId, p_date: data.date, p_event: data.eventId,
-    });
+    const args={p_service:data.serviceId,p_professional:data.professionalId,p_date:data.date};
+    const result=data.duration===undefined
+      ? await client.rpc('admin_agenda_availability',{...args,p_event:data.eventId})
+      : await client.rpc('admin_agenda_adjusted_availability',{...args,p_duration:data.duration});
     return agendaResponse(result.data, result.error, { operation: 'availability', remote });
   }
   if (data.kind === 'recover') {

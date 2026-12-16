@@ -7,7 +7,8 @@ import { privateEditionGrants } from '../../src/lib/admin/private-grants.mjs';
 
 const container = 'icon-v25102-postgres';
 const baseline = process.argv.includes('--baseline');
-const weekends = process.argv.includes('--v25-10-5');
+const easy = process.argv.includes('--v25-11');
+const weekends = easy || process.argv.includes('--v25-10-5');
 const integrated = weekends || process.argv.includes('--v25-10-4');
 const fixtures = { documents:{}, budgets:{} };
 const database = 'icon_preview_' + randomUUID().replaceAll('-', '').slice(0,12);
@@ -109,7 +110,12 @@ function run() {
     sql(call('admin_inventory_write',q(randomUUID())+','+json({op:'quick-purchase',reason:'Teste'}),dentist),'42501');
   }
 
-  if(weekends) return runAgendaHours(before,rowsBefore);
+  if(weekends) runAgendaHours(before,rowsBefore);
+  if(weekends&&!easy) return;
+  if(easy) {
+    runCpfSearch();
+    runAdjustedDuration();
+  }
 
   const operations=[
     ['admin_agenda_read','current_date,current_date'], ['admin_operational_read',q('reception')],
@@ -341,8 +347,53 @@ function run() {
   assert.ok(Array.isArray(ai.facts.availability));
   sql("update booking.clinic_settings set booking_enabled=true;");
   assert.equal(read('admin_context').homologacao,undefined);
+  if(easy) sql("update booking.clinic_settings set booking_enabled=false;");
   if(process.env.ICON_FIXTURE_REPORT) writeFileSync(process.env.ICON_FIXTURE_REPORT,JSON.stringify(fixtures));
   console.log('OK escrita clínica em outro profissional fictício, autoria, FDI, três documentos, plano, Financeiro, Controladoria, Estoque, Laboratório, CRM e Copilot.');
+}
+
+function runCpfSearch(){
+  const installer=readFileSync('supabase/private/20261215000600_icon_admin_easy_experience.sql','utf8');
+  assert.match(sql(installer),/V25\.11 instalada\|36\|t/);
+  sql(installer,'P0001');
+  const id=sql("select id from booking.patients where full_name='Pessoa Fictícia'");
+  sql(`update booking.patients set cpf='52998224725' where id='${id}'`);
+  const search=(term,actor=owner)=>read('admin_patient_list',q(term)+",'',0",actor).rows;
+  assert.deepEqual(search('529.982.247-25').map(({id})=>id),[id]);
+  assert.deepEqual(search('52998224725').map(({id})=>id),[id]);
+  assert.equal(search('529.982').length,0);
+  assert.ok(search('Pessoa Fictícia').some((row)=>row.id===id));
+  assert.ok(search('(10) 0000-0000').some((row)=>row.id===id));
+  assert.deepEqual(search('529.982.247-25',dentist),[]);
+  assert.ok(!('cpf' in search('529.982.247-25')[0]));
+  sql(call('admin_patient_list',"'529.982.247-25','',0",owner,{aal:'aal1'}),'42501');
+  console.log('OK pesquisa por nome, telefone e CPF exato, autorização AAL2 e proteção dos campos cadastrais.');
+}
+
+function runAdjustedDuration(){
+  const {nextSun}=fixtures.dates;
+  const resource=[q(procedure),q(professional),q(nextSun)].join(',');
+  const patient=sql("select id from booking.patients where full_name='Pessoa Fictícia'");
+  const create={op:'create',professionalId:professional,serviceId:procedure,patientId:patient,date:nextSun,time:'09:00',duration:55};
+  const api=(body,key=randomUUID())=>call('admin_agenda_command',q(key)+','+json(body));
+  sql(api({...create,duration:9}),'BK005');
+  assert.ok(read('admin_agenda_adjusted_availability',resource+',55').includes('09:00'));
+  sql(call('admin_agenda_adjusted_availability',resource+',55',owner,{aal:'aal1'}),'42501');
+  const key=randomUUID();
+  const result=JSON.parse(sql(api(create,key)));
+  assert.deepEqual(JSON.parse(sql(api(create,key))),result);
+  assert.equal(sql(`select admin_duration_minutes from booking.appointments where id='${result.id}'`),'55');
+  assert.equal(sql(`select duration_minutes from booking.services where id='${procedure}'`),'30');
+  sql(api({...create,time:'09:45',duration:30}),'BK003');
+  const event=read('admin_agenda_read',q(nextSun)+','+q(nextSun)).events.find(({id})=>id===result.id);
+  assert.ok(event);
+  assert.ok(read('admin_agenda_availability',resource+','+q(result.id)).includes('14:00'));
+  const moved=JSON.parse(sql(api({op:'move',id:result.id,version:event.version,professionalId:professional,
+    date:nextSun,time:'14:00',via:'arraste'})));
+  const movedEvent=read('admin_agenda_read',q(nextSun)+','+q(nextSun)).events.find(({id})=>id===moved.id);
+  assert.equal((Date.parse(movedEvent.endsAt)-Date.parse(movedEvent.startsAt))/60000,55);
+  sql(`update booking.appointments set admin_duration_minutes=null where lineage_id='${result.id}' and status='confirmado'`,'BK008');
+  console.log('OK duração ajustada, manutenção no arraste, imutabilidade, conflito e catálogo público preservado.');
 }
 
 function runAgendaHours(dentistBefore,usersBefore) {
@@ -472,8 +523,15 @@ function runAgendaHours(dentistBefore,usersBefore) {
   console.log('OK AAL2, escopo, RLS, auditoria, idempotência, recuperação, rollback, conflito e agendamento público independente.');
 }
 
+let keep=false;
 try {
   run();
+  if(easy&&process.env.ICON_BROWSER_DB){
+    const clinic=sql('select id from booking.clinic_settings');
+    writeFileSync(process.env.ICON_BROWSER_DB,JSON.stringify({database,owner,dentist,clinic,professional,dates:fixtures.dates}),
+      {mode:0o600,flag:'wx'});
+    keep=true;
+  }
 } finally {
-  docker('dropdb','-U','postgres','--if-exists',database);
+  if(!keep) docker('dropdb','-U','postgres','--if-exists',database);
 }

@@ -5,16 +5,17 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { dataPorExtenso, hojePaulista } from '@/lib/agendamento/calendar';
 import { digitosNacionais } from '@/lib/agendamento/validation';
-import { contactPreferences, patientList, patientRegistration, patientSaved,
-  type PatientProfile, type PatientRequest, type PatientSummary } from '@/lib/admin/patients';
+import { contactPreferences, patientList, patientProfile, patientRegistration, patientSaved,
+  type PatientChoice, type PatientProfile, type PatientRequest, type PatientSummary } from '@/lib/admin/patients';
 import { AdminButton, AdminEmpty, AdminField, AdminNotice, AdminTable, AdminTitle } from './Primitives';
 import { adminPost } from '@/lib/admin/client-session';
 import { Pager } from './OperationsUI';
+import { AdminDrawer } from './Drawer';
 
 export const patientPath = '/admin/pacientes';
 
 async function request(input: PatientRequest, signal?: AbortSignal) {
-  const response = await adminPost('/api/admin/pacientes', input, input.kind === 'list' ? 'read' : 'write', signal);
+  const response = await adminPost('/api/admin/pacientes', input, input.kind === 'save' ? 'write' : 'read', signal);
   const data = await response.json();
   if (!response.ok) throw new Error(data.mensagem || 'Não foi possível consultar o cadastro.');
   return data;
@@ -24,11 +25,17 @@ type PatientState = Extract<PatientRequest,{kind:'list'}>['state'];
 const failureMessage = (error: unknown) => error instanceof Error && !(error instanceof DOMException)
   ? error.message : 'A conexão com o cadastro foi interrompida. Tente novamente.';
 
-export function PatientDirectory({ canWrite }: { canWrite:boolean }) {
+export function PatientDirectory({ canWrite, canSchedule=false, canClinical=false, canReceive=false, startCreate=false }: {
+  canWrite:boolean; canSchedule?:boolean; canClinical?:boolean; canReceive?:boolean; startCreate?:boolean;
+}) {
   const [query,setQuery] = useState({ search:'', state:'' as PatientState, page:0 });
   const [result,setResult] = useState<{ rows:PatientSummary[]; more:boolean }>();
   const [error,setError] = useState('');
   const [loading,setLoading] = useState(true);
+  const [create,setCreate] = useState(canWrite&&startCreate);
+  const [selected,setSelected] = useState<string>();
+  const [preview,setPreview] = useState<PatientProfile>();
+  const [previewError,setPreviewError] = useState('');
 
   useEffect(() => {
     const control = new AbortController();
@@ -40,6 +47,19 @@ export function PatientDirectory({ canWrite }: { canWrite:boolean }) {
     return () => control.abort();
   },[query]);
 
+  useEffect(()=>{
+    if(!selected)return;
+    const control=new AbortController();
+    request({kind:'profile',id:selected},control.signal)
+      .then((value)=>{if(!control.signal.aborted)setPreview(patientProfile.parse(value));})
+      .catch((cause:unknown)=>{if(!control.signal.aborted)setPreviewError(failureMessage(cause));});
+    return ()=>control.abort();
+  },[selected]);
+
+  function open(id:string) {
+    setPreview(undefined);setPreviewError('');setSelected(id);
+  }
+
   function search(next: typeof query) {
     setLoading(true);
     setError('');
@@ -48,14 +68,14 @@ export function PatientDirectory({ canWrite }: { canWrite:boolean }) {
   }
 
   return <div className="adm-ops">
-    <AdminTitle title="ICON Patients" description="Cadastros e contatos de atendimento do ambiente local."
-      action={canWrite && <Link className="adm-button adm-primary" href={patientPath+'/novo'}>Novo paciente</Link>}/>
+    <AdminTitle title="Pacientes" description="Localize cadastros e consulte os próximos atendimentos."
+      action={canWrite && <AdminButton tone="primary" onClick={()=>setCreate(true)}>Novo paciente</AdminButton>}/>
     <form className="adm-card adm-ops-filters" aria-label="Filtros de pacientes" onSubmit={(event)=>{
       event.preventDefault();
       const data=new FormData(event.currentTarget);
       search({search:String(data.get('search') ?? '').trim(),state:String(data.get('state')) as PatientState,page:0});
     }}>
-      <AdminField label="Buscar paciente"><input name="search" type="search" autoComplete="off" maxLength={80}/></AdminField>
+      <AdminField label="Buscar paciente"><input name="search" type="search" placeholder="Nome, CPF ou telefone" autoComplete="off" maxLength={80}/></AdminField>
       <AdminField label="Situação"><select name="state"><option value="">Todos</option><option value="active">Ativos</option>
         <option value="inactive">Inativos</option><option value="incomplete">Cadastro pendente</option></select></AdminField>
       <AdminButton type="submit">Buscar</AdminButton>
@@ -68,16 +88,43 @@ export function PatientDirectory({ canWrite }: { canWrite:boolean }) {
         rows={result.rows.map((row)=>({id:row.id,cells:[
           <div key="patient"><strong>{row.name}</strong>{row.socialName && <div className="adm-caption">{row.socialName}</div>}</div>,
           row.active ? 'Ativo' : 'Inativo', row.complete ? dateOnly(row.createdAt) : 'Pendente',
-          dateOnly(row.updatedAt), <Link key="profile" className="adm-button adm-secondary" href={patientPath+'/'+row.id}>Abrir perfil</Link>,
+          dateOnly(row.updatedAt), <AdminButton key="profile" onClick={()=>open(row.id)} aria-label={'Abrir ficha de '+row.name}>Abrir ficha</AdminButton>,
         ]}))}/>
       <Pager page={query.page} more={result.more && query.page<199} select={(page)=>search({...query,page})}/>
     </> : <><AdminEmpty title="Nenhum paciente encontrado" description="Ajuste os filtros para consultar os cadastros."/>
       {!!query.page && <Pager page={query.page} more={false} select={(page)=>search({...query,page})}/>}</>)}
+    <AdminDrawer title="Novo paciente" open={create} close={()=>setCreate(false)}>
+      {create&&<PatientForm compact close={()=>setCreate(false)} onSaved={({id})=>{
+        setCreate(false);search({...query});open(id);
+      }}/>}
+    </AdminDrawer>
+    <AdminDrawer title={preview?.socialName||preview?.name||'Ficha resumida'} open={!!selected} close={()=>setSelected(undefined)}>
+      {previewError&&<AdminNotice kind="error">{previewError}</AdminNotice>}
+      {selected&&!preview&&!previewError&&<p role="status">Carregando ficha…</p>}
+      {preview&&<>
+        <p>{preview.active?'Paciente ativo':'Paciente inativo'} · {preview.complete?'Cadastro completo':'Cadastro pendente'}</p>
+        {preview.details?.phone&&<p>{preview.details.phone}</p>}
+        <section className="adm-card adm-patient-section">
+          <h3>Próximo atendimento</h3>
+          {preview.appointments?.filter((row)=>row.upcoming).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt)).slice(0,1)
+            .map((row)=><p key={row.id}>{dateOnly(row.startsAt)} · {row.service}</p>)}
+          {!preview.appointments?.some((row)=>row.upcoming)&&<p>Nenhum atendimento futuro.</p>}
+        </section>
+        <div className="adm-auth-actions">
+          {canSchedule&&preview.active&&<Link className="adm-button adm-primary" href={'/admin/agenda?nova=1&paciente='+preview.id}>Agendar</Link>}
+          {canClinical&&<Link className="adm-button" href={'/admin/prontuarios/'+preview.id}>Prontuário</Link>}
+          {canReceive&&<Link className="adm-button" href={'/admin/financeiro/contas-a-receber?paciente='+preview.id}>Receber</Link>}
+          <Link className="adm-button" href={patientPath+'/'+preview.id}>Abrir perfil completo</Link>
+        </div>
+      </>}
+    </AdminDrawer>
   </div>;
 }
 
-export function ExistingPatientPicker({ selected, select }: { selected?:PatientSummary; select:(patient?:PatientSummary)=>void }) {
-  const [expanded,setExpanded] = useState(false);
+export function ExistingPatientPicker({ selected, select, initiallyOpen=false }: {
+  selected?:PatientChoice; select:(patient?:PatientChoice)=>void; initiallyOpen?:boolean;
+}) {
+  const [expanded,setExpanded] = useState(initiallyOpen);
   const [term,setTerm] = useState('');
   const [result,setResult] = useState<PatientSummary[]>();
   const [error,setError] = useState('');
@@ -116,7 +163,9 @@ function dateOnly(value:string) {
   return dataPorExtenso(hojePaulista(new Date(value)));
 }
 
-export function PatientForm({ patient, close }: { patient?:PatientProfile; close?:()=>void }) {
+export function PatientForm({ patient, close, compact=false, onSaved }: {
+  patient?:PatientProfile; close?:()=>void; compact?:boolean; onSaved?:(patient:PatientChoice)=>void;
+}) {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [warning,setWarning] = useState<Extract<ReturnType<typeof patientSaved.parse>,{state:'duplicates'}> & { fingerprint:string }>();
@@ -161,6 +210,10 @@ export function PatientForm({ patient, close }: { patient?:PatientProfile; close
       if (saved.state==='duplicates') { setWarning({...saved,fingerprint}); return; }
       attempt.current=undefined;
       setWarning(undefined);
+      if(onSaved) {
+        onSaved({id:saved.id,name:registration.data.name,socialName:registration.data.socialName||null});
+        return;
+      }
       close?.();
       router.replace(patientPath+'/'+saved.id);
       router.refresh();
@@ -172,14 +225,18 @@ export function PatientForm({ patient, close }: { patient?:PatientProfile; close
     <AdminNotice>Use somente dados fictícios. Reserve as observações a assuntos administrativos.</AdminNotice>
     <div className="adm-agenda-fields">
       <AdminField label="Nome completo"><input name="name" required minLength={5} maxLength={100} defaultValue={patient?.name}/></AdminField>
-      <AdminField label="Nome social"><input name="socialName" maxLength={100} defaultValue={patient?.socialName ?? ''}/></AdminField>
       <AdminField label="Data de nascimento"><input type="date" name="birthDate" required min="1900-01-01" max={today} defaultValue={details?.birthDate ?? ''}/></AdminField>
-      <AdminField label="CPF (opcional)"><input name="cpf" inputMode="numeric" maxLength={14} defaultValue={details?.cpf ?? ''}/></AdminField>
       <AdminField label="Telefone com DDD"><input type="tel" name="phone" required maxLength={24} defaultValue={details?.phone ?? ''}/></AdminField>
+      <AdminField label="Responsável legal (obrigatório para menores)"><input name="guardianName" maxLength={100} defaultValue={details?.guardianName ?? ''}/></AdminField>
+    </div>
+    <details open={compact?undefined:true} className="adm-easy-details">
+      <summary>Dados complementares</summary>
+      <div className="adm-agenda-fields">
+      <AdminField label="Nome social"><input name="socialName" maxLength={100} defaultValue={patient?.socialName ?? ''}/></AdminField>
+      <AdminField label="CPF (opcional)"><input name="cpf" inputMode="numeric" maxLength={14} defaultValue={details?.cpf ?? ''}/></AdminField>
       <AdminField label="E-mail"><input type="email" name="email" maxLength={180} defaultValue={details?.email ?? ''}/></AdminField>
       <AdminField label="Endereço"><input name="address" maxLength={220} defaultValue={details?.address ?? ''}/></AdminField>
       <AdminField label="CEP"><input name="postalCode" inputMode="numeric" maxLength={9} defaultValue={details?.postalCode ?? ''}/></AdminField>
-      <AdminField label="Responsável legal (obrigatório para menores)"><input name="guardianName" maxLength={100} defaultValue={details?.guardianName ?? ''}/></AdminField>
       <AdminField label="Telefone do responsável"><input type="tel" name="guardianPhone" maxLength={24} defaultValue={details?.guardianPhone ?? ''}/></AdminField>
       <AdminField label="Preferência de contato"><select name="contactPreference" defaultValue={details?.contactPreference ?? 'none'}>
         {Object.entries(contactPreferences).map(([key,label])=><option key={key} value={key}>{label}</option>)}
@@ -187,8 +244,9 @@ export function PatientForm({ patient, close }: { patient?:PatientProfile; close
       <AdminField label="Situação"><select name="active" defaultValue={patient?.active === false ? 'false' : 'true'}>
         <option value="true">Ativo</option><option value="false">Inativo</option>
       </select></AdminField>
-    </div>
-    <AdminField label="Observações administrativas"><textarea name="administrativeNotes" maxLength={500} rows={3} defaultValue={details?.administrativeNotes ?? ''}/></AdminField>
+      </div>
+      <AdminField label="Observações administrativas"><textarea name="administrativeNotes" maxLength={500} rows={3} defaultValue={details?.administrativeNotes ?? ''}/></AdminField>
+    </details>
     {warning && <div className="adm-notice" role="alert">
       <strong>Possíveis cadastros duplicados</strong>
       <ul>{warning.rows.map((entry)=><li key={entry.id}><Link href={patientPath+'/'+entry.id}>{entry.name}</Link>
@@ -200,7 +258,7 @@ export function PatientForm({ patient, close }: { patient?:PatientProfile; close
     <div className="adm-auth-actions">
       <AdminButton tone="primary" type="submit" disabled={busy}>{busy ? 'Salvando…'
         : warning && !warning.rows.some(({sameCpf})=>sameCpf) ? 'Salvar como cadastro distinto' : 'Salvar paciente'}</AdminButton>
-      {close ? <AdminButton disabled={busy} onClick={close}>Cancelar edição</AdminButton>
+      {close ? <AdminButton disabled={busy} onClick={close}>{patient?'Cancelar edição':'Voltar'}</AdminButton>
         : <Link className="adm-button adm-secondary" href={patientPath}>Voltar para pacientes</Link>}
     </div>
   </form>;

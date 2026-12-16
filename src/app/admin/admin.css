@@ -640,3 +640,34 @@
   .adm-metric[data-icon='true'] { grid-template-columns: minmax(0,1fr); }
   .adm-metric-icon { grid-row: auto; }
 }
+
+/* V25.11 · Easy Experience */
+.adm-global-trigger { flex: 0 1 auto; min-inline-size: 0; border-radius: 30px; background: var(--adm-subtle); }
+.adm-global-trigger kbd { font: 600 .72rem var(--body); border: 1px solid var(--adm-border); padding: 1px 4px;
+  border-radius: 4px; color: var(--adm-muted); white-space: nowrap; }
+.adm-search-results { display: grid; gap: 12px; }
+.adm-search-results h3 { margin: 0 0 5px; }
+.adm-search-results ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--adm-border); border-radius: 9px; }
+.adm-search-results li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+.adm-search-results li + li { border-top: 1px solid var(--adm-border); }
+.adm-search-results li > a:first-child { display: grid; align-content: center; flex: 1 1 auto; min-height: 44px; padding: 4px; overflow-wrap: anywhere; }
+.adm-search-results li > a small { color: var(--adm-muted); }
+.adm-dashboard-grid { display: grid; align-items: start; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 16px; }
+.adm-dashboard-grid :is(.adm-dashboard-list,.adm-empty) { min-inline-size: 0; }
+.adm-dashboard-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-block-end: 4px; }
+.adm-easy-details > summary { cursor: pointer; padding: 9px 0; min-height: 44px; font-weight: 700; }
+.adm-easy-details[open] > summary { margin-bottom: 8px; }
+.adm-finance-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.adm-finance-tabs [aria-current='page'] { background: var(--adm-gold-soft); font-weight: 740; }
+@media (max-width: 1024px) { .adm-global-trigger > kbd { display: none; } }
+@media (max-width: 820px) {
+  .adm-global-trigger > span { display: none; }
+  .adm-top-end .adm-global-trigger { flex: 0 0 44px; }
+  .adm-dashboard-grid { grid-template-columns: minmax(0,1fr); }
+}
+.adm-calendar-picker { max-inline-size: 34rem; }
+.adm-cal-scroll:focus-visible { outline-offset: 2px; }
+@media (max-width: 420px) {
+  .adm-top-end > .adm-env { display: none; }
+  .adm-topbar .adm-clinic-name { font-size: .65rem; }
+}

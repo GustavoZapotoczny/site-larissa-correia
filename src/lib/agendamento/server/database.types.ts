@@ -883,6 +883,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
+            "admin_agenda_adjusted_availability":
+{ Args: { "p_date": string,"p_duration": number,"p_professional": string,"p_service": string }; Returns: Json
+                           },
             "admin_agenda_availability":
 { Args: { "p_date": string,"p_event"?: string,"p_professional": string,"p_service": string }; Returns: Json
                            },

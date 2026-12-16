@@ -12,8 +12,8 @@ import { agendaCommand, commandPermissions, type AppointmentRecord, type Operati
 import { permits, type AdminProfile } from '@/lib/admin/permissions';
 import { JourneyDetails } from './Journey';
 import { AdminButton, AdminField, AdminNotice } from './Primitives';
-import { ExistingPatientPicker } from './Patients';
-import type { PatientSummary } from '@/lib/admin/patients';
+import { ExistingPatientPicker, PatientForm } from './Patients';
+import type { PatientChoice } from '@/lib/admin/patients';
 import { agendaPost } from './useAgendaData';
 import type { AgendaCommandController } from './useAgendaCommand';
 
@@ -30,15 +30,15 @@ export function originalDestination(record: AppointmentRecord): Destination {
   return { date: hojePaulista(new Date(record.startsAt)), professionalId: record.professionalId ?? '', time: timeInSaoPaulo(record.startsAt) };
 }
 
-function useSlots(serviceId: string, professionalId: string, date: string, eventId?: string) {
+function useSlots(serviceId: string, professionalId: string, date: string, eventId?: string, duration?:number) {
   const [result, setResult] = useState<{ selection: string; slots?: string[]; error?: string }>();
-  const selection = serviceId + '/' + professionalId + '/' + date;
+  const selection = [serviceId,professionalId,date,eventId,duration].join('/');
   useEffect(() => {
     if (!serviceId || !professionalId || !date) return;
     const request = new AbortController();
     async function load() {
       try {
-        const value = await agendaPost({ kind: 'availability', serviceId, professionalId, date, eventId }, request.signal);
+        const value = await agendaPost({ kind: 'availability', serviceId, professionalId, date, eventId, duration }, request.signal);
         if (!request.signal.aborted) setResult({ selection, slots: Array.isArray(value) ? value : [] });
       } catch (error) {
         if (!request.signal.aborted) setResult({ selection, error: error instanceof Error ? error.message : 'Falha ao consultar horários.' });
@@ -46,31 +46,37 @@ function useSlots(serviceId: string, professionalId: string, date: string, event
     }
     void load();
     return () => request.abort();
-  }, [serviceId, professionalId, date, eventId, selection]);
+  }, [serviceId, professionalId, date, eventId, selection,duration]);
   return result?.selection === selection ? result : undefined;
 }
 
-type AgendaFormData = Pick<OperationalAgenda, 'today' | 'professionals'> & {
+type AgendaFormData = Pick<OperationalAgenda, 'today' | 'professionals' | 'customDuration'> & {
   services: (Omit<OperationalAgenda['services'][number], 'before' | 'after'> & { before?: number; after?: number })[];
 };
 
-export function OperationForm({ panel, data, command, close, canLink = false }: {
+export function OperationForm({ panel, data, command, close, canLink = false, canRegister=false, initialPatient }: {
   panel: Extract<AgendaPanelState, { kind: 'create' | 'move' | 'block' }>; data: AgendaFormData;
-  command: AgendaCommandController; close: () => void; canLink?: boolean;
+  command: AgendaCommandController; close: () => void; canLink?: boolean; canRegister?:boolean; initialPatient?:PatientChoice;
 }) {
   const isMove = panel.kind === 'move';
   const isBlock = panel.kind === 'block';
   const [professionalId, setProfessional] = useState(panel.target.professionalId || data.professionals[0]?.id || '');
   const [serviceId, setService] = useState(isMove ? panel.record.serviceId ?? '' : '');
+  const [durationInput,setDurationInput]=useState('');
   const [date, setDate] = useState<string>(panel.target.date);
   const [time, setTime] = useState(panel.target.time);
   const [end, setEnd] = useState('');
   const [invalid, setInvalid] = useState('');
-  const [patient,setPatient] = useState<PatientSummary>();
+  const [patient,setPatient] = useState(initialPatient);
+  const [register,setRegister] = useState(false);
+  const [minimal,setMinimal] = useState(!canLink);
   const record = isMove ? panel.record : undefined;
-  const availability = useSlots(serviceId, isBlock ? '' : professionalId, date, record?.id);
   const service = data.services.find((item) => item.id === serviceId);
-  const duration = record ? (Date.parse(record.endsAt) - Date.parse(record.startsAt)) / 60000 : service?.duration;
+  const adjustable=data.customDuration&&panel.kind==='create';
+  const requested=adjustable&&durationInput?Number(durationInput):undefined;
+  const validDuration=requested===undefined||(Number.isInteger(requested)&&requested>=10&&requested<=240);
+  const availability = useSlots(serviceId, isBlock||!validDuration ? '' : professionalId, date, record?.id, requested);
+  const duration = record ? (Date.parse(record.endsAt) - Date.parse(record.startsAt)) / 60000 : requested??service?.duration;
   const finish = time && duration ? formatHour(minutesFromTime(time) + duration) : '—';
   const original = record ? originalDestination(record) : undefined;
   const professionals = isMove ? data.professionals.filter(({ id }) => service?.professionals.includes(id)) : data.professionals;
@@ -82,33 +88,42 @@ export function OperationForm({ panel, data, command, close, canLink = false }: 
     const input = panel.kind === 'move'
       ? { op: 'move', ...destination, id: panel.record.id, version: panel.record.version, via: panel.via }
       : panel.kind === 'block' ? { op: 'block', ...destination, end, reason: fields.get('reason') }
-        : { op: 'create', ...destination, serviceId, ...(patient ? {patientId:patient.id}
+        : { op: 'create', ...destination, serviceId, duration:requested, ...(patient ? {patientId:patient.id}
           : {name:fields.get('name'),phone:'+55'+digitosNacionais(String(fields.get('phone') ?? ''))}) };
     const result = agendaCommand.safeParse(input);
-    if (!result.success) { setInvalid('Confira os campos preenchidos. Use somente dados fictícios.'); return; }
+    if (!result.success) {
+      setInvalid(!isMove&&!isBlock&&!patient&&!minimal?'Selecione um paciente ou informe o contato mínimo.':'Confira os campos preenchidos. Use somente dados fictícios.');
+      return;
+    }
     setInvalid('');
     void command.send(result.data);
   }
 
-  return <form className="adm-auth-form adm-agenda-form" onSubmit={submit} aria-busy={command.busy}>
+  return <>
+    {register&&<PatientForm compact close={()=>setRegister(false)} onSaved={(entry)=>{setPatient(entry);setRegister(false);}}/>}
+    <div hidden={register}><form className="adm-auth-form adm-agenda-form" onSubmit={submit} aria-busy={command.busy}>
     <AdminNotice>Use somente dados fictícios.</AdminNotice>
     {original && <p><strong>Horário original</strong><br/>{dataPorExtenso(original.date)} · {original.time} · {
       data.professionals.find(({ id }) => id === original.professionalId)?.label ?? 'Profissional do registro'}</p>}
     {panel.kind === 'move' && <p><strong>Horário proposto</strong><br/>{date ? dataPorExtenso(date as DateKey) : 'Selecione a data'} · {time || '—'} · {
       data.professionals.find(({ id }) => id === professionalId)?.label ?? 'Selecione o profissional'}</p>}
-    {!isMove && !isBlock && canLink && <ExistingPatientPicker selected={patient} select={setPatient}/>}
-    {!isMove && !isBlock && !patient && <>
-      <AdminField label="Nome do contato fictício"><input name="name" required minLength={5} maxLength={100} autoComplete="off"/></AdminField>
-      <AdminField label="Telefone fictício com DDD"><input name="phone" type="tel" required maxLength={22} autoComplete="off"/></AdminField>
+    {!isMove && !isBlock && canLink && <>
+      <ExistingPatientPicker selected={patient} select={setPatient} initiallyOpen/>
+      {canRegister&&!patient&&<AdminButton onClick={()=>setRegister(true)}>Cadastrar paciente</AdminButton>}
     </>}
+    {!isMove && !isBlock && !patient && <details className="adm-easy-details" open={minimal} onToggle={(event)=>setMinimal(event.currentTarget.open)}>
+      <summary>Usar contato mínimo</summary>
+      <AdminField label="Nome do contato fictício"><input name="name" required={minimal} minLength={5} maxLength={100} autoComplete="off"/></AdminField>
+      <AdminField label="Telefone fictício com DDD"><input name="phone" type="tel" required={minimal} maxLength={22} autoComplete="off"/></AdminField>
+    </details>}
     <AdminField label="Profissional"><select aria-label="Profissional" value={professionalId} required onChange={(event) => {
       setProfessional(event.target.value);
-      if (!isMove && service && !service.professionals.includes(event.target.value)) setService('');
+      if (!isMove && service && !service.professionals.includes(event.target.value)) {setService('');setDurationInput('');}
     }}>
       <option value="">Selecione</option>{professionals.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
     </select></AdminField>
     {!isBlock && (record ? <p><strong>Serviço</strong> {record.service}</p> :
-      <AdminField label="Serviço"><select aria-label="Serviço" value={serviceId} required onChange={(event) => setService(event.target.value)}>
+      <AdminField label="Serviço"><select aria-label="Serviço" value={serviceId} required onChange={(event) => {setService(event.target.value);setDurationInput('');}}>
         <option value="">Selecione</option>
         {data.services.filter(({ professionals }) => professionals.includes(professionalId)).map(({ id, label, duration }) =>
           <option key={id} value={id}>{label} ({duration} min)</option>)}
@@ -117,6 +132,11 @@ export function OperationForm({ panel, data, command, close, canLink = false }: 
       <AdminField label="Data"><input type="date" required min={data.today} value={date} onChange={(event) => setDate(event.target.value)}/></AdminField>
       <AdminField label="Horário inicial"><input type="time" required value={time} onChange={(event) => setTime(event.target.value)}/></AdminField>
     </div>
+    {adjustable&&service&&<details className="adm-easy-details"><summary>Opções adicionais</summary>
+      <AdminField label="Duração do atendimento em minutos"><input type="number" min={10} max={240} step={1}
+        placeholder={String(service.duration)} value={durationInput} onChange={(event)=>setDurationInput(event.target.value)}/></AdminField>
+      <p className="adm-caption">Sugestão do serviço: {service.duration} min. Preparo e finalização ocupam horários adicionais.</p>
+    </details>}
     {isBlock ? <>
       <AdminField label="Horário final"><input type="time" required value={end} onChange={(event) => setEnd(event.target.value)}/></AdminField>
       <AdminField label="Motivo administrativo"><select name="reason" defaultValue="indisponibilidade">
@@ -139,20 +159,22 @@ export function OperationForm({ panel, data, command, close, canLink = false }: 
     </>}
     {(invalid || command.message) && <AdminNotice kind="error">{invalid || command.message}</AdminNotice>}
     <div className="adm-auth-actions">
-      <AdminButton type="submit" tone="primary" disabled={command.busy}>{command.busy ? 'Processando…'
+      <AdminButton type="submit" tone="primary" disabled={command.busy||!validDuration}>{command.busy ? 'Processando…'
         : isMove ? 'Confirmar remarcação' : isBlock ? 'Confirmar bloqueio' : 'Criar consulta'}</AdminButton>
       <AdminButton disabled={command.busy} onClick={close}>{isMove ? 'Cancelar remarcação' : 'Voltar'}</AdminButton>
     </div>
-  </form>;
+    </form></div>
+  </>;
 }
 
-export function AgendaPanel({ panel, data, profile, move, command, close }: {
+export function AgendaPanel({ panel, data, profile, move, command, close, initialPatient }: {
   panel: AgendaPanelState; data: OperationalAgenda; profile: AdminProfile; move: (record: AppointmentRecord) => void;
-  command: AgendaCommandController; close: () => void;
+  command: AgendaCommandController; close: () => void; initialPatient?:PatientChoice;
 }) {
   if (panel.kind === 'info') return null;
   if (panel.kind !== 'event') return <OperationForm panel={panel} data={data} command={command} close={close}
-    canLink={permits(profile,'patients.read') && permits(profile,'patients.link')}/>;
+    initialPatient={panel.kind==='create'?initialPatient:undefined}
+    canRegister={permits(profile,'patients.write')} canLink={permits(profile,'patients.read') && permits(profile,'patients.link')}/>;
   return <AppointmentDetails record={panel.record} data={data} profile={profile} move={move} command={command}/>;
 }
 

@@ -36,7 +36,8 @@ with manifest(version, migration_name, file_md5) as (
     ('20261215000200', 'icon_homologation_owner', '844a61e07542e136e8bc5173bb52edbb'),
     ('20261215000300', 'icon_homologation_clinical_journey', '60c822e865dfca3210b154573902124c'),
     ('20261215000400', 'icon_admin_workspaces', '345ec6966be2720ecbba6b5f6539616e'),
-    ('20261215000500', 'icon_admin_agenda_hours', 'a169f112a9181670d0d3efe90f2b9777')
+    ('20261215000500', 'icon_admin_agenda_hours', 'a169f112a9181670d0d3efe90f2b9777'),
+    ('20261215000600', 'icon_admin_easy_experience', 'f73949c16cb03f477b88a43b1603fef0')
 ), expected as (
   select * from manifest where case version
     when '20261215000100' then to_regprocedure('booking.admin_test_clinic()') is not null
@@ -44,6 +45,7 @@ with manifest(version, migration_name, file_md5) as (
     when '20261215000300' then exists(select 1 from supabase_migrations.schema_migrations where version='20261215000300')
     when '20261215000400' then exists(select 1 from supabase_migrations.schema_migrations where version='20261215000400')
     when '20261215000500' then exists(select 1 from supabase_migrations.schema_migrations where version='20261215000500')
+    when '20261215000600' then exists(select 1 from supabase_migrations.schema_migrations where version='20261215000600')
     else true end
 ), installed as (
   select version, name, md5(array_to_string(statements, E'\n')) as stored_md5

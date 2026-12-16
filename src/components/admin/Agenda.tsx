@@ -8,6 +8,7 @@ import { agendaReference, agendaStatus, eventOnDay, mondayOf, type Destination }
 import { persistedStatuses, type AppointmentRecord, type AgendaCommand, type AgendaRecovery } from '@/lib/admin/agenda-contract';
 import { operationLabels } from '@/lib/admin/operations';
 import { permits, type AdminProfile } from '@/lib/admin/permissions';
+import type { PatientChoice } from '@/lib/admin/patients';
 import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTitle, MetricGrid } from './Primitives';
 import { AdminDrawer } from './Drawer';
 import { AgendaHours } from './AgendaHours';
@@ -73,7 +74,10 @@ function MonthGrid({ dates, date, today, events, selectDay }: {
   </div>;
 }
 
-export function Agenda({ today, profile, storageScope, initialDate, openCreate }: { today: DateKey; profile: AdminProfile; storageScope: string; initialDate?: DateKey; openCreate?: boolean }) {
+export function Agenda({ today, profile, storageScope, initialDate, openCreate, initialPatient, initialEvent, openHours }: {
+  today:DateKey; profile:AdminProfile; storageScope:string; initialDate?:DateKey; openCreate?:boolean;
+  initialPatient?:PatientChoice; initialEvent?:string;openHours?:boolean;
+}) {
   const mobile = useSyncExternalStore(subscribeMobile, () => matchMedia(mobileQuery).matches, () => false);
   const preference = useSyncExternalStore(subscribeView, storedView, () => null);
   const [selectedView, setSelectedView] = useState<View | undefined>(initialDate ? 'dia' : undefined);
@@ -85,9 +89,10 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
-  const [panel, setPanel] = useState<AgendaPanelState | HoursPanel | undefined>(openCreate
+  const [explicitPanel, setExplicitPanel] = useState<AgendaPanelState | HoursPanel | undefined>(openCreate
     ? { kind:'create', target:{date:initialDate && initialDate>=today ? initialDate : today,professionalId:profile.profissionalId ?? '',time:''} }
-    : undefined);
+    : openHours?{kind:'hours',date:initialDate??today,professionalId:profile.profissionalId??'',quick:false}:undefined);
+  const [linkedEvent,setLinkedEvent]=useState(initialEvent);
   const [announcement, setAnnouncement] = useState<ReactNode>();
   const week = mondayOf(focusDate);
   const weekDays = Array.from({ length: 7 }, (_, index) => somarDias(week, index));
@@ -95,6 +100,11 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
   const params = new URLSearchParams({ from: dates[0], through: dates[dates.length - 1] });
   if (professional) params.set('profissional', professional);
   const { data, lastData, error, denied, refresh } = useAgendaData(params.toString());
+  const foundEvent=linkedEvent ? data?.events.find(({id})=>id===linkedEvent) : undefined;
+  const panel=explicitPanel??(foundEvent?{kind:'event' as const,record:foundEvent}:undefined);
+  function setPanel(value:AgendaPanelState | HoursPanel | undefined) {
+    setLinkedEvent(undefined);setExplicitPanel(value);
+  }
   const currentPanel = panel?.kind === 'event'
     ? { ...panel, record: data?.events.find(({id}) => id===panel.record.id) ?? panel.record }
     : panel;
@@ -223,6 +233,9 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
         {canEditHours && <AdminButton onClick={() => editHours()}><Icon name="clock" size={16}/> Jornadas</AdminButton>}
       </div>
       {announcement && <AdminNotice kind="success">{announcement}</AdminNotice>}
+      <details className="adm-easy-details adm-calendar-picker"><summary>Calendário auxiliar</summary>
+        <MonthGrid dates={monthDates(focusDate)} date={focusDate} today={dateNow} events={[]} selectDay={openDay}/>
+      </details>
       {!panel && recovery}
       {error && <div><AdminNotice kind="error">{error}</AdminNotice><AdminButton onClick={refresh}>Tentar novamente</AdminButton></div>}
       {denied ? null : !data ? !error && <p role="status">Carregando agenda…</p> : <>
@@ -250,12 +263,14 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate }
       close={() => { if (!command.busy) setPanel(undefined); }}>
       {panel && recovery}
       {currentPanel?.kind === 'hours'
-        ? lastData?.hoursThrough && permits(profile,'admin.settings') && <AgendaHours initialDate={currentPanel.date}
+        ? lastData?.hoursThrough && permits(profile,'admin.settings') ? <AgendaHours initialDate={currentPanel.date}
             initialProfessional={currentPanel.professionalId} quick={currentPanel.quick} today={dateNow}
             through={lastData.hoursThrough} professionals={profiles} command={command}/>
+          : <AdminNotice>{lastData?'As jornadas precisam estar habilitadas nesta instalação.':'Consultando jornadas…'}</AdminNotice>
         : currentPanel?.kind === 'info' && permits(profile,'waiting.suggest')
           ? <WaitingSuggestions today={dateNow} initialDay={focusDate} professional={professional} profile={profile} command={command}/>
           : currentPanel && lastData && <AgendaPanel key={currentPanel.kind} panel={currentPanel} data={lastData} profile={profile} move={startMove}
+              initialPatient={initialPatient}
               command={command} close={() => setPanel(undefined)}/>}
     </AdminDrawer>
   </div>;

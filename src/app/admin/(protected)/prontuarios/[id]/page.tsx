@@ -26,6 +26,6 @@ export default async function ClinicalPatientPage({ params, searchParams }: {
   return <>
     {permits(access.profile,'lab.read')&&<Link className="adm-inline-link" href={'/admin/laboratorio?paciente='+id.data}>Histórico laboratorial</Link>}
     <ClinicalPanel data={result.data} permissions={access.profile.permissoes}
-    appointment={appointment} actor={access.user.id} initialView={secao === 'odontograma' ? 'teeth' : secao === 'anamnese' ? 'anamnesis' : 'evolution'}/>
+    appointment={appointment} actor={access.user.id} initialView={secao === 'odontograma' ? 'teeth' : secao === 'anamnese' ? 'anamnesis' : secao === 'resumo' ? 'summary' : 'evolution'}/>
   </>;
 }

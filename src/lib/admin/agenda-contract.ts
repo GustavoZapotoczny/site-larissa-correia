@@ -15,6 +15,7 @@ export const journeyMilestoneLabels = { arrival: 'Chegada', started: 'Início', 
 export const journeyMilestone = z.enum(['arrival', 'started', 'finished', 'departure']);
 export const localJourneyTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/);
 const contact = z.union([z.strictObject({ name, phone }), z.strictObject({ patientId: uuid })]);
+const adjustedDuration = z.number().int().min(10).max(240);
 const preferences = {
   serviceId: uuid, professionalId: uuid.nullable(), flexible: z.boolean(),
   from: diaSchema, through: diaSchema, weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7),
@@ -40,8 +41,8 @@ const hoursWindows = z.array(z.strictObject({
 export const agendaHours = z.object({ windows: hoursWindows, version: uuid.nullable() });
 
 export const agendaCommand = z.union([
-  z.strictObject({ op: z.literal('create'), ...destination, serviceId: uuid, ...contact.options[0].shape }),
-  z.strictObject({ op: z.literal('create'), ...destination, serviceId: uuid, ...contact.options[1].shape }),
+  z.strictObject({ op: z.literal('create'), ...destination, serviceId: uuid, duration:adjustedDuration.optional(), ...contact.options[0].shape }),
+  z.strictObject({ op: z.literal('create'), ...destination, serviceId: uuid, duration:adjustedDuration.optional(), ...contact.options[1].shape }),
   z.strictObject({ op: z.literal('move'), ...destination, ...reference, via: z.enum(['painel', 'arraste']) }),
   z.strictObject({ op: z.literal('confirm'), ...reference }),
   z.strictObject({ op: z.literal('cancel'), ...reference }),
@@ -87,7 +88,8 @@ export const agendaRecovery = z.discriminatedUnion('state', [
 export const agendaRequest = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('command'), key: uuid, command: agendaCommand }),
   pendingAgendaAttempt.extend({ kind: z.literal('recover') }),
-  z.strictObject({ kind: z.literal('availability'), serviceId: uuid, professionalId: uuid, date: diaSchema, eventId: uuid.optional() }),
+  z.strictObject({ kind: z.literal('availability'), serviceId: uuid, professionalId: uuid, date: diaSchema, eventId: uuid.optional(),
+    duration:adjustedDuration.optional() }).refine(({eventId,duration})=>!eventId||duration===undefined),
   z.strictObject({ kind: z.literal('hours'), professionalId: uuid, target: hoursTarget }),
 ]);
 
@@ -103,6 +105,7 @@ export const appointmentRecord = z.object({
 export const operationalAgenda = z.object({
   source: z.literal('persistido'), today: diaSchema, now: z.number(),
   hoursThrough: diaSchema.optional(),
+  customDuration:z.boolean().optional(),
   events: z.array(appointmentRecord),
   professionals: z.array(z.object({ id: uuid, label: z.string() })),
   services: z.array(z.object({ id: uuid, label: z.string(), duration: z.number(), before: z.number(), after: z.number(), professionals: z.array(uuid) })),

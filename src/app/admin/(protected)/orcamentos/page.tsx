@@ -5,10 +5,10 @@ import { authClient,requireAdmin } from '@/lib/admin/session';
 import { budgetList,budgetOptions } from '@/lib/admin/treatment';
 
 export const metadata={title:'Orçamentos'};
-export default async function BudgetsPage({searchParams}:{searchParams:Promise<{plano?:string;paciente?:string}>}) {
+export default async function BudgetsPage({searchParams}:{searchParams:Promise<{plano?:string;paciente?:string;novo?:string}>}) {
   const {config,token,profile}=await requireAdmin('budgets.read');
   const canWrite=permits(profile,'budgets.write');
-  const {plano,paciente}=await searchParams;
+  const {plano,paciente,novo}=await searchParams;
   const plan=clinicalId.safeParse(plano);
   const subject=clinicalId.safeParse(paciente).data;
   const db=authClient(config,token);
@@ -18,5 +18,6 @@ export default async function BudgetsPage({searchParams}:{searchParams:Promise<{
   ]);
   const rows=budgetList.safeParse(list.data);
   const options=budgetOptions.safeParse(selection?.data);
-  return <BudgetsDirectory key={subject} initial={rows.success ? rows.data : null} canWrite={canWrite} initialOptions={options.data} subject={subject}/>;
+  return <BudgetsDirectory key={[subject,plan.data,novo].join(':')} initial={rows.success ? rows.data : null} canWrite={canWrite}
+    initialOptions={options.data} subject={subject} openCreate={novo==='1'} canRegister={permits(profile,'patients.write')&&permits(profile,'patients.read')}/>;
 }

@@ -19,6 +19,10 @@ export async function POST(request: Request) {
   const input = await readAdminBody(request, patientRequest);
   if (!input) return adminError(400, 'Confira os campos do cadastro.');
   const client = authClient(access.config, access.token);
+  if (input.kind === 'profile') {
+    const result = await client.rpc('admin_patient_profile',{p_id:input.id});
+    return agendaResponse(result.data,result.error);
+  }
   if (input.kind === 'list') {
     const result = await client.rpc('admin_patient_list', { p_search:input.search, p_state:input.state, p_page:input.page });
     return agendaResponse(result.data,result.error);

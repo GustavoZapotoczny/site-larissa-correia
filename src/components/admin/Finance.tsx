@@ -52,19 +52,19 @@ async function readFinance<K extends keyof typeof financeResults>(query: Finance
   return parsed.data as FinanceResult<K>;
 }
 
-export function FinanceWorkspace({ section, profile, initial, initialItems, budgetSearch, initialBudgets, initialOverview, subject }: {
+export function FinanceWorkspace({ section, profile, initial, initialItems, budgetSearch, initialBudgets, initialOverview, subject, initialPayable, supplier }: {
   section: FinanceSection; profile: AdminProfile; initial: MainResult | null; initialItems: FinanceResult<'options'>;
   budgetSearch: string; initialBudgets: FinanceResult<'budgets'> | null;
-  initialOverview:FinanceResult<'overview'>|null;subject?:string;
+  initialOverview:FinanceResult<'overview'>|null;subject?:string;initialPayable?:boolean;supplier?:string;
 }) {
   const [query, setQuery] = useState<MainQuery>(() => {
     const query=initialFinanceQuery(section === 'catalog' ? 'payable' : section);
-    return query.op==='titles'&&subject?{...query,subject}:query;
+    return query.op==='titles'?{...query,subject,supplier}:query;
   });
   const [results, setResults] = useState(initial);
   const [items, setItems] = useState(initialItems);
   const [overview,setOverview] = useState(initialOverview);
-  const [createPayable,setCreatePayable] = useState(false);
+  const [createPayable,setCreatePayable] = useState(!!initialPayable);
   const [detail, setDetail] = useState<FinanceResult<'detail'> | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [settling, setSettling] = useState<string | null>(null);
@@ -315,7 +315,7 @@ export function FinanceWorkspace({ section, profile, initial, initialItems, budg
     </>}
 
     <form className="adm-card adm-finance-panel adm-tools adm-filter" onSubmit={filter}>
-      {section==='payable'&&<CatalogSelect items={items} kind="supplier" name="supplier" label="Fornecedor" optional/>}
+      {section==='payable'&&<CatalogSelect items={items} kind="supplier" name="supplier" label="Fornecedor" initial={supplier} optional/>}
       {section !== 'cash' && <AdminField label="Busca"><AdminInput name="search" format="search" maxLength={120}/></AdminField>}
       {section !== 'cash' && <AdminField label="Situação"><select aria-label="Situação" name="status" defaultValue="">
         <option value="">Todas</option>{(section === 'cards' ? ['open', 'paid', 'cancelled'] as const : Object.keys(financeStatus) as (keyof typeof financeStatus)[])

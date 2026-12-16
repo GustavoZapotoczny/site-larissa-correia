@@ -27,11 +27,11 @@ function MoneyField({ name = 'amount', label = 'Valor (R$)', value, signed = fal
     defaultValue={value === undefined ? undefined : plainMoney(value)}/></AdminField>;
 }
 
-export function CatalogSelect({ items, kind, name, label, optional = false, onChange }: {
+export function CatalogSelect({ items, kind, name, label, optional = false, onChange, initial='' }: {
   items: FinanceResult<'options'>; kind: FinanceResult<'options'>[number]['kind'];
-  name: string; label: string; optional?: boolean; onChange?: (value: string) => void;
+  name: string; label: string; optional?: boolean; onChange?: (value: string) => void; initial?:string;
 }) {
-  return <AdminField label={label}><select aria-label={label} name={name} defaultValue="" required={!optional} onChange={(event) => onChange?.(event.target.value)}>
+  return <AdminField label={label}><select aria-label={label} name={name} defaultValue={initial} required={!optional} onChange={(event) => onChange?.(event.target.value)}>
     <option value="">{optional ? 'Todas' : 'Selecione'}</option>
     {items.filter((item) => item.kind === kind).map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
   </select></AdminField>;

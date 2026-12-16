@@ -15,7 +15,7 @@ import { AdminButton, AdminEmpty, AdminField, AdminNotice, AdminTitle, MetricGri
 import { OperationHistory, OperationRecovery, OperationsIssue, Pager, titleValue, useOperationalCommand, useOperations } from './OperationsUI';
 import { WaitingSuggestions } from './WaitingSuggestions';
 import { ExistingPatientPicker } from './Patients';
-import type { PatientSummary } from '@/lib/admin/patients';
+import type { PatientChoice } from '@/lib/admin/patients';
 import type { AgendaCommandController } from './useAgendaCommand';
 
 const statusLabels = {aguardando:'Aguardando',encaixado:'Encaixado',cancelado:'Cancelado',encerrado:'Encerrado',expirado:'Expirado'};
@@ -29,7 +29,7 @@ function PreferencesForm({ entry, data, command, close, canLink }: {
   const [service,setService] = useState(entry?.serviceId ?? '');
   const [professional,setProfessional] = useState(entry?.professionalId ?? '');
   const [invalid,setInvalid] = useState('');
-  const [patient,setPatient] = useState<PatientSummary>();
+  const [patient,setPatient] = useState<PatientChoice>();
   const eligible=data.services.find(({id})=>id===service)?.professionals;
   function submit(event: FormEvent<HTMLFormElement>){
     event.preventDefault();
