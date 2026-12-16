@@ -7,19 +7,20 @@ lock table supabase_migrations.schema_migrations in share row exclusive mode;
 do $$
 declare
   source text:=pg_get_functiondef('booking_api.admin_patient_list(text,text,integer)'::regprocedure);
-  original constant text:=$old$or staff is null and (strpos(coalesce(lower(p.email),''),term)>0$old$;
+  pattern constant text:=$old$(?x)\mor\s+staff\s+is\s+null\s+and\s*\(\s*strpos\s*\(
+    \s*coalesce\s*\(\s*lower\s*\(\s*p\.email\s*\)\s*,\s*''\s*\)\s*,\s*term\s*\)\s*>\s*0\M$old$;
 begin
   if (select count(*) from supabase_migrations.schema_migrations)<>35
     or not exists(select 1 from supabase_migrations.schema_migrations where version='20261215000500')
     or (select count(*) from booking.clinic_settings)<>1
     or not exists(select 1 from booking.clinic_settings where test_environment and not booking_enabled)
     or (select count(*) from booking.homologation_owner_grant)<>1
-    or (length(source)-length(replace(source,original,'')))<>length(original) then
+    or regexp_count(source,pattern) is distinct from 1 then
     raise exception 'V25.11: pré-condições da homologação privada com 35 migrations não atendidas';
   end if;
 
   -- A mesma regra que protege CPF e telefone na ficha continua aplicada à pesquisa.
-  execute replace(source,original,$new$or staff is null and (strpos(coalesce(lower(p.email),''),term)>0
+  execute regexp_replace(source,pattern,$new$or staff is null and (strpos(coalesce(lower(p.email),''),term)>0
             or term ~ '^[0-9.-]+$' and booking.valid_cpf(regexp_replace(term,'[^0-9]','','g'))
               and p.cpf=regexp_replace(term,'[^0-9]','','g')$new$);
   if has_function_privilege('anon','booking_api.admin_patient_list(text,text,integer)','EXECUTE')
@@ -78,7 +79,8 @@ declare
 begin
   for patch in select * from (values
     ('booking.agenda_command_v134(uuid,jsonb)',
-      $old$select * into slot from booking.agenda_slot(service,clinic,requested_date,starts,professional)$old$,
+      $old$(?x)\mselect\s*\*\s*into\s+slot\s+from\s+booking\.agenda_slot\s*\(
+        \s*service\s*,\s*clinic\s*,\s*requested_date\s*,\s*starts\s*,\s*professional\s*\)$old$,
       $new$if p_payload ? 'duration' then
       if jsonb_typeof(p_payload->'duration')<>'number' or (p_payload->>'duration') !~ '^[0-9]{2,3}$'
         or (p_payload->>'duration')::integer not between 10 and 240 then
@@ -88,42 +90,43 @@ begin
     end if;
     select * into slot from booking.agenda_slot(service,clinic,requested_date,starts,professional)$new$),
     ('booking.agenda_command_v134(uuid,jsonb)',
-      $old$insert into booking.appointments(patient_id,professional_id,service_id,starts_at,ends_at,occupied,protocol,source,privacy_notice_version)
-      values(patient,professional,service.id,slot.starts_at,slot.ends_at,slot.occupied,booking.test_protocol(),'admin-teste',clinic.privacy_notice_version)$old$,
+      $old$(?x)\minsert\s+into\s+booking\.appointments\s*\(\s*patient_id\s*,\s*professional_id\s*,\s*service_id
+        \s*,\s*starts_at\s*,\s*ends_at\s*,\s*occupied\s*,\s*protocol\s*,\s*source\s*,\s*privacy_notice_version\s*\)
+        \s*values\s*\(\s*patient\s*,\s*professional\s*,\s*service\.id\s*,\s*slot\.starts_at\s*,\s*slot\.ends_at
+        \s*,\s*slot\.occupied\s*,\s*booking\.test_protocol\s*\(\s*\)\s*,\s*'admin-teste'\s*,\s*clinic\.privacy_notice_version\s*\)$old$,
       $new$insert into booking.appointments(patient_id,professional_id,service_id,starts_at,ends_at,occupied,protocol,source,privacy_notice_version,admin_duration_minutes)
       values(patient,professional,service.id,slot.starts_at,slot.ends_at,slot.occupied,booking.test_protocol(),'admin-teste',
         clinic.privacy_notice_version,(p_payload->>'duration')::integer)$new$),
     ('booking.agenda_command_v134(uuid,jsonb)',
-      $old$service.duration_minutes*60<>extract(epoch from current_item.ends_at-current_item.starts_at)$old$,
+      $old$(?x)\mservice\.duration_minutes\s*\*\s*60\s*<>\s*extract\s*\(
+        \s*epoch\s+from\s+current_item\.ends_at\s*-\s*current_item\.starts_at\s*\)$old$,
       $new$coalesce(current_item.admin_duration_minutes,service.duration_minutes)*60<>extract(epoch from current_item.ends_at-current_item.starts_at)$new$),
     ('booking.reschedule(uuid,uuid,date,timestamptz)',
-      $old$select * into slot
-  from booking.admin_available_slots(service, clinic,$old$,
+      $old$(?x)\mselect\s*\*\s*into\s+slot\s+from\s+booking\.admin_available_slots\s*\(\s*service\s*,\s*clinic\s*,$old$,
       $new$service.duration_minutes:=coalesce(original.admin_duration_minutes,service.duration_minutes);
   select * into slot
   from booking.admin_available_slots(service, clinic,$new$),
     ('booking.reschedule(uuid,uuid,date,timestamptz)',
-      $old$    rescheduled_from
-  ) values ($old$,
-      $new$    rescheduled_from, admin_duration_minutes
+      $old$(?x)\mrescheduled_from\s*\)\s*values\s*\($old$,
+      $new$rescheduled_from, admin_duration_minutes
   ) values ($new$),
     ('booking.reschedule(uuid,uuid,date,timestamptz)',
-      $old$'remarcacao-teste', original.privacy_notice_version, original.id$old$,
+      $old$(?x)'remarcacao-teste'\s*,\s*original\.privacy_notice_version\s*,\s*original\.id(?=\s*\))$old$,
       $new$'remarcacao-teste', original.privacy_notice_version, original.id, original.admin_duration_minutes$new$),
     ('booking_api.admin_agenda_availability(uuid,uuid,date,uuid)',
-      $old$return coalesce((select jsonb_agg(to_char(s.starts_at$old$,
+      $old$(?x)\mreturn\s+coalesce\s*\(\s*\(\s*select\s+jsonb_agg\s*\(\s*to_char\s*\(\s*s\.starts_at\M$old$,
       $new$svc.duration_minutes:=coalesce(original.admin_duration_minutes,svc.duration_minutes);
   return coalesce((select jsonb_agg(to_char(s.starts_at$new$),
     ('booking.agenda_read_v1341(date,date,uuid,text,text)',
-      $old$'events',items,'hoursThrough',$old$,
+      $old$(?x)'events'\s*,\s*items\s*,\s*'hoursThrough'\s*,$old$,
       $new$'events',items,'customDuration',true,'hoursThrough',$new$)
-  ) as patches(signature,original,replacement)
+  ) as patches(signature,pattern,replacement)
   loop
     source:=pg_get_functiondef(to_regprocedure(patch.signature));
-    if source is null or (length(source)-length(replace(source,patch.original,'')))<>length(patch.original) then
+    if regexp_count(source,patch.pattern) is distinct from 1 then
       raise exception 'V25.11: definição administrativa incompatível em %',patch.signature;
     end if;
-    execute replace(source,patch.original,patch.replacement);
+    execute regexp_replace(source,patch.pattern,patch.replacement);
   end loop;
 end;
 $$;

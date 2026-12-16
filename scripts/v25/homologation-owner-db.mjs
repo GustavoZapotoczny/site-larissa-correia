@@ -7,18 +7,20 @@ import { privateEditionGrants } from '../../src/lib/admin/private-grants.mjs';
 
 const container = 'icon-v25102-postgres';
 const baseline = process.argv.includes('--baseline');
-const easy = process.argv.includes('--v25-11');
+const installerCompatibility = process.argv.includes('--installer-compatibility');
+const easy = installerCompatibility || process.argv.includes('--v25-11');
 const weekends = easy || process.argv.includes('--v25-10-5');
 const integrated = weekends || process.argv.includes('--v25-10-4');
 const fixtures = { documents:{}, budgets:{} };
 const database = 'icon_preview_' + randomUUID().replaceAll('-', '').slice(0,12);
 const docker = (...args) => execFileSync('docker', ['exec',container,...args], { stdio: ['ignore','ignore','pipe'] });
-function sql(text, expected) {
+function sql(text, expected, expectedMessage) {
   const result = spawnSync('docker',['exec','-i','-e','PGOPTIONS=-c jit=off',container,'psql','-XqAt','-v','ON_ERROR_STOP=1','-U','postgres','-d',database],
     { input: '\\set VERBOSITY verbose\n' + text, encoding: 'utf8', timeout: 30000 });
   if (expected) {
     assert.notEqual(result.status, 0);
     assert.match(result.stderr,new RegExp('ERROR:\\s+'+expected));
+    if(expectedMessage) assert.match(result.stderr,expectedMessage);
   } else assert.equal(result.status, 0, result.stderr);
   return result.stdout.trim();
 }
@@ -115,6 +117,7 @@ function run() {
   if(easy) {
     runCpfSearch();
     runAdjustedDuration();
+    if(installerCompatibility) return;
   }
 
   const operations=[
@@ -362,8 +365,89 @@ function run() {
   console.log('OK escrita clínica em outro profissional fictício, autoria, FDI, três documentos, plano, Financeiro, Controladoria, Estoque, Laboratório, CRM e Copilot.');
 }
 
+function functionDefinition(signature) {
+  return sql("select pg_get_functiondef("+q(signature)+"::regprocedure)");
+}
+
+function reformatDefinition(signature, fragments) {
+  let definition=functionDefinition(signature);
+  for(const [before,after] of fragments) {
+    assert.equal(definition.split(before).length,2,signature+' · '+before);
+    definition=definition.replace(before,()=>after);
+  }
+  sql(definition);
+}
+
+function reproduceRemoteAgendaSlot(installer) {
+  const signature='booking.agenda_slot(booking.services,booking.clinic_settings,date,timestamptz,uuid,uuid)';
+  const remote=[
+    '  if not exists(select 1 from booking.working_hours w where w.professional_id=professional',
+    '      and w.active and w.weekday=extract(dow from day) and w.effective_dates @> day',
+    "      and tstzrange((day+w.opens_at) at time zone clinic.timezone,(day+w.closes_at) at time zone clinic.timezone,'[)') @> reserved) then",
+    "    raise exception using errcode='BK013',message='outside_working_hours';",
+    '  end if;',
+  ].join('\n');
+  const definition=functionDefinition(signature);
+  assert.equal(definition.split(remote).length,2);
+  const transactionEnd=installer.indexOf('\ncommit;\n');
+  assert.ok(transactionEnd>0);
+  sql(installer.slice(0,transactionEnd)+'\nrollback;');
+  for(const mismatch of [remote.replace("'BK013'","'BK014'"),remote+'\n'+remote]) {
+    const incompatible=definition.replace(remote,()=>mismatch);
+    sql(incompatible);
+    sql(installer,'P0001',/definição incompatível em booking\.agenda_slot/);
+    assert.equal(sql("select count(*) from supabase_migrations.schema_migrations"),'34');
+    assert.equal(sql("select to_regclass('booking.admin_agenda_hours') is null"),'t');
+    assert.equal(functionDefinition(signature),incompatible);
+  }
+  sql(definition.replace(remote,()=>remote.replaceAll('\n','\r\n')
+    .replaceAll('      ','\t')
+    .replace('w.professional_id=professional','w.professional_id = professional')
+    .replace('extract(dow from day)','extract (\r\n  dow from day )')
+    .replace("errcode='BK013',message=", "errcode = 'BK013',\r\n\tmessage = ")));
+  console.log('OK trecho informado e variações de formatação, com rollback para zero ou duas correspondências na migration 35.');
+}
+
+function reformatForEasyInstaller(installer) {
+  const patient='booking_api.admin_patient_list(text,text,integer)';
+  reformatDefinition(patient,[
+    ["or staff is null and (strpos(coalesce(lower(p.email),''),term)>0",
+      "or staff is null and (\n\tstrpos (coalesce(lower(p.email), ''), term) > 0"],
+  ]);
+  reformatDefinition('booking.agenda_command_v134(uuid,jsonb)',[
+    ['select * into slot from booking.agenda_slot(service,clinic,requested_date,starts,professional)',
+      'select  * into slot\n\tfrom booking.agenda_slot (service, clinic, requested_date, starts, professional)'],
+    ['insert into booking.appointments(patient_id,professional_id,service_id,starts_at,ends_at,occupied,protocol,source,privacy_notice_version)',
+      'insert into booking.appointments (\n\tpatient_id, professional_id, service_id, starts_at, ends_at, occupied, protocol, source, privacy_notice_version)'],
+    ['service.duration_minutes*60<>extract(epoch from current_item.ends_at-current_item.starts_at)',
+      'service.duration_minutes * 60 <> extract (epoch from current_item.ends_at - current_item.starts_at)'],
+  ]);
+  reformatDefinition('booking.reschedule(uuid,uuid,date,timestamptz)',[
+    ['select * into slot\n  from booking.admin_available_slots(service, clinic,',
+      'select * into slot\r\n\tfrom booking.admin_available_slots (service , clinic ,'],
+    ['rescheduled_from\n  ) values (','rescheduled_from\r\n\t) values\r\n\t('],
+    ["'remarcacao-teste', original.privacy_notice_version, original.id",
+      "'remarcacao-teste',\r\n\toriginal.privacy_notice_version, original.id"],
+  ]);
+  reformatDefinition('booking_api.admin_agenda_availability(uuid,uuid,date,uuid)',[
+    ['return coalesce((select jsonb_agg(to_char(s.starts_at','return coalesce (\n\t(select jsonb_agg (to_char ( s.starts_at'],
+  ]);
+  const readAgenda='booking.agenda_read_v1341(date,date,uuid,text,text)';
+  const definition=functionDefinition(readAgenda);
+  reformatDefinition(readAgenda,[["'events',items,'hoursThrough',","'events',\n\titems, 'differentKey',"]]);
+  const before=functionDefinition(patient);
+  sql(installer,'P0001',/definição administrativa incompatível em booking\.agenda_read_v1341/);
+  assert.equal(sql("select count(*) from supabase_migrations.schema_migrations"),'35');
+  assert.equal(sql("select to_regprocedure('booking_api.admin_agenda_adjusted_availability(uuid,uuid,date,integer)') is null"),'t');
+  assert.equal(functionDefinition(patient),before);
+  sql(definition);
+  reformatDefinition(readAgenda,[["'events',items,'hoursThrough',","'events',\n\titems, 'hoursThrough' ,"]]);
+  console.log('OK variações de formatação nas nove âncoras da migration 36 e rollback ao divergir na última.');
+}
+
 function runCpfSearch(){
   const installer=readFileSync('supabase/private/20261215000600_icon_admin_easy_experience.sql','utf8');
+  if(installerCompatibility) reformatForEasyInstaller(installer);
   assert.match(sql(installer),/V25\.11 instalada\|36\|t/);
   sql(installer,'P0001');
   const id=sql("select id from booking.patients where full_name='Pessoa Fictícia'");
@@ -415,6 +499,7 @@ function runAgendaHours(dentistBefore,usersBefore) {
   sql(installer,'P0001');
   assert.equal(sql("select to_regclass('booking.admin_agenda_hours') is null"),'t');
   sql('update booking.clinic_settings set booking_enabled=false');
+  if(installerCompatibility) reproduceRemoteAgendaSlot(installer);
   assert.match(sql(installer),/V25\.10\.5 instalada\|35\|t/);
   sql(installer,'P0001');
   assert.equal(sql(source),publicBefore);

@@ -79,6 +79,10 @@ Base `f7b7b03` no snapshot `snapshot/v25-10-4-pre-v25-10-5`. Semana de segunda a
 
 Base `be65840`, preservada em `snapshot/v25-10-5-pre-v25-11`. Checkpoints `7f6bfc4` (inventário e referências), `e368fe4` (rotinas integradas e migration 36), `94fdd1a` (fixture e comparativo) e `0fbf8e9` (teclado e cabeçalho móvel). A publicação institucional continua em branch própria. A instalação da migration 36 no Supabase e a aprovação visual permanecem pendentes. [Relatório](docs/V25-11-RELATORIO.md) · [Matriz](docs/design-system/v25.11/MATRIZ.md)
 
+## Revisão dos instaladores 35 e 36
+
+Compatibilidade de formatação e correspondência única verificadas sobre uma base descartável com 34 migrations. A sequência até 36, o rollback em divergências e as regressões de Agenda, CPF, AAL2, escopo e RLS passaram. A última contagem informada na homologação remota é 34. [Migration 35](docs/V25-10-5-RELATORIO.md) · [Migration 36](docs/V25-11-RELATORIO.md)
+
 ## Retomada
 
 - A V25.7 preservou os hashes das 28 migrations. A jornada da V25.3 foi reexecutada na V25.5, inclusive com uma janela pública futura. [Relatório da V25.5](docs/V25-5-RELATORIO.md)

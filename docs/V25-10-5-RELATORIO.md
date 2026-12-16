@@ -31,7 +31,8 @@ O Chromium executou a interface real com dados fictícios do ensaio e respostas 
 
 ## Instalação na homologação
 
-- [Instalador SQL único](../supabase/private/20261215000500_icon_admin_agenda_hours.sql) · SHA-256 `3d66f46e5b9cf3964acce942a15320011a46c900de38d679c1e1605fa462ab22` · MD5 `a169f112a9181670d0d3efe90f2b9777`.
+- [Instalador SQL único revisado](../supabase/private/20261215000500_icon_admin_agenda_hours.sql) · SHA-256 `5dc9209789cd8d95341ebf49a4118718cee5920322408730a52a990e0a8a90be` · MD5 `9a1d351658093f82dbf206570f002c36`.
+- Após o erro `P0001` relatado na homologação, a validação da definição de `booking.agenda_slot` passou a aceitar variações de espaços, tabulações e quebras de linha. O teste isolado cobriu o trecho fornecido, rollback com zero ou duas correspondências e instalação em sequência da 35 e da 36 com o agendamento público fechado.
 - Após autorização, execute o arquivo inteiro uma vez no projeto fictício com 34 migrations. A saída esperada é `V25.10.5 instalada`, `35` e `agendamento_publico_fechado = true`. O instalador valida o ambiente e usa uma única transação. O histórico anterior foi preservado.
 - Após a instalação, selecione um profissional no Preview, abra um sábado pela grade, configure o domingo em **Jornadas**, marque e arraste uma consulta fictícia e confirme um encaixe. Verifique que um horário explicitamente bloqueado continua indisponível.
 - O Supabase remoto aguarda a instalação autorizada. A produção continua bloqueada.

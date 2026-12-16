@@ -217,35 +217,46 @@ declare
   source text;
 begin
   for patch in select * from (values
-    ('booking.agenda_operation_permission(text)', $old$select case p_operation when 'create'$old$,
+    ('booking.agenda_operation_permission(text)', $old$(?x)\mselect\s+case\s+p_operation\s+when\s+'create'$old$,
       $new$select case p_operation when 'hours-save' then 'admin.settings' when 'create'$new$),
     ('booking_api.admin_agenda_command(uuid,jsonb)',
-      $old$perform booking.agenda_scope(case when starts_with(op,'wait-') then 'waiting.read' else 'reception.read' end);$old$,
+      $old$(?x)\mperform\s+booking\.agenda_scope\s*\(\s*case\s+when\s+starts_with\s*\(\s*op\s*,\s*'wait-'\s*\)
+        \s+then\s+'waiting\.read'\s+else\s+'reception\.read'\s+end\s*\)\s*;$old$,
       $new$if op<>'hours-save' then
     perform booking.agenda_scope(case when starts_with(op,'wait-') then 'waiting.read' else 'reception.read' end);
   end if;$new$),
     ('booking_api.admin_agenda_command(uuid,jsonb)',
-      $old$result:=case when starts_with(op,'wait-') then booking.change_waiting(p_payload) else booking.change_journey(p_payload) end;$old$,
+      $old$(?x)\mresult\s*:=\s*case\s+when\s+starts_with\s*\(\s*op\s*,\s*'wait-'\s*\)\s+then
+        \s+booking\.change_waiting\s*\(\s*p_payload\s*\)\s+else\s+booking\.change_journey\s*\(\s*p_payload\s*\)\s+end\s*;$old$,
       $new$result:=case when op='hours-save' then booking.change_admin_agenda_hours(p_payload)
     when starts_with(op,'wait-') then booking.change_waiting(p_payload) else booking.change_journey(p_payload) end;$new$),
     ('booking.agenda_read_v1341(date,date,uuid,text,text)',
-      $old$join booking.working_hours w on w.active and w.weekday=extract(dow from d.day) and w.effective_dates @> d.day$old$,
+      $old$(?x)\mjoin\s+booking\.working_hours\s+w\s+on\s+w\.active\s+and\s+w\.weekday\s*=\s*
+        extract\s*\(\s*dow\s+from\s+d\.day\s*\)\s+and\s+w\.effective_dates\s*@>\s*d\.day\M$old$,
       $new$cross join lateral booking.admin_working_windows(d.day,scoped) w$new$),
     ('booking.agenda_read_v1341(date,date,uuid,text,text)',
-      $old$'events',items,$old$,
+      $old$(?x)'events'\s*,\s*items\s*,$old$,
       $new$'events',items,'hoursThrough',local_now::date+(booking.admin_test_clinic()).maximum_days,$new$),
     ('booking.agenda_slot(booking.services,booking.clinic_settings,date,timestamptz,uuid,uuid)',
-      $old$from booking.working_hours w where w.professional_id=professional
-      and w.active and w.weekday=extract(dow from day) and w.effective_dates @> day
-      and tstzrange$old$,
-      $new$from booking.admin_working_windows(day,professional) w where tstzrange$new$)
-  ) as patches(signature,original,replacement)
+      $old$(?x)\mif\s+not\s+exists\s*\(\s*select\s+1\s+from\s+booking\.working_hours\s+w
+        \s+where\s+w\.professional_id\s*=\s*professional\s+and\s+w\.active\s+and
+        \s+w\.weekday\s*=\s*extract\s*\(\s*dow\s+from\s+day\s*\)
+        \s+and\s+w\.effective_dates\s*@>\s*day\s+and\s+tstzrange\s*\(
+          \s*\(\s*day\s*\+\s*w\.opens_at\s*\)\s+at\s+time\s+zone\s+clinic\.timezone\s*,
+          \s*\(\s*day\s*\+\s*w\.closes_at\s*\)\s+at\s+time\s+zone\s+clinic\.timezone\s*,\s*'\[\)'\s*
+        \)\s*@>\s*reserved\s*\)\s*then\s+raise\s+exception\s+using\s+errcode\s*=\s*'BK013'
+        \s*,\s*message\s*=\s*'outside_working_hours'\s*;\s*end\s+if\s*;$old$,
+      $new$if not exists(select 1 from booking.admin_working_windows(day,professional) w
+      where tstzrange((day+w.opens_at) at time zone clinic.timezone,(day+w.closes_at) at time zone clinic.timezone,'[)') @> reserved) then
+    raise exception using errcode='BK013',message='outside_working_hours';
+  end if;$new$)
+  ) as patches(signature,pattern,replacement)
   loop
     source := pg_get_functiondef(to_regprocedure(patch.signature));
-    if source is null or (length(source)-length(replace(source,patch.original,'')))<>length(patch.original) then
+    if regexp_count(source,patch.pattern) is distinct from 1 then
       raise exception 'V25.10.5: definição incompatível em %',patch.signature;
     end if;
-    execute replace(source,patch.original,patch.replacement);
+    execute regexp_replace(source,patch.pattern,patch.replacement);
   end loop;
 end;
 $$;

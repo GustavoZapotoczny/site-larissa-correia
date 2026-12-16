@@ -11,9 +11,11 @@ Base `be65840` preservada em `snapshot/v25-10-5-pre-v25-11`. O inventário inici
 
 ## Instalação privada
 
-[SQL transacional único](../supabase/private/20261215000600_icon_admin_easy_experience.sql) · SHA-256 `c35d5acfab1c670bd2037c96ee4c9b65e9fb63914dfcbe7ce87b5e7271586a72` · MD5 `f73949c16cb03f477b88a43b1603fef0`.
+[SQL transacional único revisado](../supabase/private/20261215000600_icon_admin_easy_experience.sql) · SHA-256 `924533c2c778c2217caa3fbdd01f9783f6ad7e3cb3c6137dbd0c9d1e9c06a83e` · MD5 `fd86200474922f30678c8901456e15a0`.
 
 O instalador exige a migration 35 e o agendamento público fechado. Se o destino ainda tiver 34 migrations, depende primeiro da instalação autorizada da V25.10.5. Em uma base com 35, a saída esperada é `V25.11 instalada | 36 | true`. O SQL modifica apenas as definições listadas e mantém separada a duração de catálogo. A instalação e o reteste no Supabase remoto aguardam autorização.
+
+A revisão preventiva tornou as nove comparações de definições tolerantes a variações de formatação, com exigência de correspondência única. `node scripts/v25/homologation-owner-db.mjs --installer-compatibility` validou a instalação 35 → 36, rollback por definição incompatível e as regressões de CPF e da duração no PostgreSQL descartável.
 
 ## Validação
 
