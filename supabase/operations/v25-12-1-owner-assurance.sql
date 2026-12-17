@@ -40,7 +40,10 @@ begin
   if (select count(*) from supabase_migrations.schema_migrations) <> 40
     or not exists (select from supabase_migrations.schema_migrations
                    where version = '20261217000200' and name = 'icon_personal_patterns')
-    or not exists (select from supabase_migrations.schema_migrations where version = '20261214235900')
+    -- A preparação da Private Edition tem identificadores distintos no Supabase e na fixture local.
+    or not exists (select from supabase_migrations.schema_migrations where (version, name) in (
+                     ('20261211200340', 'private_edition_hosted_fixture_and_restrictions'),
+                     ('20261214235900', 'private_edition')))
     or (select count(*) from booking.clinic_settings) <> 1
     or not exists (select from booking.clinic_settings where test_environment and not booking_enabled)
     or (select count(*) from booking.homologation_owner_grant) <> 1
