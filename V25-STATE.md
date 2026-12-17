@@ -1,5 +1,7 @@
 # V25 — Estado da Total Assurance
 
+**V25.12.1 · Acesso do proprietário à homologação.** Migration 40 instalada segundo o proprietário. Homologação humana em 11/12, com pesquisa e preenchimento automático pendentes. Concessão de curadoria e apresentação fictícia privada preparadas com auditoria e reversão. Execução no Supabase de homologação reservada ao proprietário. [Procedimento](docs/V25-12-1-ACESSO-PROPRIETARIO.md)
+
 **V25.12.1 · ICON Pharma — Prescrições personalizadas.** Base `0a46807` em `snapshot/v25-12-pre-v25-12-1`, entrega em `snapshot/v25-12-1-final`. O proprietário confirmou 39 migrations e 11/11 itens da V25.12. Padrões por apresentação, modelos ordenáveis, importação local e revisão individual aprovados em ensaios fictícios. Instalador 40 testado localmente. Pendem instalação remota autorizada, conferência do curador, teste no Preview e aceite humano. Anvisa inacessível. Nenhuma aprovação clínica distribuída. Produção e agendamento público bloqueados. [Relatório](docs/V25-12-1-RELATORIO.md) · [Entrega anterior](docs/V25-12-RELATORIO.md)
 
 Histórico **V25.11 — Easy Experience**. A regressão integrada local aprovou o instalador privado 36 e os fluxos de Agenda e jornada. A homologação visual, a instalação no destino e o reteste no Preview seguem pendentes. [Entrega V25.11](docs/V25-11-RELATORIO.md)

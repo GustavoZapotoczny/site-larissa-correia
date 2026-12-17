@@ -7,6 +7,7 @@ import { privateEditionGrants } from '../../src/lib/admin/private-grants.mjs';
 
 const container = 'icon-v25102-postgres';
 const baseline = process.argv.includes('--baseline');
+const ownerAssurance = process.argv.includes('--owner-assurance');
 const installerCompatibility = process.argv.includes('--installer-compatibility');
 const patterns=process.argv.includes('--v25-12-1');
 const pharma=patterns||process.argv.includes('--v25-12');
@@ -42,6 +43,79 @@ const token = (actor = owner, opts = {}) => `set request.jwt.claims=${q(JSON.str
 const call = (name,args='',actor=owner,opts={}) => token(actor,opts)+`select booking_api.${name}(${args});`;
 const read = (name,args='',actor=owner) => JSON.parse(sql(call(name,args,actor)));
 const write = (name,data) => sql(call(name,q(randomUUID())+','+json(data)));
+
+function testOwnerAssurance() {
+  const email = 'proprietario.fixture@example.invalid';
+  sql(`update auth.users set email=${q(email)},email_confirmed_at=now() where id=${q(owner.id)};
+       update auth.users set email='profissional.fixture@example.invalid',email_confirmed_at=now() where id=${q(dentist.id)};`);
+  const operation = readFileSync('supabase/operations/v25-12-1-owner-assurance.sql','utf8');
+  const activate = operation.replace('PREENCHA_EMAIL_DO_PROPRIETARIO',email);
+  const reverse = activate.replace("modo constant text := 'ativar';","modo constant text := 'reverter';");
+  const directory = 'supabase/private/';
+  const installers = readdirSync(directory).filter(name=>name.endsWith('.sql')).sort().slice(1);
+  for (const name of installers.slice(0,-1)) sql(readFileSync(directory+name,'utf8'));
+  sql(activate,'P0001',/migration 40/);
+  sql(readFileSync(directory+installers.at(-1),'utf8'));
+  sql(operation,'P0001',/Informe o e-mail/);
+  sql(reverse,'P0001',/ainda não foi registrada/);
+  sql(activate.replace(email,'profissional.fixture@example.invalid'),'P0001',/Identidade/);
+  sql('update booking.clinic_settings set booking_enabled=true');
+  sql(activate,'P0001',/homologação/);
+  sql('update booking.clinic_settings set booking_enabled=false,test_environment=false');
+  sql(activate,'P0001',/homologação/);
+  sql('update booking.clinic_settings set test_environment=true');
+  sql(activate.replace('"presentation":"Forma simulada"','"presentation":""'),'P0001',/não passou pela validação/);
+  assert.equal(sql("select to_regclass('booking.pharma_owner_assurance_log') is null"),'t');
+  assert.equal(sql('select count(*) from booking.pharma_curators'),'0');
+
+  const priorCurator = process.argv.includes('--prior-curator');
+  sql(`insert into booking.pharma_curators values (${q(dentist.id)})${priorCurator?`,(${q(owner.id)})`:''}`);
+  const pharma = actor => read('admin_pharma',json({op:'list'}),actor);
+  const library = () => read('admin_rx',json({op:'list'}));
+  const dump = table => sql(`select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text),'[]'::jsonb) from ${table} t`);
+  const priorPermissions = dump('booking.admin_users');
+  const priorMigrations = dump('supabase_migrations.schema_migrations');
+  const priorForms = dump('booking.pharma_forms');
+  const priorReviews = dump('booking.pharma_reviews');
+  const priorOwnerGrant = dump('booking.homologation_owner_grant');
+  const before = read('admin_context','',owner);
+  const otherBefore = read('admin_context','',dentist);
+  assert.equal(pharma(owner).curator,priorCurator);
+  assert.deepEqual(library(),[]);
+  assert.match(sql(activate),new RegExp(`^ativar\\|40\\|t\\|${priorCurator?'t':'f'}\\|t\\|f\\|`));
+  sql(activate,'P0001',/já foi registrada/);
+  assert.equal(pharma(owner).curator,true);
+  assert.deepEqual(read('admin_context','',owner),before);
+  assert.deepEqual(read('admin_context','',dentist),otherBefore);
+  const [fixture] = library();
+  assert.equal(fixture.actor,owner.id);
+  assert.deepEqual(fixture.model,JSON.parse(operation.split("modelo constant jsonb := '")[1].split("';")[0]));
+  assert.equal(fixture.model.name,'ICON Simulax 25121 · SOMENTE HOMOLOGAÇÃO');
+  assert.equal(fixture.model.medications[0].quantity,'2');
+  assert.equal(fixture.model.medications[0].instructions,'Exercício de homologação. Não administrar.');
+  assert.equal(fixture.model.medications[0].origin,undefined);
+  sql(call('admin_pharma',json({op:'list'}),owner,{aal:'aal1'}),'42501');
+  sql(call('admin_pharma',json({op:'list'}),owner,{iss:'https://outra-clinica.example.invalid/auth/v1'}),'42501');
+  sql(call('admin_rx',json({op:'list'}),dentist),'42501');
+  sql(call('admin_pharma',json({op:'review',item:'ufjf-01',state:'validated'})),'BK023');
+  for (const role of ['anon','authenticated','service_role']) {
+    sql(`set role ${role}; select * from booking.pharma_owner_assurance_log`,'42501');
+  }
+  assert.equal(sql('set role service_role; select booking_api.catalog();','BK001'),'');
+  assert.equal(sql(call('portal_gate')),'');
+  assert.match(sql(reverse),new RegExp(`^reverter\\|40\\|t\\|${priorCurator?'t\\|t':'f\\|f'}\\|t\\|`));
+  sql(reverse,'P0001',/já foi registrada/);
+  assert.equal(pharma(owner).curator,priorCurator);
+  assert.deepEqual(library().map(row=>[row.id,row.version,row.model.archived]),[[fixture.id,2,true],[fixture.id,1,false]]);
+  assert.equal(sql(`select count(*) from booking.pharma_curators where actor=${q(dentist.id)}`),'1');
+  assert.equal(sql('select count(*) from booking.pharma_owner_assurance_log'),'2');
+  assert.equal(dump('booking.admin_users'),priorPermissions);
+  assert.equal(dump('booking.homologation_owner_grant'),priorOwnerGrant);
+  assert.equal(dump('supabase_migrations.schema_migrations'),priorMigrations);
+  assert.equal(dump('booking.pharma_forms'),priorForms);
+  assert.equal(dump('booking.pharma_reviews'),priorReviews);
+  console.log(`OK concessão, reversão e escopos preservados. Curadoria prévia do proprietário: ${priorCurator}.`);
+}
 
 docker('createdb','-U','postgres',database);
 function run() {
@@ -94,6 +168,7 @@ function run() {
   sql('set role service_role; select booking_api.catalog();','BK001');
   sql(call('admin_finance_query',json({op:'options'}),dentist),'42501');
   assert.equal(sql(call('portal_gate')), '');
+  if(ownerAssurance) return testOwnerAssurance();
   if(!baseline) {
     const installer=readFileSync('supabase/private/20261215000300_icon_homologation_clinical_journey.sql','utf8');
     sql('update booking.clinic_settings set booking_enabled=true;');

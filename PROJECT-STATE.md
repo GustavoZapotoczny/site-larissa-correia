@@ -1,5 +1,7 @@
 # ICON Management — estado do projeto
 
+**V25.12.1 · Acesso do proprietário à homologação.** O proprietário confirmou a migration 40 instalada e 11/12 itens aprovados, sem ajustes. SQL operacional preparado para acrescentar curadoria explícita ao perfil de homologação existente, com apresentação fictícia privada e reversão. Validação em base descartável. Pendente a execução autorizada no Supabase privado e a confirmação de pesquisa, seleção e preenchimento automático no Preview. [Procedimento](docs/V25-12-1-ACESSO-PROPRIETARIO.md)
+
 **V25.12.1 · ICON Pharma — Prescrições personalizadas.** Base `0a46807` em `snapshot/v25-12-pre-v25-12-1`, entrega em `snapshot/v25-12-1-final`. O proprietário confirmou 39 migrations e 11/11 itens da V25.12. Padrões por apresentação, modelos ordenáveis, importação local e revisão individual aprovados em ensaios fictícios. Instalador 40 testado localmente. Pendem instalação remota autorizada, conferência do curador, teste no Preview e aceite humano. Anvisa inacessível. Nenhuma aprovação clínica distribuída. Produção e agendamento público bloqueados. [Relatório](docs/V25-12-1-RELATORIO.md) · [Entrega anterior](docs/V25-12-RELATORIO.md)
 
 **Revisão dos instaladores 35 e 36.** A homologação reportou rollback com 34 migrations após a recusa da definição de `booking.agenda_slot`. Os instaladores revisados passaram em sequência em PostgreSQL descartável, com o trecho fornecido e variações de formatação. Instalação remota aguarda autorização. [Migration 35](docs/V25-10-5-RELATORIO.md) · [Migration 36](docs/V25-11-RELATORIO.md)
