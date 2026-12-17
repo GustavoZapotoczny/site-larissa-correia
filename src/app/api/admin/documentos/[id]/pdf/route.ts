@@ -2,7 +2,7 @@ import { adminError } from '@/lib/admin/http';
 import { clinicalId } from '@/lib/admin/clinical';
 import { documentScope } from '@/lib/admin/document-access';
 import { documentDetail } from '@/lib/admin/documents';
-import { logPdfFailure, makeDocumentPdf } from '@/lib/admin/document-pdf';
+import { logPdfFailure, makeDocumentPdf, makeReceiptPdf } from '@/lib/admin/document-pdf';
 import { authClient, getAccess } from '@/lib/admin/session';
 
 export const runtime = 'nodejs';
@@ -22,10 +22,14 @@ export async function GET(request:Request,{params}:{params:Promise<{id:string}>}
   if (error?.code==='42501' || error?.code==='BK009') return adminError(404,'Documento indisponível.');
   const detail=documentDetail.safeParse(data);
   if (!detail.success) return adminError(503,'Documento indisponível.');
+  const receipt=query.get('comprovante')==='1';
+  const doc=detail.data.document;
+  if(receipt&&(!scope.write||!scope.clinical||doc.kind!=='prescription'||doc.state!=='final'||!('category' in doc.content)
+    ||detail.data.current!=='final'||detail.data.substituted))return adminError(403,'Comprovante indisponível.');
   try {
-    const pdf=await makeDocumentPdf(detail.data);
+    const pdf=await (receipt?makeReceiptPdf(detail.data):makeDocumentPdf(detail.data));
     return new Response(Uint8Array.from(pdf),{headers:{
-      'Content-Type':'application/pdf','Content-Disposition':(query.get('modo')==='imprimir' ? 'inline' : 'attachment')+'; filename="ICON-documento-ficticio.pdf"',
+      'Content-Type':'application/pdf','Content-Disposition':(query.get('modo')==='imprimir' ? 'inline' : 'attachment')+'; filename="ICON-'+(receipt?'comprovante':'documento')+'-ficticio.pdf"',
       'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
     }});
   } catch (error) {

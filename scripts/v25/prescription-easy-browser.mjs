@@ -13,6 +13,7 @@ export async function testPrescription({page,origin,output,lineage}){
   const card=page.locator('.rx-cards .rx-card').first();
   const field=(parent,name)=>parent.getByLabel(name,{exact:true});
   const photo=async (locator,name)=>{
+    if(!output)return;
     await page.evaluate(()=>document.fonts.ready);
     await locator.screenshot({path:join(output,name+'.png'),animations:'disabled'});
   };
@@ -64,6 +65,7 @@ export async function testPrescription({page,origin,output,lineage}){
   await save();
   await page.reload();
   await button('Medicamentos e modelos').click();
+  await button('Meus medicamentos').click();
   const row=page.locator('.rx-entry').filter({hasText:name}).first();
   await row.waitFor();
   const action=async label=>{
@@ -157,9 +159,11 @@ export async function testPrescription({page,origin,output,lineage}){
   await button('Revisar rascunho').waitFor();
   await page.goto(path);
   await button('Medicamentos e modelos').click();
+  await button('Meus medicamentos').click();
   await row.getByRole('button',{name:'Editar'}).click();
   assert.equal(await dlg.getByPlaceholder('Ex.: ___ mg').inputValue(),'Valor fictício');
   await button('Cancelar').click();
+  await button('Modelos de prescrição').click();
   await page.locator('.rx-entry').filter({hasText:'Dupla '+stamp}).getByRole('button',{name:'Editar'}).click();
   await button('Atualizar modelo v1').click();
   await page.getByText('Versão salva na sua biblioteca.').waitFor();

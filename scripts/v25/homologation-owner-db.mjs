@@ -8,7 +8,8 @@ import { privateEditionGrants } from '../../src/lib/admin/private-grants.mjs';
 const container = 'icon-v25102-postgres';
 const baseline = process.argv.includes('--baseline');
 const installerCompatibility = process.argv.includes('--installer-compatibility');
-const quick=process.argv.includes('--v25-11-2');
+const pharma=process.argv.includes('--v25-12');
+const quick=pharma||process.argv.includes('--v25-11-2');
 const rx=quick||process.argv.includes("--v25-11-1");
 const easy = rx || installerCompatibility || process.argv.includes('--v25-11');
 const weekends = easy || process.argv.includes('--v25-10-5');
@@ -278,6 +279,63 @@ function run() {
       assert.equal(docs(),before);
       write('admin_document_write',{op:'finalize',id:saved,version:1});
       assert.equal(read('admin_document_read',q(saved)).current,'final');
+      if(pharma){
+        const install=readFileSync('supabase/private/20261217000100_icon_pharma.sql','utf8');
+        sql(install.replace(')<>39',')<>40'),'P0001');
+        assert.equal(sql("select to_regclass('booking.pharma_reviews') is null"),'t');
+        const old=invoke({op:'list'});
+        const prior=read('admin_document_read',q(saved));
+        assert.match(sql(install),/instalada\|39\|t/);
+        sql(install,'P0001');
+        assert.deepEqual(invoke({op:'list'}),old);
+        for(const table of ['rx_receipts','pharma_curators','pharma_reviews','pharma_stars'])sql(token()+'select * from booking.'+table,'42501');
+        const rpc=data=>read('admin_pharma',json(data));
+        const reject=(data,code)=>sql(call('admin_pharma',json(data)),code);
+        const list={op:'list'};
+        assert.equal(rpc(list).curator,false);
+        sql(call('admin_pharma',json(list),owner,{aal:'aal1'}),'42501');
+        const ctx={op:'appointment',id:appointment};
+        sql(call('admin_pharma',json(ctx),dentist),'42501');
+        assert.equal(rpc(ctx).anamnesis,null);
+        const content=Object.fromEntries(['health','allergies','medications','cardiovascular','diabetes','hypertension','coagulation',
+          'surgeries','dental','habits','pregnancy','notes'].map(k=>[k,{answer:'nao-informado',detail:''}]));
+        content.allergies={answer:'nao',detail:''};
+        content.medications={answer:'sim',detail:'Exemplo fictício em uso'};
+        clinical({op:'anamnesis',version:0,content});
+        assert.equal(rpc(ctx).anamnesis.content.medications.detail,content.medications.detail);
+        assert.equal(rpc(ctx).anamnesis.content.pregnancy.answer,'nao-informado');
+        assert.equal(rpc(ctx).allergies.answer,'nao');
+        const item='ufjf-01';
+        const star={op:'star',item,favorite:true};
+        assert.deepEqual(rpc(star).favorites,[item]);
+        assert.deepEqual(rpc({...star,favorite:false}).favorites,[]);
+        const review={op:'review',item,state:'review',key:randomUUID(),version:0,note:'Conferência fictícia'};
+        const reviewing=rpc(review);
+        assert.deepEqual(rpc(review),reviewing);
+        reject({...review,key:randomUUID()},'BK010');
+        const accept={...review,state:'validated',version:1,key:randomUUID(),approved:{
+          source:'https://www.gov.br/exemplo-ficticio',until:'2099-01-01',classes:[1,6],
+          forms:[{name:'Teste',dcb:'Teste',route:'Exemplo',presentation:'Teste',strength:'Simulada',category:'simple'}]}};
+        reject(accept,'42501');
+        sql('insert into booking.pharma_curators values('+q(owner.id)+')');
+        reject({...accept,approved:{...accept.approved,forms:[{...accept.approved.forms[0],instructions:'Proibido'}]}},'BK005');
+        assert.equal(rpc(accept).history[0].state,'validated');
+        assert.equal(rpc({...review,state:'required',version:2,key:randomUUID()}).history[0].approved,null);
+        assert.equal(rpc({...review,state:'archived',version:3,key:randomUUID()}).history.length,4);
+        assert.equal(rpc({...review,state:'required',version:4,key:randomUUID()}).history[0].state,'required');
+        sql('delete from booking.pharma_curators where actor='+q(owner.id));
+        assert.equal(rpc(list).curator,false);
+        const archive={op:'archive',id:saved,version:prior.document.version};
+        reject({...archive,version:1},'BK022');
+        sql(call('admin_pharma',json(archive),dentist),'42501');
+        const proof=rpc(archive);
+        assert.ok(proof.archived);
+        assert.deepEqual(rpc(archive),proof);
+        assert.deepEqual(read('admin_document_read',q(saved)),prior);
+        const unsafe={...complete,medications:[{...complete.medications[0],dcb:'Diazepam'}]};
+        sql(call('admin_document_write',q(randomUUID())+','+json({op:'create',kind:'prescription',appointment,record,content:unsafe})),'BK023');
+        console.log('OK 39, rollback, escopo, histórico, favoritos, revisão, bloqueio e comprovante por versão.');
+      }
       console.log('OK 38, legado, cadastro mínimo, controle bloqueado, RLS, configurações, revisão, repetição e rollback.');
     }
     console.log('OK 37, rollback, biblioteca, versões, escopo, AAL2, conflito e categoria.');
@@ -292,6 +350,7 @@ function run() {
     write('admin_document_write',{op:'finalize',id,version:1});
     assert.equal(read('admin_document_read',q(id)).current,'final');
     fixtures.documents[kind]={id,data:read('admin_document_read',q(id)+',null,true')};
+    if(pharma&&kind==='prescription')assert.equal(fixtures.documents[kind].data.document.facts.rxLayout,2);
   }
   const plan=write('admin_treatment_write',{op:'plan-create',record,title:'Plano sintético'});
   const itemProcedure=write('admin_treatment_write',{op:'procedure',code:'V25102-TEST',name:'Procedimento sintético',category:'Teste',

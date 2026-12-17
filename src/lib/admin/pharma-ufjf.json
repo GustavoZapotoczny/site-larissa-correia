@@ -1,0 +1,3864 @@
+{
+  "source": "UFJF, Campus Governador Valadares, Curso de Odontologia e LAPCOM. Manual de prescrição medicamentosa em Odontologia. 2021. ISBN 978-65-00-21122-1.",
+  "edition": "2021",
+  "version": 1,
+  "sha256": "385a08f338d0e20a6e43bd98ec38c27442ff10cab0956da1aaeb08e8fd287e51",
+  "chapters": [
+    "Controle da dor",
+    "Antivirais",
+    "Antibióticos",
+    "Antifúngicos",
+    "Antissépticos bucais",
+    "Anti-inflamatórios não esteroidais",
+    "Anti-inflamatórios esteroidais",
+    "Processos alérgicos",
+    "Benzodiazepínicos",
+    "Controle da hipossalivação",
+    "Controle do sangramento",
+    "Agentes esclerosantes intralesionais"
+  ],
+  "records": [
+    {
+      "id": "ufjf-01",
+      "name": "Paracetamol",
+      "ingredients": [
+        "Paracetamol"
+      ],
+      "brand": "Panadol",
+      "chapter": 1,
+      "subgroup": "1.1 Analgésicos e antitérmicos",
+      "variants": [
+        {
+          "heading": "PARACETAMOL",
+          "usage": "Oral.",
+          "pages": [
+            13,
+            14
+          ],
+          "sections": [
+            {
+              "label": "Texto inicial",
+              "value": "Nome farmacológico: Panadol ou acetaminofeno. Comprimidos de 500mg e 750mg; gotas 15 gotas por mL, 200 mg de paracetamol (13,3 mg/gota)."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dores leves a moderadas (dor de cabeça, dores musculares, dores leves associadas a artrites e dismenorréia) e hipertermia."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Comprimido - Adultos: comprimido 500 mg: 1 a 2 comprimidos, 3 a 4 vezes ao dia. Comprimido 750 mg: 1 comprimido, 3 a 5 vezes ao dia. Crianças maiores de 30kg ou adolescentes: comprimido 325mg a 500mg (3/3 horas), 325 a 650mg (4/4horas), 500mg a 1000mg (6/6horas). Gotas Dose pediátrica: 10-15 mg/kg/dose de 4/4 ou 6/6 horas. Crianças: 1-1,5 gotas/kg até a dosagem máxima de 35 gotas por dose. Dose recomendada de Paracetamol (substância ativa) varia de 10 a 15 mg/kg/dose, com intervalos de 4 a 6 horas entre cada administração. Não exceda 5 administrações (aproximadamente 50-75 mg/kg), em um período de 24 horas. Para crianças abaixo de 11 kg ou 2 anos, consultar o médico antes do uso."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Indivíduos com hipersensibilidade ao paracetamol ou a qualquer outro componente de sua fórmula. Quando em forma de comprimido, é contraindicado para menores de 12 anos."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Varfarina e outros derivados cumarínicos."
+            },
+            {
+              "label": "DICA",
+              "value": "Paracetamol é uma droga analgésica e antitérmica. É considerado muito seguro em doses terapêuticas. Não promove efeitos adversos associado a AINES e a não opióides. Em doses elevadas (acima de 4 mg/dia), pode causar nefropatia e hepatotoxicidade. Dessa forma, cuidados especiais para pacientes usuários crônicos de álcool, na qual pode levar a danos graves ao fígado. Casos álgicos em que o efeito do paracetamol possui curta duração, pode-se intercalar o Paracetamol (6/6 horas) e Dipirona Sódica (6/6 horas), ministrando a Dipirona 3 horas após a ingestão do paracetamol, mantendo o esquema de 6/6 horas de cada droga somente se não houver remissão da dor. Em crianças e adolescentes, não é possível estabelecer se o uso de analgésico (paracetamol) previamente ao tratamento odontológico (analgesia preventiva) é benéfico. No entanto, o paracetamol parece ser eficaz no tratamento da dor após a realização de diferentes tipos de procedimentos em crianças. Para controlar febre em crianças, um dos sinais de infecção, paracetamol e ibuprofeno parecem ser igualmente eficazes. O uso combinado ou alternado de paracetamol e ibuprofeno parece ser mais efetiva na redução da temperatura em comparação com a monoterapia (evidência de qualidade moderada e baixa, respectivamente)."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "500 mg, 750 mg"
+            },
+            {
+              "form": "Gotas",
+              "strength": "13,3 mg/gota"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-02",
+      "name": "Dipirona",
+      "ingredients": [
+        "Dipirona"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.1 Analgésicos e antitérmicos",
+      "variants": [
+        {
+          "heading": "DIPIRONA",
+          "usage": "Oral.",
+          "pages": [
+            14,
+            15
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "comprimido e gotas."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "dor moderada e febre."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Comprimido (500mg): Dipirona comprimido 500 mg: 1 a 2 comprimidos até 4 vezes ao dia. Dipirona comprimido 1 g: ½ a 1 comprimido até 4 vezes ao dia. Crianças maiores de 30kg ou adolescentes: 500 a 1000mg (6/6horas). Gotas (500mg/mL): Adultos e adolescentes: 20 a 40 gotas em administração única ou até o máximo de 40 gotas 4 vezes ao dia. Solução oral (50mg/mL): 6-15 mg/kg/dose de 6/6horas (dose pediátrica). Crianças: 1 gota/kg/dose"
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Menores de 3 meses de idade ou pesando menos de 5 kg. Mulheres grávidas ou lactantes. Com hipersensibilidade à Dipirona monoidratada (substância ativa) ou a qualquer um dos componentes da formulação ou a outras pirazolonas. Com função da medula óssea prejudicada (ex. após tratamento citostático) ou doenças do sistema hematopoiético ou que tenham desenvolvido broncoespasmo ou outras reações anafilactoides (isto é urticária, rinite, angioedema) com analgésicos tais como salicilatos, paracetamol. Com porfiria hepática aguda intermitente (risco de indução de crises de porfiria); Com deficiência congênita da glicose-6-fosfato-desidrogenase (G6PD) (risco de hemólise);"
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Ciclosporina, metotrexato, bupropiona e ácido acetilsalicílico."
+            },
+            {
+              "label": "DICA",
+              "value": "Dipirona é um analgésico e antipirético. Sua ação anti-inflamatória é fraca. Embora seja eficaz, deve-se ponderar quanto às possíveis reações adversas, dentre as quais foram descritos leucopenia, agranulocitose, pancitopenia, anemia aplástica, anafilaxia, reações dermatológicas graves e distúrbios gastrintestinais. Não deve ser a primeira escolha em pacientes febris ou com dor leve que possam ter acesso a outras alternativas igualmente eficazes. Pode potencializar o efeito do álcool. Não se pode determinar o risco absoluto de agranulocitose com dipirona em crianças com ase na literatura disponível; no entanto, relatos de casos sugerem que esse risco não é negligenciável. Assim, a dipirona continua indicada para o controle da dor em crianças a despeito de evidências limitadas."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "500 mg, 1 g"
+            },
+            {
+              "form": "Gotas",
+              "strength": "500 mg/mL"
+            },
+            {
+              "form": "Solução oral",
+              "strength": "50 mg/mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-03",
+      "name": "Nimesulida",
+      "ingredients": [
+        "Nimesulida"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.1 Analgésicos e antitérmicos",
+      "variants": [
+        {
+          "heading": "NIMESULIDA",
+          "usage": "Oral.",
+          "pages": [
+            15,
+            16
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Nimesulida, comprimidos de 100mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor, febre e inflamação."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Tomar 1 comprimido de 12 em 12 horas."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Úlcera péptica ativa, distúrbios de coagulação graves, insuficiência cardíaca grave, insuficiência renal e/ou hepática e mulheres lactantes."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Irbesartana, losartana, olmesartana medoxomil, tasosartana, telmisartana, valsartana, acenocumarol, anisindiona, desvenlafaxina, dicumarol, fenindiona, fenprocumona, varfarina, diltiazem, felodipina, flunarizina, gallopamil, isradipina,lacidipina, lidoflazina, manidipina, nicardipina, nifedipina, nilvadipina, nimodipina, nisoldipina, nitrendipina, pranidipina, verapamil, levofloxacino, norfloxacino, ofloxacino e L-metilfolato."
+            },
+            {
+              "label": "DICA*",
+              "value": "A nimesulida é um anti-inflamatório não esteroidal (AINE). Droga com esquema posológico de maior facilidade de adesão (12/12 horas) e com indicação para quadros de urgência em odontalgias. Também é indicada em pós-operatórios odontológicos por seu efeito anti-inflamatório e analgésico. Em casos de dor reflexa de origem pulpar o uso de anti-inflamatórios pode mascarar a inflamação e dificultar a identificação do dente acometido. Em geral, para quadros de odontalgia em que não é possível identificar o dente fonte da dor, sugere-se a prescrição somente de analgésicos (quando necessário, opióides), até que se consiga localizar o dente acometido (por meio da evolução natural da inflamação em direção ao periápice). Deve-se atentar para o tempo de utilização, sugerindo-se de até 3 dias, considerando hepatotoxicidade já descrita."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "100 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-04",
+      "name": "Ácido acetilsalicílico",
+      "ingredients": [
+        "Ácido acetilsalicílico"
+      ],
+      "brand": "aspirina",
+      "chapter": 1,
+      "subgroup": "1.1 Analgésicos e antitérmicos",
+      "variants": [
+        {
+          "heading": "ÁCIDO ACETILSALICÍLICO",
+          "usage": "Oral.",
+          "pages": [
+            16,
+            17
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos de 500 mg (adultos)."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Cefaléia, odontalgia, mialgia ou artralgia e dor artrítica de pequena intensidade, febre."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Adultos: 1 a 2 comprimidos de 500 mg. A cada 4 a 8 horas, não excedendo 8 comprimidos por dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Gravidez, gastrite ou úlcera do estômago e suspeita de dengue, gripe por influenza ou varicela (catapora)."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Metotrexato, AINEs, Anticoagulantes, trombolíticos/outros inibidores da agregação plaquetária /hemostasia, ISRSs, insulina."
+            },
+            {
+              "label": "DICA*",
+              "value": "O ácido acetilsalicílico (AAS) é considerado um AINE. Muito comumente identificado como aspirina. Quando utilizado na vigência de algumas viroses infantis pode precipitar lesão hepática grave. O aumento da dose não acentua sua eficácia clínica, significando que se aumentasse a dose de 650 mg para 1000 mg a eficácia será a mesma e esse aumento da dose será de pouco auxílio. Médicos de pacientes em tratamento com AAS devem ser consultados sobre a necessidade de suspensão da droga em casos de submissão a procedimentos cirúrgicos e efeitos na agregação plaquetária (coagulação). Na maioria das situações, a aspirina está contraindicada em crianças, pois, se administrada durante uma infecção viral, pode ocasionar a Síndrome de Reye."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "500 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-05",
+      "name": "Ácido mefenâmico",
+      "ingredients": [
+        "Ácido mefenâmico"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.1 Analgésicos e antitérmicos",
+      "variants": [
+        {
+          "heading": "ÁCIDO MEFENÂMICO",
+          "usage": "Oral.",
+          "pages": [
+            17,
+            18
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "comprimidos de 500mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor intensa, dor crônica, dores musculares e traumáticas de origem odontológica."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 comprimido de 8 em 8 horas."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Úlceras gástricas, disfunção renal, insuficiência cardíaca grave, gravidez, pacientes asmáticos"
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Ácido acetilsalicílico, anticoagulantes, anti- hipertensivos incluindo os diuréticos, inibidores da enzima conversora da angiotensina (ECA), antagonistas da angiotensina II e beta bloqueadores. Ciclosporina, agentes hipoglicemiantes, lítio, diuréticos poupadores de potássio, antiácidos, ginkgo biloba, metotrexato e inibidores seletivos da recaptação de serotonina."
+            },
+            {
+              "label": "DICA*",
+              "value": "O ácido mefenâmico, embora seja um AINE, é mais utilizado como medicamento analgésico. Pode apresentar reações adversas como mal-estar gástrico, anorexia, náuseas, vômitos e diarreia."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "500 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-06",
+      "name": "Ibuprofeno",
+      "ingredients": [
+        "Ibuprofeno"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.1 Analgésicos e antitérmicos",
+      "variants": [
+        {
+          "heading": "IBUPROFENO",
+          "usage": "Oral.",
+          "pages": [
+            18,
+            19
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos (200mg, 300mg, 400mg, 600mg) e gotas (50 mg/mL e 100 mg/mL)."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor, febre, reumatismo articular, osteoartrite e artrite reumatoide."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Ibuprofeno 200 mg: Adultos: 1 a 2 comprimidos, de 3 a 4 vezes por dia, com intervalo mínimo de 4 horas entre doses. Nunca deve ser excedida a dose máxima de 6 comprimidos por dia. Ibuprofeno 400 mg: Adultos: 1 comprimido, de 6 em 6 horas ou de 8 em 8 horas. Nunca deve ser excedida a dose máxima de 2400 mg por dia. Ibuprofeno 600 mg: Adultos: 1 comprimido, de 3 a 4 vezes por dia e nunca excedendo os 3.200 mg diários. Os comprimidos de Ibuprofeno devem ser engolidos inteiros, sem partir ou mastigar, juntamente com um copo de água ou leite. Dose pediátrica: 5-10 mg/kg/dose de 6/6 horas. Crianças: 1 gota/kg/dose. Crianças maiores de 30kg ou adolescentes: 200 a 800mg/dose de 6/6 horas. Adultos: a dose recomendada varia de 200 mg a 800 mg por dose, o equivalente a 20 a 80 gotas de Ibuprofeno 100 mg/ml, administradas 3 a 4 vezes por dia, não devendo exceder a dose máxima recomendada de 3.200 mg por dia."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Álcool e medicamentos ou substâncias sem orientação médica."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "História de hemorragia ou perfuração gastrintestinais, colite ulcerativa ativa, doença de Crohn, úlcera péptica ou hemorragia gastrintestinal, alergia ao Ibuprofeno, angioedema, pólipos nasais, reatividade broncoespástica ao AAS, ou a algum dos componentes da fórmula."
+            },
+            {
+              "label": "DICA*",
+              "value": "O ibuprofeno é uma droga efetiva e, entre os AINES, é uma das alternativas às aspirinas (AAS). Possui ação anti-inflamatória, analgésica, antipirética, constituindo boa escolha no tratamento de urgência em odontalgias assim como controle de dor e edema pós-operatório. Em casos de dor reflexa de origem pulpar por exemplo, o uso de anti-inflamatórios pode mascarar a inflamação e dificultar a identificação do dente acometido. Em geral, para quadros de odontalgia em que não é possível identificar o dente fonte da dor, sugere-se a prescrição somente de analgésicos (quando necessário, opióides), até que se consiga localizar o dente acometido (por meio da evolução natural da inflamação em direção ao periápice). O uso do ibuprofeno juntamente com o AAS pode diminuir o efeito anti-inflamatório. Em crianças e adolescentes, não é possível estabelecer se o uso de analgésico (ibuprofeno) previamente ao tratamento odontológico (analgesia preemptiva) é benéfico. Por outro lado, o uso do ibuprofeno antes da colocação de separador ortodôntico parece ser vantajoso (evidência de baixa qualidade). Em relação ao tratamento da dor após a realização de diferentes tipos de procedimentos em crianças, o ibuprofeno parece ser eficaz. Em caso de dor aguda de intensidade leve a moderada, os AINEs são considerados agentes de primeira escolha, já que a maioria dos casos de dor pós-operatória é decorrente de um processo inflamatório. Para controlar febre em crianças, um dos sinais de infecção, paracetamol e ibuprofeno parecem ser igualmente eficazes. O uso combinado ou alternado de paracetamol e ibuprofeno parece ser mais efetiva na redução da temperatura em comparação com a monoterapia (evidência de qualidade moderada e baixa, respectivamente)."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "200 mg, 300 mg, 400 mg, 600 mg"
+            },
+            {
+              "form": "Gotas",
+              "strength": "50 mg/mL, 100 mg/mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-07",
+      "name": "Diclofenaco potássico",
+      "ingredients": [
+        "Diclofenaco potássico"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.1 Analgésicos e antitérmicos",
+      "variants": [
+        {
+          "heading": "DICLOFENACO POTÁSSICO",
+          "usage": "Oral.",
+          "pages": [
+            20
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos 50mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor e inflamações agudas e causadas por operações."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 comprimido de 12 em 12 horas ou de 8 em 8 horas."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Grávidas, lactantes, insuficiência renal, hepática e cardíaca."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "AINE’S, Anti-hipertensivos, antidiuréticos, antibacterianos, ciclosporina e tacrolimo."
+            },
+            {
+              "label": "DICA*",
+              "value": "Diclofenaco é AINE com atividade anti-inflamatória, analgésica e antipirética. A utilização deste medicamento pode produzir distúrbios gastro-intestinais dor epigástrica, náuseas, vômito, hemorragias e diarreia. Além de vertigem, tontura, sonolência, distúrbios visuais e auditivas decorrentes do efeito produzido no Sistema Nervoso Central."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "50 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-08",
+      "name": "Naproxeno",
+      "ingredients": [
+        "Naproxeno"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.1 Analgésicos e antitérmicos",
+      "variants": [
+        {
+          "heading": "NAPROXENO",
+          "usage": "Oral.",
+          "pages": [
+            20
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos 250mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Estados dolorosos agudos, nos quais existe inflamação, também é analgésico e antipirético."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 comprimido de 12 em 12 horas ou 1 comprimido de 24 em 24 horas."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Varfarina, antiácidos, natriurético da furosemida."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Asma, rinite, pólipos nasais ou urticária pelo uso de ácido acetilsalicílico ou outros AINEs, úlcera, lactantes."
+            },
+            {
+              "label": "DICA*",
+              "value": "Apresenta baixa incidência de sangramento no trato gastrointestinal, porém ainda é duas vezes mais alta que a do ibuprofeno."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "250 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-09",
+      "name": "Paracetamol com fosfato de codeína",
+      "ingredients": [
+        "Paracetamol",
+        "Fosfato de codeína"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.2 Analgésicos opióides",
+      "variants": [
+        {
+          "heading": "PARACETAMOL COM FOSFATO DE CODEÍNA",
+          "usage": "Oral",
+          "pages": [
+            22
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimido de Paracetamol + Fosfato de Codeína 7,5mg ou comprimido de Paracetamol + Fosfato de Codeína 30mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral"
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Paracetamol + Fosfato de Codeína 7,5mg: Alívio de dores de intensidade leve. Paracetamol + Fosfato de Codeína 30mg: Alívio de dores de grau moderado a intenso, como nas decorrentes de traumatismo (entorses, luxações, contusões, distensões, fraturas), pós-operatório, pós-extração dentária, neuralgia, de origem articular e casos de pulpite irreversível sintomática em fase avançada."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 comprimido a cada 4 horas, tanto o de 7,5mg quanto 30mg."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Lactantes e grávidas."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Barbitúricos, hidrato de cloral, benzodiazepínicos, fenotiazinas, álcool e relaxantes musculares de ação central. Analgésicos opióides e varfarina."
+            },
+            {
+              "label": "DICA*",
+              "value": "Droga com indicação para controle de dor pós-operatória em casos de dor de alta intensidade como extrações dentárias traumáticas ou enxertos ósseos autógenos. Muito útil em casos de dor reflexa de origem pulpar, em que não é possível identificar o dente acometido, pois permite que o processo inflamatório evolua naturalmente em direção ao periápice e tornando-se sensível à percussão."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "7,5 mg ou 30 mg de fosfato de codeína"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-10",
+      "name": "Cloridrato de tramadol",
+      "ingredients": [
+        "Cloridrato de tramadol"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.2 Analgésicos opióides",
+      "variants": [
+        {
+          "heading": "CLORIDRATO DE TRAMADOL",
+          "usage": "Oral.",
+          "pages": [
+            22,
+            23
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Solução oral, embalagem contendo 1 frasco gotejador com 10 mL."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "isfunções temporomandibulares (DTM), neuralgia do trigêmeo (traumática ou não) ou dores neuropáticas orofaciais de origens diversas e pulpites avançadas."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Cloridrato de tramadol - 50 mg, 12 comprimidos. Tomar 1 comprimido de 6 em 6 horas durante 3 dias. Usar no máximo 400 mg/dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Pacientes idosos e com insuficiência renal ou hepática, varfarina, cetoconazol e a eritromicina. Este medicamento não deve ser utilizado por mulheres grávidas sem orientação médica ou do cirurgião-dentista."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Outros analgésicos anti-inflamatórios, paracetamol e dipirona."
+            },
+            {
+              "label": "DICA*",
+              "value": "Droga com indicação para controle de dor pós-operatória em casos de dor de alta intensidade como extrações dentárias traumáticas ou enxertos ósseos autógenos. Muito útil em casos de dor reflexa de origem pulpar, em que não é possível identificar o dente acometido, pois permite que o processo inflamatório evolua naturalmente em direção ao periápice e tornando-se sensível à percussão. Atentar aos efeitos colaterais típicos dessa classe, como por exemplo, sedação, depressão respiratória, constipação, náuseas, tonturas, sonolência e cansaço."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Solução oral",
+              "strength": null
+            },
+            {
+              "form": "Comprimido",
+              "strength": "50 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-11",
+      "name": "Amitriptilina",
+      "ingredients": [
+        "Amitriptilina"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.3 Antidepressivos",
+      "variants": [
+        {
+          "heading": "AMITRIPTILINA",
+          "usage": "Oral e adulto (75mg) e pediátrico acima de 11 anos (25 mg).",
+          "pages": [
+            24
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos de 25 mg ou 75 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral e adulto (75mg) e pediátrico acima de 11 anos (25 mg)."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Dose inicial de 10mg, com aumento gradual a cada 3-7 dias até a dose máxima de 150mg em tomada única noturna, preferencialmente."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento de dores crônicas, como fibromialgia, dor neuropática, dores de cabeça e enxaqueca."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade à substância, em tratamento para depressão com medicamentos inibidores da monoaminooxidase (IMAO); mulheres grávidas e lactantes."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Medicamentos usados para tratar condições psiquiátricas ou depressão mental, úlceras, hipertensão, batimento cardíaco irregular ou abuso de álcool. Medicamentos para aliviar a dor, sedativos, ou para manter o sono."
+            },
+            {
+              "label": "DICA*",
+              "value": "Indicação para dor facial atípica, nevralgia pós-herpética, síndrome de ardência bucal e também em crises de dor em ATM por hiperatividade bruxomana (capsula de 25 mg/ 1 caps a noite)."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "25 mg, 75 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-12",
+      "name": "Nortriptilina",
+      "ingredients": [
+        "Nortriptilina"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.3 Antidepressivos",
+      "variants": [
+        {
+          "heading": "NORTRIPTILINA",
+          "usage": "Oral.",
+          "pages": [
+            24,
+            25
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Cápsulas. Embalagens com 20 ou 30 cápsulas de 10 mg, 25 mg, 50 mg ou 75 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Manejo da dor crônica (DTM, dor neuropática), podendo resultar na diminuição da dor."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Pacientes adultos: 25 mg 3 ou 4 vezes ao dia. Pacientes idosos e adolescentes: 30 mg a 50 mg por dia, em 2 ou 3 administrações, ou a dose total diária pode ser administrada uma vez ao dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "É contraindicado o uso com de outros antidepressivos tricíclicos simultaneamente com inibidores da monoaminoxidase (IMAO)."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Administração associada com reserpina. Outros medicamentos anticolinérgicos e simpatomiméticos, cimetidina e bebidas alcoólicas."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Cápsula",
+              "strength": "10 mg, 25 mg, 50 mg, 75 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-13",
+      "name": "Carbamazepina",
+      "ingredients": [
+        "Carbamazepina"
+      ],
+      "brand": null,
+      "chapter": 1,
+      "subgroup": "1.4 Anticonvulsivantes",
+      "variants": [
+        {
+          "heading": "CARBAMAZEPINA",
+          "usage": "Oral.",
+          "pages": [
+            26,
+            27
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimido de 200 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Epilepsia. Neuralgia idiopática do trigêmeo e neuralgia trigeminal em decorrência de esclerose múltipla (típica ou atípica). Neuralgia glossofaríngea idiopática. Neuropatia diabética dolorosa."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Neuralgia do trigêmeo: posologia inicial de 200 a 400 mg/dia. Em idosos deve-se iniciar com uma dose de 100 mg 2 vezes por dia. A seguir, a dose deve ser elevada lentamente até a obtenção do alívio da dor (normalmente 200 mg, 3 a 4 vezes ao dia). Por fim a dosagem deve ser reduzida gradualmente para o menor nível de manutenção possível. A dose máxima recomendada é de 1200mg/dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Hipersensibilidade conhecida à carbamazepina ou a fármacos estruturalmente relacionados (por ex.: antidepressivos tricíclicos). Pacientes com bloqueio átrio-ventricular. Pacientes com histórico de depressão da medula óssea. Pacientes com histórico de porfirias hepáticas. O uso de carbamazepina é contraindicado em associação com inibidores da monoamino-oxidase (IMAO)."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Inibidores da monoamino-oxidase (IMAOs). Fármacos analgésicos e anti-inflamatórios. Antibióticos. Antidepressivos. Antiepiléptico. Antifúngicos. Pacientes tratados com voriconazol ou itraconazol. Anti-histamínicos. Antipsicóticos. Antituberculosos. Antivirais. Fármacos cardiovasculares. Fármacos gastrintestinais. Relaxantes musculares. Inibidores agregação plaquetária. Outras interações: suco de toranja (grapefruit), nicotinamida (somente em dose elevada)."
+            },
+            {
+              "label": "DICA*",
+              "value": "Atentar para as diversas interações medicamentosas importantes desse fármaco. Apesar de ser indicada no tratamento da nevralgia do trigêmeo, tendo sido o fármaco mais utilizado nesse distúrbio, a carbamazepina também é eficaz em outras dores neuropáticas, como a nevralgia glossofaríngea, nevralgia pós- herpética, neuropatia diabética, causalgia (Síndrome da dor regional complexa) e espasmo hemifacial. Entretanto, não é um analgésico típico, pois é ineficaz em outros tipos de dor. Um análogo da carbamazepina, a oxcarbazepina, possui perfil terapêutico semelhante. Possui menos efeitos adversos do que a carbamazepina, tem melhor tolerabilidade e maior margem de segurança, comparada com a carbamazepina."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "200 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-14",
+      "name": "Aciclovir",
+      "ingredients": [
+        "Aciclovir"
+      ],
+      "brand": "Zovirax®, Aciclovir®",
+      "chapter": 2,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ACICLOVIR (Zovirax®, Aciclovir®)",
+          "usage": "Oral ou tópico.",
+          "pages": [
+            29,
+            30
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimido 200 mg: embalagens com 25 comprimidos. Creme dermatológico: 50 mg/g em embalagem com 1 bisnaga de 2 g, 5 g ou 10 g."
+            },
+            {
+              "label": "USO",
+              "value": "Oral ou tópico."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Comprimido: Tratamento, prevenção de recidivas e profilaxia de infecções pelo vírus Herpes simplex na pele e nas mucosas, incluindo herpes genital inicial e recorrente. Usado também no tratamento de Herpes zoster. Creme dermatológico: Tratamento de infecções na pele causadas pelo vírus Herpes simplex, incluindo herpes genital e labial, seja o primeiro episódio ou episódios que se repetem."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "No tratamento de herpes simples em adultos deve-se utilizar 1 comprimido, 200 mg, 4/4hs, cinco vezes ao dia, omitindo-se a dose noturna. Por 5 dias. Em caso de herpes zoster 4 comprimidos, 800 mg, 4/4hs, cinco vezes ao dia, omitindo-se a dose noturna, por 7 dias. Quando se trata de pacientes gravemente imunocomprometidos utiliza-se 4 comprimidos, 800 mg, 6/6hs, quatro vezes ao dia. Quando optar pelo creme dermatológico este deve ser aplicado 5 vezes ao dia, com intervalos de 4 horas, pulando a aplicação no período noturno, no período prodrômico. Dose pediátrica: 20 mg/kg. 4 vezes ao dia por 5 dias. Crianças maiores de 30kg ou adolescentes: 400 mg, 5 vezes ao dia, por 5 dias."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Hipersensibilidade conhecida ao aciclovir ou ao valaciclovir. Categoria B de risco na gravidez - Este medicamento não deve ser utilizado por mulheres grávidas sem orientação do cirurgião-dentista."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não são conhecidas interações relevantes quanto ao uso deste medicamento."
+            },
+            {
+              "label": "DICA*",
+              "value": "A maioria das lesões virais associadas ao HSV é rotineiramente tratada com aciclovir oral ou com administração por via intravenosa em casos mais graves. O aciclovir apresenta melhor atividade quando utilizado assim que os sintomas começam a aparecer. A infecção pelo HSV pode evoluir para forma mais grave e disseminada em pacientes imunossuprimidos. As lesões herpéticas recorrentes tornam-se crônicas nesses pacientes e cepas resistentes ao aciclovir podem emergir. Sempre que possível escolher a forma tópica. O aciclovir oral pode reduzir a duração da dor e o tempo de cura na gengivoestomatite herpética aguda (GEHA); no entanto, as evidências são de qualidade muito baixa."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "200 mg"
+            },
+            {
+              "form": "Creme",
+              "strength": "50 mg/g"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-15",
+      "name": "Fanciclovir",
+      "ingredients": [
+        "Fanciclovir"
+      ],
+      "brand": "Penvir ®",
+      "chapter": 2,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "FANCICLOVIR (Penvir ®)",
+          "usage": "Oral.",
+          "pages": [
+            30,
+            31
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimido revestido de 125 mg ou 500 mg"
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Indicado para o tratamento de Herpes zoster agudo; infecções por Herpes simplex, no tratamento de infecções mucocutâneas recorrentes em pacientes imunocompetentes."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Herpes zoster - 1 comprimido, 500 mg, 8/8 horas durante 7 dias. O tratamento deve ser iniciado tão breve a Herpes zoster seja diagnosticada. Em pacientes vivendo com HIV- 500 mg, duas vezes ao dia, por 7 dias para o tratamento de infecções orolabial recorrente ou Herpes simplex genital."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "É contraindicado a pacientes que apresentem hipersensibilidade ao fanciclovir e aos componentes da formulação e nos casos de hipersensibilidade conhecida a penciclovir. Categoria de risco B para gestantes."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Nenhuma interação farmacocinética clinicamente significativa foi identificada. Probenecida e outras drogas: podem afetar os níveis plasmáticos de penciclovir."
+            },
+            {
+              "label": "DICA*",
+              "value": "Este medicamento contém lactose."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido revestido",
+              "strength": "125 mg, 500 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-16",
+      "name": "Penciclovir",
+      "ingredients": [
+        "Penciclovir"
+      ],
+      "brand": "PENVIR LÁBIA ®",
+      "chapter": 2,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "PENCICLOVIR (PENVIR LÁBIA ®)",
+          "usage": "Tópico.",
+          "pages": [
+            31
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Creme a 1% - Embalagem contendo bisnaga de 5g. Cada grama do creme contém: Penciclovir 10mg."
+            },
+            {
+              "label": "USO",
+              "value": "Tópico."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento tópico de Herpes simplex (herpes labial)."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Deve ser aplicado em intervalos de aproximadamente duas horas durante 4 dias, durante o período que o paciente estiver acordado. Iniciar o tratamento o mais rapidamente possível, assim que a infecção se manifesta. Aplicar o produto a uma certa distância, não encostando o bico aplicador na região afetada para não contaminar."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "É contraindicado para pacientes com hipersensibilidade aos componentes da fórmula."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não foram identificadas quaisquer interações medicamentosas nos estudos clínicos realizados."
+            },
+            {
+              "label": "DICA*",
+              "value": "Não se recomenda o uso de penciclovir em menores de 12 anos, pois nenhum estudo foi realizado em crianças. A segurança do uso durante a gravidez não foi estabelecida. É menos potente que o aciclovir como inibidor da DNA polimerase, porém sua forma trifosfatada atinge concentrações muito mais elevadas que as obtidas pelo aciclovir e persiste intracelularmente por mais tempo (meia-vida de 7 a 20 horas). O espectro de ação é similar ao do aciclovir."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Creme",
+              "strength": "1%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-17",
+      "name": "Valaciclovir",
+      "ingredients": [
+        "Valaciclovir"
+      ],
+      "brand": "VALTREX®",
+      "chapter": 2,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "VALACICLOVIR (VALTREX®)",
+          "usage": "Oral.",
+          "pages": [
+            31,
+            32
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "comprimido de 500mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento de herpes-zoster; infecções de pele e mucosa causadas pelo vírus herpes simples; profilaxia de infecção ou doença por citomegalovírus (CMV) ocorridas após transplante."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Tratamento do herpes-zóster: a dose de Valtrex® para adultos é de 1.000 mg 3 vezes ao dia durante 7 dias. Tratamento da infecção por herpes simples: A dose de Valtrex® para adultos é de 500 mg 2 vezes ao dia. Para episódios recorrentes de herpes simples, o tratamento deve ser de 3 ou 5 dias. Para episódios iniciais, que podem ser mais graves, esse período pode ser estendido para 5 a 10 dias. A administração deve começar o mais cedo possível."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Hipersensibilidade conhecida a valaciclovir, aciclovir ou qualquer componente da fórmula. Em idosos e pacientes com insuficiência renal a administração deve ser feita com cautela, sempre com acompanhamento dos efeitos adversos."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não foi identificada nenhuma interação clinicamente significativa."
+            },
+            {
+              "label": "DICA*",
+              "value": "O valaciclovir é o L-valil éster do aciclovir. Como pró-fármaco, o valaciclovir é rapidamente absorvido após ingestão oral e convertido em aciclovir. O Valaciclovir é mais absorvido do que seu congênere aciclovir."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "500 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-18",
+      "name": "Amoxicilina",
+      "ingredients": [
+        "Amoxicilina"
+      ],
+      "brand": null,
+      "chapter": 3,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "AMOXICILINA",
+          "usage": "Oral.",
+          "pages": [
+            34,
+            35
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos ou cápsulas 500 mg e 875mg: embalagens com 15, 21, 30 ou 200 cápsulas. Suspensão oral 250mg/5mL"
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 cápsula de 500mg, 8 em 8 horas de 7 a 10 dias. Em casos de profilaxia antibiótica: dose única de amoxicilina 1g, uma hora antes do início da intervenção. Dose pediátrica: 20-50 mg/kg/dia de 8/8 horas ou 12/12 horas. Crianças: 1mL/kg/dia ou peso em kg dividido por 3 = mL a cada 8hs. Crianças maiores de 30kg ou adolescentes: 250 a 500mg de 8/8 horas; 500 a 875ng de 12/12horas."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento de infecções bucais bacterianas."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Pessoas alérgicas à amoxicilina, a outros antibióticos penicilínicos ou antibióticos similares, chamados cefalosporinas."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Medicamentos usados no tratamento de gota (probenecida ou alopurinol); Outros antibióticos; pílulas anticoncepcionais e anticoagulantes. A alimentação não interfere na ação de amoxicilina, que pode ser ingerido nas refeições."
+            },
+            {
+              "label": "DICAS*",
+              "value": "Antibiótico de amplo espectro com indicação para pacientes não alérgicos a penicilina que necessitem de profilaxia antibiótica ou como terapia anti-infecciosa. A amoxicilina é a mais comum causa de diarreia/colite induzida por antibióticos devido ao seu espectro de ação e uso generalizado. Evitar prescrever em pacientes que se recuperaram recentemente de diarreia ou colite. Pode ser associada ao metronidazol, aumentando assim o efeito contra bactérias resistentes a penicilina e aumentando seu potencial contra bacterias anaerobias Gram negativas. As penicilinas podem sofrer degradação por beta-lactamases produzidas por certos patógenos como Eikenella corrodens, Capnocytophaga ochracea e os bacilos gram negativos anaeróbios estritos. O ácido clavulânico ou sulbactam com a penicilina (amoxicilina - clavulanato de potássio, Clavulin) inibe a ação da beta- lactamase. Os pacientes que recebem terapia profilática ampla com penicilina para prevenção de endocardite geralmente necessitam de outro antibiótico. Em pacientes alérgicos a penicilina e que necessitam de profilaxia antibiótica, substituir por claritromicina 500mg ou clindamicina 600mg. Não há indicação de antibioticoterapia nos casos de infecção odontogênica contida apenas no tecido pulpar ou no tecido circunjacente, como na pulpite, periodontite apical e na presença de edema localizado ou fístula. A antibioticoterapia só está indicada em casos de disseminação da infecção ou de envolvimento sistêmico. Nos casos de manifestação regional/sistêmica (febre, ,edema extrabucal, trismo e adenomegalia), a penicilina, especialmente, a amoxicilina, é a classe de antibióticos de escolha. Em pacientes alérgicos à penicilina, opta-se pela clindamina ou azitromicina. Há evidências de boa qualidade que, para a maioria das infecções comuns em crianças tratadas ambulatorialmente, o curso de curta duração (3-4 dias) dos antibióticos é tão eficaz quanto cursos mais longos (7 dias). Isso permite mudar a prática comum de que cursos de sete dias de antióticos são necessários para a maioria das infecções."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "500 mg, 875 mg"
+            },
+            {
+              "form": "Cápsula",
+              "strength": "500 mg, 875 mg"
+            },
+            {
+              "form": "Suspensão oral",
+              "strength": "250 mg/5mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-19",
+      "name": "Amoxicilina + Ácido clavulânico",
+      "ingredients": [
+        "Amoxicilina",
+        "Ácido clavulânico"
+      ],
+      "brand": "CLAVULIN ®",
+      "chapter": 3,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "Amoxicilina + Ácido clavulânico - CLAVULIN ®",
+          "usage": "oral",
+          "pages": [
+            35,
+            36
+          ],
+          "sections": [
+            {
+              "label": "Texto inicial",
+              "value": "Suspensão oral: Amoxicilina 250mg/5mL + ácido clavulânico 62,5mg/5mL Comprimido: Amoxicilina 500mg + ácido clavulânico 125mg Dose pediátrica: 25-50 mg/kg/dia de 8/8 horas Crianças: 1mL/kg/dia ou peso em kg dividido por 3 = mL a cada 8 horas Crianças maiores de 30kg ou adolescentes: 1 comprimido de 8/8 horas."
+            },
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "500 mg +125mg comprimidos"
+            },
+            {
+              "label": "USO",
+              "value": "oral"
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Adultos: geralmente, a dose recomendada é de 1 comprimido de 500 mg + 125 mg administrado 3 vezes por dia, de 8 em 8 horas."
+            },
+            {
+              "label": "DICA",
+              "value": "Para reduzir desconfortos no estômago ou no intestino, utilizar o medicamento no início da refeição. Casos de pacientes com lesões periapicais de origem endodôntica de longa evolução (refratárias)."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "500 mg + 125 mg"
+            },
+            {
+              "form": "Suspensão oral",
+              "strength": "250mg/5mL + 62,5mg/5mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-20",
+      "name": "Cefalexina",
+      "ingredients": [
+        "Cefalexina"
+      ],
+      "brand": null,
+      "chapter": 3,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "CEFALEXINA",
+          "usage": "Oral.",
+          "pages": [
+            36,
+            37
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Cefalexina 500 mg ou 1g. Solução 250mg mg/5mL"
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "infecções dentárias bacterianas."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 drágea, 500 mg, de 12 em 12 horas de 7 a 10 dias; Dose pediátrica: 25-50 mg/kg/dia dividido em 4 doses. Crianças: 1mL/kg/dia ou peso em kg dividido por 4 = mL a cada 6 horas Crianças maiores de 30kg ou adolescentes: 250 a 500 mg de 6/6 horas"
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Pacientes alérgicos às cefalosporinas. Este medicamento não deve ser utilizado por mulheres grávidas sem orientação médica."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Probenecida e metformina. Interações medicamento."
+            },
+            {
+              "label": "DICA*",
+              "value": "As cefalosporinas possuem atividade limitada sobre microrganismos orais anaeróbios. Muitos antibióticos utilizados para o tratamento de infecções orofaciais possuem meia-vida de 3 horas ou menos, mas a natureza aguda das infecções orofaciais necessita de níveis sanguíneos terapêuticos em menos de 12 horas. Com antibióticos de excepcional biodisponibilidade, tal como a amoxicilina, alta dose não é crucial, como no caso da cefalexina, que não é tão rápida nem tão bem absorvida. Em caso de profilaxia antibiótica, a dose recomendada é de 2 g de cefalexina Não há indicação de antibioticoterapia nos casos de infecção odontogênica contida apenas no tecido pulpar ou no tecido circunjacente, como na pulpite, periodontite apical e na presença de edema localizado ou fístula. A antibioticoterapia só está indicada em casos de disseminação da infecção ou de envolvimento sistêmico. Há evidências de boa qualidade que, para a maioria das infecções comuns em crianças tratadas ambulatorialmente, o curso de curta duração (3-4 dias) dos antibióticos é tão eficaz quanto cursos mais longos (7 dias). Isso permite mudar a prática comum de que cursos de sete dias de antióticos são necessários para a maioria das infecções. Se a infecção não responde à antibioticoterapia empírica, pode-se realizar cultura e antibiograma, indicar antibioticoterapia intravenosa e/ou encaminhar para o médico."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Forma não informada",
+              "strength": "500 mg, 1 g"
+            },
+            {
+              "form": "Solução",
+              "strength": "250mg mg/5mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-21",
+      "name": "Clindamicina",
+      "ingredients": [
+        "Clindamicina"
+      ],
+      "brand": null,
+      "chapter": 3,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "CLINDAMICINA",
+          "usage": "Oral.",
+          "pages": [
+            37,
+            38
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Cápsula de cloridrato de clindamicina 300 mg: embalagem contendo 16 cápsulas."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Infecções dentárias, incluindo abscessos periodontais, periodontite, gengivite e abscessos periapicais;"
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 cápsula, 300 mg de 12 em 12 horas de 7 a 10 dias."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "O cloridrato de clindamicina é contraindicado a pacientes que já apresentaram hipersensibilidade à clindamicina ou à lincomicina ou a qualquer componente da fórmula. A clindamicina está contraindicada em pacientes alérgicos a esse fármaco e em associações com fármacos bloqueadores neuromusculares semelhantes ao curare. Se possível, deve-se evitar todos os antibióticos por 2 meses após a ocorrência de colite causada por antibiótico."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Eritromicina."
+            },
+            {
+              "label": "DICAS*",
+              "value": "Raramente é utilizada devido a sua menor eficácia como agente antimicrobiano e sua melhor absorção é por via oral, na maioria das vezes é recomendado como antibiótico alternativo (depois da amoxicilina). Devido sua elevada concentração no tecido ósseo, é interessante sua indicação em processos infecciosos intraósseos. Tem sido reportado casos bem-sucedidos de uso de clindamicina no tratamento de peri-implantites."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Cápsula",
+              "strength": "300 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-22",
+      "name": "Azitromicina",
+      "ingredients": [
+        "Azitromicina"
+      ],
+      "brand": null,
+      "chapter": 3,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "AZITROMICINA",
+          "usage": "Oral e adulto.",
+          "pages": [
+            38,
+            39
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Pós para suspensão. Embalagem contendo 1 frasco com 600 mg + 1 flaconete diluente com 9 mL + 1 seringa dosadora; Embalagem contendo 1 frasco com 900 mg + 1 flaconete diluente com 12 mL + 1 seringa dosadora; Embalagem contendo 1 frasco com 1.500 mg + 1 frasco diluente com 22 mL + 1 seringa dosadora. Suspensão 200mg/5mL (600mg com 15mL e 900mg com 22,5mL). Comprimidos 500mg"
+            },
+            {
+              "label": "USO",
+              "value": "Oral e adulto."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento dos abscessos periapicais agudos, em pacientes com história de alergia às penicilinas."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 dose de 500 mg por dia durante 3 dias. Alternativa: a mesma dose total pode ser administrada durante 5 dias, em dose única de 500 mg no 1º dia e 250 mg, 1 vez ao dia, do 2º ao 5º dia. Dose pediátrica: 10 mg/kg/dia (dose única) por 5 dias. Crianças: Peso em kg dividido por 4 = mL a cada 24 horas Crianças maiores de 30kg ou adolescentes: 500 mg de 24/24 horas por 5 dias."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Hipersensibilidade à azitromicina, eritromicina, a qualquer antibiótico macrolídeo (classe de antibióticos a qual pertence a azitromicina), cetolídeo (outra classe de antibióticos) ou a qualquer componente da fórmula."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Antiácidos, cetrizina, didanosina, digoxin, zidovudina, ergô, atrovastatina, carbamazepina; cimetidina; ciclosporina; efavirenz; fluconazol, metilprednisolona, nelfinavir, rifabutina, sildenafila, terfenadina, teofilina, triazolam, trimetoprima/sulfametoxazol."
+            },
+            {
+              "label": "DICA*",
+              "value": "Indicação como substituto da amoxicilina em profilaxia antibiótica ou terapia anti- infecciosa em indivíduos alérgicos a penicilina. Não há indicação de antibioticoterapia nos casos de infecção odontogênica contida apenas no tecido pulpar ou no tecido circunjacente, como na pulpite, periodontite apical e na presença de edema localizado ou fístula. A antibioticoterapia só está indicada em casos de disseminação da infecção ou de envolvimento sistêmico. Há evidências de boa qualidade que, para a maioria das infecções comuns em crianças tratadas ambulatorialmente, o curso de curta duração (3-4 dias) dos antibióticos é tão eficaz quanto cursos mais longos (7 dias). Isso permite mudar a prática comum de que cursos de sete dias de antióticos são necessários para a maioria das infecções. Se a infecção não responde à antibioticoterapia empírica, pode-se realizar cultura e antibiograma, indicar antibioticoterapia intravenosa e/ou encaminhar para o médico."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Pó para suspensão",
+              "strength": null
+            },
+            {
+              "form": "Suspensão",
+              "strength": "200 mg/5mL"
+            },
+            {
+              "form": "Comprimido",
+              "strength": "500 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-23",
+      "name": "Metronidazol",
+      "ingredients": [
+        "Metronidazol"
+      ],
+      "brand": null,
+      "chapter": 3,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "METRONIDAZOL",
+          "usage": "Oral. Adulto e pediátrico acima de 12 anos.",
+          "pages": [
+            39,
+            40
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimido 250mg. Embalagem contendo 20 comprimidos. Suspensão oral 200mg/5mL."
+            },
+            {
+              "label": "USO",
+              "value": "Oral. Adulto e pediátrico acima de 12 anos."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Infecções bacterianas bucais anaeróbicas."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 comprimido de 250 mg ou 400 mg a cada 8 horas por 7 a 14 dias. Dose pediátrica: 20 mg/kg/dia. Crianças: 0,5 mL/kg/dia = Peso/4 de 12/12 horas Crianças maiores de 30kg ou adolescentes: 250 a 400 mg de 8/8 horas."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Alergia ao metronidazol ou outro derivado imidazólico e/ou aos demais componentes do produto."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Álcool, lítio, ciclosporina, fenitoína ou fenobarbital, fluoruracila, bussulfano, terapia com anticoagulantes (tipo varfarina), dissulfiram."
+            },
+            {
+              "label": "DICA*",
+              "value": "Devido ao seu potencial bactericida contra anaeróbicas e Gram negativas tem sido indicado seu uso isoladamente ou associada a amoxicilina no tratamento da periodontite. Antibioticoterapia deve ser restrita aos casos de maior severidade dos sintomas (não respondentes a terapia mecânica convencional) e deve ser iniciada após remocão dos fatores retentivos do biofilme periodontal. Sua interação com o álcool é relatada e o paciente deve ser alertado. A utilização do metronidazol dentro da periodontia é bem tolerada. Algumas alterações hematológicas como a leucopenia, as discrasias sanguíneas são relatadas na literatura. Assim, há necessidade de monitoramento sanguíneo em casos de utilização do metronidazol por longo período. A combinação de metronidazol com penicilina parece ser efetiva contra quase todos os patógenos odontogênicos. Se a infecção não responde à antibioticoterapia empírica, pode-se realizar cultura e antibiograma, indicar antibioticoterapia intravenosa e/ou encaminhar para o médico."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "250 mg"
+            },
+            {
+              "form": "Suspensão oral",
+              "strength": "200 mg/5mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-24",
+      "name": "Tetraciclina",
+      "ingredients": [
+        "Tetraciclina"
+      ],
+      "brand": null,
+      "chapter": 3,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "TETRACICLINA",
+          "usage": "Oral. Adulto.",
+          "pages": [
+            40,
+            41
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "cloridrato de tetraciclina, cápsula 500mg. Embalagem contendo 100 cápsulas."
+            },
+            {
+              "label": "TIPO DE USO",
+              "value": "Oral. Adulto."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Gengivoestomatite causada por Fusobacterium fusiformisans."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "1 cápsula, 500mg a cada 6 horas ou 500mg a 1g a cada 12 horas durante 7 ou 10 dias."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Hipersensibilidade às Tetraciclinas, a mulheres que estão amamentando ou durante a gravidez. Deve-se evitar a exposição excessiva ao sol. Os anticoncepcionais orais que contém estrógenos podem não ser tão eficazes se tomados simultaneamente com tetraciclina."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Antiácidos, suplementos de cálcio, salicilatos de colina ou magnésio, ferro e laxantes contendo magnésio, cimetidina e pode reduzir a necessidade de insulina. É necessário controlar e monitorizar a glicose sanguínea. Não ingerir leite ou outros produtos lácteos durante 1 ou 2 horas antes ou depois de tomar tetraciclina."
+            },
+            {
+              "label": "DICA*",
+              "value": "O uso de doxiciclina em baixas doses por períodos longos tem ação anti- inflamatória e tem sido estudado no tratamento da doença periodontal. Porem revisões sistemáticas não confirmam a efetividade desse esquema terapêutico."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Cápsula",
+              "strength": "500 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-25",
+      "name": "Nistatina",
+      "ingredients": [
+        "Nistatina"
+      ],
+      "brand": "Micostatin ®",
+      "chapter": 4,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "NISTATINA (Micostatin ®)",
+          "usage": "Oral.",
+          "pages": [
+            43,
+            44
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Suspensão oral de 100.000 UI/Ml."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "tratamento de candidose da cavidade bucal e do trato digestivo superior."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Adultos - a dose varia de 1 a 6 mL quatro vezes ao dia. Dose pediátrica: 1mL aplicada 4 vezes/dia,, com duração de, no mínimo, 48 horas após desaparecerem os sintomas. Crianças: ½ a 1 conta gotas em cada canto da boca. Crianças maiores de 30kg ou adolescentes: Bochechar 5-10 mL aplicada 4 vezes/dia, com duração de, no mínimo, 48 horas após desaparecerem os sintomas."
+            },
+            {
+              "label": "MODO DE USAR",
+              "value": "Para a aplicação da suspensão oral, deve-se higienizar a boca de maneira adequada, incluindo os cuidados necessários com a limpeza de próteses dentárias. A suspensão deve ser bochechada e mantida por algum tempo na boca (o maior tempo possível) antes de ser engolida. Nos lactentes e crianças menores deve-se colocar a metade da dose utilizada em cada lado da boca."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Este medicamento é contraindicado para pacientes com história de hipersensibilidade a qualquer um de seus componentes. Categoria de risco na gravidez: C (desaconselhado)."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "não são conhecidas interações com outros medicamentos e/ou outras substâncias."
+            },
+            {
+              "label": "DICA*",
+              "value": "A nistatina permanece sendo o fármaco tópico de escolha para o tratamento de infecções causadas por Candida na cavidade oral. Não prescrever para pacientes diabéticos, devido a presença de sacarose em sua composição. Para o tratamento de candidose oral, miconazol gel e fluconazol parecem mais efetivos que a suspensão de nistatina tanto em crianças imunocompetentes quanto naquelas imunocomprometidas. Profilaticamente, em crianças imunocomprometidas, o fluconazol pode ser mais eficaz que nistatina e afotericina B, porém a evidência é de baixa qualidade."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Suspensão oral",
+              "strength": "100.000 UI/Ml"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-26",
+      "name": "Miconazol",
+      "ingredients": [
+        "Miconazol"
+      ],
+      "brand": "Daktarin ®",
+      "chapter": 4,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "MICONAZOL (Daktarin ® gel oral)",
+          "usage": "Tópico.",
+          "pages": [
+            44,
+            45
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Gel oral de 20 mg/g de miconazol em bisnaga com 40 g."
+            },
+            {
+              "label": "TIPO DE USO",
+              "value": "Tópico."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "É indicado para o tratamento e prevenção da candidose orofaríngea."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Bebês de 6 a 24 meses: Aplique ¼ de colher de chá (1,25 mL) de gel quatro vezes ao dia após uma refeição. Cada dose deve ser dividida em pequenas porções e o gel aplicado sobre a(s) área(s) afetada(s). O gel não deve ser deglutido imediatamente, mas mantido na boca o maior tempo possível. Adultos e crianças com 2 anos ou mais: Aplique ½ colher de chá (2,5 mL) de gel quatro vezes ao dia após uma refeição. O gel não deve ser deglutido imediatamente, mas mantido na boca o maior tempo possível. O tratamento deve ser mantido por pelo menos uma semana após o desaparecimento dos sintomas. Alguns pacientes podem necessitar um período mais prolongado de tratamento. Dose pediátrica: Pequena quantidade sobre a área da mucosa afetada, 4 vezes/dia. Crianças maiores de 30kg ou adolescentes: Pequena quantidade sobre a área da mucosa afetada, 4 vezes/dia."
+            },
+            {
+              "label": "MODO DE USAR",
+              "value": "Lave bem as mãos antes de usar DAKTARIN® gel oral. A aplicação pode ser feita com o auxílio de uma haste flexível recoberta com algodão (Cotonete®) ou de uma gaze enrolada no dedo indicador. Deve ser espalhada na parte interna da boca uma quantidade suficiente para cobrir toda a área afetada. O gel não deve ser engolido imediatamente, mas deve ser mantido na boca o maior tempo possível. Assim, o medicamento fica em contato com a boca por um tempo maior. Para pacientes usuários de prótese total ou PPR: aplicar sobre a lesão quatro vezes ao dia e também na base da prótese (quando o paciente usar PT ou PPR e tiver lesão em palato) durante 14 dias. Observação: Orientar a remoção da prótese à noite para desinfetá-la com hipoclorito de sódio diluído em água."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "hipersensibilidade ao produto ou portadores de doença hepática. Este medicamento é contraindicado em bebês menores de 6 meses de idade ou em bebês em que o reflexo da deglutição (de engolir) não está suficientemente desenvolvido."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Anticoagulantes orais, como varfarina."
+            },
+            {
+              "label": "OBSERVAÇÕES",
+              "value": "Este medicamento não deve ser utilizado por mulheres grávidas sem orientação médica ou do cirurgião-dentista."
+            },
+            {
+              "label": "DICA*",
+              "value": "Efeitos indesejáveis após a administração do miconazol são raros, porém ardor, rubor, coceira e descamação da pele podem ocorrer. Para o tratamento de candidose oral, miconazol gel e fluconazol parecem mais efetivos que a suspensão de nistatina tanto em crianças imunocompetentes quanto naquelas imunocomprometidas. Profilaticamente, em crianças imunocomprometidas, o fluconazol pode ser mais eficaz que nistatina e afotericina B, porém a evidência é de baixa qualidade."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Gel oral",
+              "strength": "20 mg/g"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-27",
+      "name": "Fluconazol",
+      "ingredients": [
+        "Fluconazol"
+      ],
+      "brand": "Flucovil ®",
+      "chapter": 4,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "FLUCONAZOL (Flucovil ®)",
+          "usage": "Oral.",
+          "pages": [
+            45,
+            46
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimido 150 mg ou frasco-ampola 2mg/ml."
+            },
+            {
+              "label": "TIPO DE USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Candidose mucocutânea e candidíase oral atrófica crônica (lesão bucal associada às próteses). Podem ser tratados pacientes imunocomprometidos. Prevenção de recidiva de candidose orofaríngea em pacientes portadores do vírus HIV."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Para candidose oral o tratamento deve ser feito com 150 mg por dia por 7 a 14 dias. Suspensão oral 50mg/5mL Cápsula 50mg ou 100mg Dose pediátrica: 3mg/kg uma vez/dia por 7 dias. Crianças maiores de 30kg ou adolescentes: 1 cápsula ao dia por 7-14 dias."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade aos componentes da fórmula; administração concomitante de terfenadina em pacientes adultos que estejam em uso de doses de 400mg ou mais; administração concomitante a astemizol, cisaprida, eritromicina, pimozida ou quinidina."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Anticoagulantes (por exemplo, varfarina); benzodiazepínico; antidepressivos tricíclicos (como a amitriptilina, por exemplo), anti-inflamatórios não esteroidais, bloqueadores do canal de cálcio, losartana; ciclofosfamida; prednisona; vitamina A."
+            },
+            {
+              "label": "DICA*",
+              "value": "O fluconazol na forma oral é o principal fármaco de uso sistêmico utilizado no tratamento da candidose oral. O risco de causar alterações hepáticas é menor com o fluconazol do que com o ultrapassado cetoconazol. Caso a infecção seja resistente ao fluconazol, uma alternativa é o itraconazol na forma oral (200 mg/dia). Para o tratamento de candidose oral, miconazol gel e fluconazol parecem mais efetivos que a suspensão de nistatina tanto em crianças imunocompetentes quanto naquelas imunocomprometidas. Profilaticamente, em crianças imunocomprometidas, o fluconazol pode ser mais eficaz que nistatina e afotericina B, porém a evidência é de baixa qualidade."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "150 mg"
+            },
+            {
+              "form": "Frasco-ampola",
+              "strength": "2mg/ml"
+            },
+            {
+              "form": "Suspensão oral",
+              "strength": "50mg/5mL"
+            },
+            {
+              "form": "Cápsula",
+              "strength": "50mg, 100mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-28",
+      "name": "Itraconazol",
+      "ingredients": [
+        "Itraconazol"
+      ],
+      "brand": "Itraspor®",
+      "chapter": 4,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ITRACONAZOL (Itraspor®)",
+          "usage": "Oral.",
+          "pages": [
+            46,
+            47
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Cápsula de 100 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento de candidose oral, blastomicose, histoplasmose e paracoccidioidomicose."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Candidose oral: 100 mg (1 cápsula) uma vez ao dia, durante 15 dias. Em alguns pacientes imunodeprimidos, por exemplo com neutropenia, pessoa vivendo com HIV ou transplantados, a biodisponibilidade oral do itraconazol pode estar diminuída. Portanto, pode ser necessário dobrar doses."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Alergia; caso a paciente esteja grávida; Em idade fértil, deve- se tomar precauções contraceptivas adequadas para ter certeza de que não engravidará enquanto estiver tomando ITRASPOR®; insuficiência cardíaca (ICC)."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Inúmeros medicamentos podem interagir com o Itraconazol. Deve-se consultar a bula."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Cápsula",
+              "strength": "100 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-29",
+      "name": "Cetoconazol",
+      "ingredients": [
+        "Cetoconazol"
+      ],
+      "brand": "NIZORAL ®",
+      "chapter": 4,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "CETOCONAZOL (NIZORAL ®)",
+          "usage": "Oral.",
+          "pages": [
+            47,
+            48
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos de 200 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Candidose mucocutânea crônica, Tinea capitis, Foliculite por Malassezia."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Adultos: 1 comprimido de 200 mg, 1 vez ao dia, junto com uma refeição, ou 2 comprimidos (400 mg), uma vez ao dia. O tratamento deve ser mantido até a resolução da infecção fúngica ativa, mas não deve ultrapassar 4 semanas."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Este medicamento é contraindicado em pacientes com hipersensibilidade ao cetoconazol ou aos excipientes da formulação e em pacientes com doença hepática aguda ou crônica. A co-administração de um número de substratos do CYP3A4 é contraindicada com cetoconazol. Categoria de risco na gravidez: C (desaconselhado)"
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "A administração de indutores potentes da enzima CYP3A4. Levacetilmetadol, metadona, disopiramida, dofetilida, dronedarona, quinidina, halofantrina, alcaloides de ergot, tais como di- hidroergotamina, ergometrina, ergotamina, metilergometrina, irinotecano, lurasidona, midazolam oral, pimozida, sertindol, triazolam, bepridil, felodipina, lercanidipina, nisoldipina, lovastatina, sinvastatina, ivabradina, ranolazina, cisaprida, domperidona."
+            },
+            {
+              "label": "DICA*",
+              "value": "Atentar para as inúmeras interações medicamentosas dessa droga."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "200 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-30",
+      "name": "Anfotericina B",
+      "ingredients": [
+        "Anfotericina B"
+      ],
+      "brand": "Unianf ®, Anforicin B®",
+      "chapter": 4,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ANFOTERICINA B (Unianf ®, Anforicin B®)",
+          "usage": "endovenoso",
+          "pages": [
+            48
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Frasco-ampola 50 mg"
+            },
+            {
+              "label": "TIPO DE USO",
+              "value": "endovenoso"
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Para infecções fúngicas progressivas potencialmente graves: aspergilose; blastomicose, candidíase disseminada; leishmaniose mucocutânea, paracoccidioidomicose."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Deve ser administrado por infusão endovenosa. Em infecções disseminadas e/ou graves por Cândida, as doses usuais de anfotericina B variam de 0,4 a 0,6 mg/kg/dia por 4 semanas ou mais. Doses de até 1mg/kg/dia podem ser necessárias dependendo da gravidade da infecção. O tratamento persiste até que se observe claramente uma melhora clínica, podendo haver necessidade de se administrar doses cumulativas totais de até 2 a 4g em adultos. Doses menores (0,3 mg/kg/dia) podem ser empregadas em circunstâncias especiais, por exemplo, em caso de esofagite (causada por Cândida) resistente à terapia local, ou quando a anfotericina B é usada em associação com outros agentes antifúngicos."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Insuficiência renal e em pacientes que tenham demonstrado hipersensibilidade à anfotericina B ou a algum outro componente da formulação."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "A anfotericina B pode apresentar interações com: radioterapia; corticosteroides e A.C.T.H; flucitosina."
+            },
+            {
+              "label": "DICA*",
+              "value": "A administração intravenosa de anfotericina B está associada a inúmeros efeitos adversos, incluindo hipotensão, delírios, febre, náusea, êmese, dor abdominal, anorexia, cefaleia e tromboflebite. A anemia normocítica hipocrômica é induzida pela anfotericina B, ocorrendo raramente leucopenia e trombocitopenia. Reações alérgicas de todos os tipos já foram descritas, incluindo anafilaxia."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Frasco-ampola",
+              "strength": "50 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-31",
+      "name": "Digluconato de clorexidina",
+      "ingredients": [
+        "Digluconato de clorexidina"
+      ],
+      "brand": null,
+      "chapter": 5,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "DIGLUCONATO DE CLOREXIDINA 0,12%",
+          "usage": "Externo",
+          "pages": [
+            51
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Em frascos"
+            },
+            {
+              "label": "USO",
+              "value": "Externo"
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Bochechar 15mL, durante 1 minuto, duas vezes ao dia (12 em 12 horas)."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Uso direcionado à redução da formação do biofilme dentário."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Sensibilidade ao digluconato de clorexidina ou a qualquer um dos outros ingredientes do enxaguante bucal."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não são conhecidas."
+            },
+            {
+              "label": "DICA*",
+              "value": "Indicado para antissepsia oral pré-operatória. Possui baixa toxicidade, amplo espectro bacteriano e alta substantividade. Antisséptico que apresenta maior efetividade no controle do biofiome periodontal, sendo primeira escolha como coadjuvante terapêutico na periodontite. Pode causar alteração na coloração nos elementos dentários, restaurações, próteses e língua, formação de cálculo supragengival, perda do paladar, queimaduras no tecido mole, dor, xerostomia e gosto desagradável. Estudos usando clorexidina para diminuir a gravidade e a duração da mucosite oral geraram resultados inconsistentes, com alguns estudos mostrando benefício e outros mostrando ausência de benefícios. O uso de soluções para bochecho de clorexidina teve efeito de curto prazo na redução dos níveis de estreptococos do grupo mutans. Em concentrações maiores, de 1 a 40%, na forma de gel ou verniz, a clorexidina modifica a composição do biofilme, reduzindo os níveis de estreptococos do grupo mutans na ecologia do biofilme, possivelmente favorecendo um equilíbrio no processo de desmineralização/remineralização."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Frasco",
+              "strength": "0,12%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-32",
+      "name": "PVPI iodopovidona",
+      "ingredients": [
+        "Iodopovidona"
+      ],
+      "brand": null,
+      "chapter": 5,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "PVPI IODOPOVIDONA 10MG/ML",
+          "usage": "Externo (tópico).",
+          "pages": [
+            51,
+            52
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Frasco com 100ml."
+            },
+            {
+              "label": "USO",
+              "value": "Externo (tópico)."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Na assepsia da pele no pré-operatório e nas feridas de pequenas extensões."
+            },
+            {
+              "label": "MODO DE USAR",
+              "value": "Deve ser espalhado na pele, por aproximadamente 2 minutos. No momento da aplicação, passar esse degermante de “dentro para fora”, nunca voltando para a área em que já foi realizada a assepsia. Deixar o álcool evaporar."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade ao iodo."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não utilizar em interação com composto de mercúrio; O iodo fica inativado pelo tiossulfato de sódio."
+            },
+            {
+              "label": "DICA*",
+              "value": "Atenção em neonatos e gestantes, pois pode causar intoxicação pelo iodo. Evitar uso prolongado. Em caso de ingestão acidental, tomar bastante leite ou clara de ovos batidas em água."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Frasco",
+              "strength": "10MG/ML"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-33",
+      "name": "Óleos essenciais e suas combinações",
+      "ingredients": [],
+      "brand": "LISTERINE®",
+      "chapter": 5,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ÓLEOS ESSENCIAIS E SUAS COMBINAÇÕES - LISTERINE®",
+          "usage": "Externo.",
+          "pages": [
+            52
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Frascos de 60mL, 250mL, 500mL e 1,5L."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Indicado no auxílio à prática mecânica da higiene bucal, para controle de gengivite e placa bacteriana."
+            },
+            {
+              "label": "USO",
+              "value": "Externo."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Após a escovação e fio dental, pela manhã e à noite, bochechos com 20mL de LISTERINE® por 30 segundos. Não diluir. Não engolir."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Utilização do produto por crianças, alcoólatras e indivíduos com lesões em mucosa."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não há relatos."
+            },
+            {
+              "label": "DICA*",
+              "value": "Antisséptico com amplo espectro bacteriano, porém com baixa substantividade. Indicado para antissepsia oral pré-operatória."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Frasco",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-34",
+      "name": "Peróxido de hidrogênio",
+      "ingredients": [
+        "Peróxido de hidrogênio"
+      ],
+      "brand": null,
+      "chapter": 5,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "PERÓXIDO DE HIDROGÊNIO (0,013% a 3%) - ÁGUA OXIGENADA (PERÓXIDO DE HIDROGÊNIO A 3%) 10 VOLUMES.",
+          "usage": "Externo (Tópico).",
+          "pages": [
+            53
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Frasco com 100 mL."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Limpeza de feridas"
+            },
+            {
+              "label": "USO",
+              "value": "Externo (Tópico)."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Aplicar sobre o local, previamente limpo para a assepsia de ferimentos. Gargarejos ou bochechos: diluir 1 colher de sopa do produto em 1/2 copo de água filtrada ou fervida."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Alergia ao Peróxido de Hidrogênio e Gestantes."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não há relatos."
+            },
+            {
+              "label": "DICA*",
+              "value": "O peróxido de hidrogênio pode causar ulcerações em mucosa oral em concentrações mais altas (3%), com uso frequente. Não deve ser ingerido."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Frasco",
+              "strength": "0,013% a 3%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-35",
+      "name": "Triclosan",
+      "ingredients": [
+        "Triclosan"
+      ],
+      "brand": "Plax®",
+      "chapter": 5,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "TRICLOSAN 0,03% (Plax®)",
+          "usage": "Bucal. Adultos.",
+          "pages": [
+            53,
+            54
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Frasco com 2L ou 250 mL."
+            },
+            {
+              "label": "USO",
+              "value": "Bucal. Adultos."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Infecções bacterianas. É eficaz também contra fungos e bolores."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Usar ao menos duas vezes por dia. Uma tampa de Triclosan 0,03%, fazendo bochecho por 60 segundos. Não ingerir."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Se tiver alergia a algum componente."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não há relatos."
+            },
+            {
+              "label": "DICA*",
+              "value": "Indicado para antissepsia oral pré-operatória. Antisséptico com amplo espectro bacteriano, porém com baixa substantividade. Associado ao Gantrez aumenta sua substantividade podendo ser mais efetivo como adjunto no controle do biofilme periodontal."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Frasco",
+              "strength": "0,03%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-36",
+      "name": "Cloreto de cetilpiridínio",
+      "ingredients": [
+        "Cloreto de cetilpiridínio"
+      ],
+      "brand": "Neopiridin®",
+      "chapter": 5,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "CLORETO DE CETILPIRIDÍNIO (Neopiridin® )",
+          "usage": "Oral. Adulto.",
+          "pages": [
+            54
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Embalagem contendo 12 pastilhas."
+            },
+            {
+              "label": "USO",
+              "value": "Oral. Adulto."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Para adultos e crianças acima de 6 anos de idade: Deixar dissolver na boca uma pastilha, de acordo com as necessidades, não excedendo a 6 pastilhas por dia, ou segundo critério médico."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Alívio rápido e temporário das dores e irritações da boca e da garganta provocadas por faringites, amigdalites, estomatites e por procedimentos odontológicos e pequenas cirurgias da boca e da garganta."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Este medicamento é contraindicado para uso por pacientes com história de hipersensibilidade aos anestésicos locais ou ao cloreto de cetilpiridínio."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "As gorduras presentes no leite e ovos antagonizam os efeitos do cloreto de cetilpiridínio."
+            },
+            {
+              "label": "OBSERVAÇÕES",
+              "value": "Este medicamento não deve ser partido ou mastigado."
+            },
+            {
+              "label": "DICA*",
+              "value": "Antisséptico que possui amplo espectro bacteriano, porém com baixa substantividade. Indicado para antissepsia oral pré-operatória."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Pastilha",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-37",
+      "name": "Piroxicam",
+      "ingredients": [
+        "Piroxicam"
+      ],
+      "brand": "Piroxicam®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "PIROXICAM (Piroxicam®)",
+          "usage": "Oral.",
+          "pages": [
+            56
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Piroxicam, embalagens com 10 e 15 cápsulas de 20mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor, inflamação aguda, dor pós-operatória e pós-traumática, dismenorreia primária, e exacerbação das doenças inflamatórias crônicas (artrite reumatóide, osteoartrite, espondilite anquilosante)."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Tomar 1 cápsula de 20mg por dia, dose única."
+            },
+            {
+              "label": "RECOMENDAÇÕES",
+              "value": "Usar por no máximo 14 dias."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade ao piroxicam ou a outros componentes da fórmula; úlcera péptica ativa ou sangramento gastrintestinal; asma; pólipo nasal; angioedema e urticária causadas por ácido acetilsalicílico (AAS) ou outro anti- inflamatório; insuficiência renal, hepática ou cardíaca graves; para menores de 12 anos e para gestantes e lactantes."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Ácido acetilsalicílico, anticoagulantes; anti- hipertensivos; corticosteroides; ciclosporina, metotrexato e tacrolimo; lítio."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Cápsula",
+              "strength": "20 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-38",
+      "name": "Fenoprofeno",
+      "ingredients": [
+        "Fenoprofeno"
+      ],
+      "brand": "Trandor®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "FENOPROFENO (Trandor®)",
+          "usage": "Oral.",
+          "pages": [
+            56,
+            57
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Fenoprofeno, blister de 10 cápsulas em caixas com 10 e 100 cápsulas de 200 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento da dor leve a moderada, alívio dos sinais e sintomas da gripe, afecções das vias respiratórias superiores, bem como de dores localizadas e fraturas, feridas cirúrgicas, episiotomias e cólicas uterinas."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Tomar 1 cápsula de 200 mg a cada 4 a 6 horas."
+            },
+            {
+              "label": "RECOMENDAÇÕES",
+              "value": "Administrar com alimento ou leite (evita reações gastrointestinais), evitar uso prolongado."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade a esta droga, história de úlcera gastrintestinal e sangramento intestinal ou gástrico, pessoas com antecedentes de insuficiência hepática ou renal significativa, com ácido acetilsalicílico e com outros antiinflamatórios não esteróides que produzam sintomas de asma, rinites ou urticárias (sensibilidade cruzada), para crianças e gestantes."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Fenobarbital, esteróides, anticoagulantes, metotrexato, ácido acetilsalicílico."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Cápsula",
+              "strength": "200 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-39",
+      "name": "Fenilbutazona",
+      "ingredients": [
+        "Fenilbutazona"
+      ],
+      "brand": "Fenilbutazona®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "FENILBUTAZONA (Fenilbutazona®)",
+          "usage": "Oral.",
+          "pages": [
+            57,
+            58
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Fenilbutazona, caixa contendo 2 blisters com 10 drágeas, caixa contendo 20 blisters com 10 drágeas, (Drágeas de 200 mg)."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "tratamento dos episódios agudos de gota e pseudogota, osteoartrites, espondilite anquilosante; casos de exacerbação aguda de artrite reumatóide, osteoartrose e reumatismo extra-articular, e quando o tratamento com antiinflamatórios não esteróides não apresenta resposta satisfatória."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Para doenças reumáticas 2 a 3 drágeas diárias, às refeições, nos primeiros dias. Dose de manutenção: 1 drágea ao dia, durante a principal refeição. Episódios agudos de gota: 3 a 4 drágeas ao dia, durante 1 a 3 dias."
+            },
+            {
+              "label": "RECOMENDAÇÕES",
+              "value": "Posologia individualizada de acordo com a idade e o quadro clínico do paciente, de preferência não excedendo a uma semana."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Gravidez, lactação, menores de 14 anos, úlcera péptica, distúrbios hematológicos, cardiopatias, diabetes, insuficiências renal e hepática graves, hipertensão arterial grave, doenças da tireóide e portadores de hipersensibilidade a qualquer um dos componentes da fórmula."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Outros AINEs, incluindo salicilatos, glicocorticoides e inibidores seletivos da recaptação de serotonina (ISRS); metilfenidato, esteroides anabolizantes, colestiramina, medicamentos que afetam o sistema enzimático dos microssomos hepáticos (barbitúricos, clorfenamina, rifampicina, prometazina e corticosteróides como a prednisona, dicumarol, digitoxina e cortisona e fenitoína), medicamentos ligados à proteínas, lítio, metotrexato, diuréticos, anticoagulantes, antidiabéticos orais."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Drágea",
+              "strength": "200 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-40",
+      "name": "Etodolaco",
+      "ingredients": [
+        "Etodolaco"
+      ],
+      "brand": "Flancox®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ETODOLACO (Flancox®)",
+          "usage": "Oral.",
+          "pages": [
+            58
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Etodolaco, comprimidos revestidos de 300 mg. Caixas com 14 e 30 comprimidos"
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor e inflamação."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "200-400 mg a cada 6-8 horas para analgesia, com dose máxima total de 1000 mg."
+            },
+            {
+              "label": "RECOMENDAÇÕES",
+              "value": "Devem ser tomados sempre com um copo cheio de água, de preferência após as refeições."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade ao Etodolaco ou a qualquer um dos componentes de sua formulação; pacientes com antecedentes de broncoespasmos, urticária, angioedema ou outras reações alérgicas após o uso de ácido acetilsalicílico ou de outros AINEs; que apresentam úlcera gastroduodenal em evolução, insuficiência hepática ou renal graves, em crianças abaixo de 15 anos de idade e em pacientes com dor peri-operatória relacionada à cirurgia de revascularização miocárdica (pelo risco aumentado de infarto agudo do miocárdio e de acidente vascular cerebral)."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Aspirina, ciclosporina, digoxina, metotrexato, diuréticos, fenilbutazona, inibidores da ECA, lítio, varfarina."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido revestido",
+              "strength": "300 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-41",
+      "name": "Cetoprofeno",
+      "ingredients": [
+        "Cetoprofeno"
+      ],
+      "brand": "Cetoprofeno®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "CETOPROFENO (Cetoprofeno®)",
+          "usage": "Oral.",
+          "pages": [
+            58,
+            59
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Cetoprofeno, embalagens com 24 cápsulas de 50 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor, inflamação e lesões traumáticas."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Tomar duas cápsulas 2 vezes ao dia, às refeições; ou uma cápsula 3 vezes ao dia às refeições."
+            },
+            {
+              "label": "RECOMENDAÇÕES",
+              "value": "As cápsulas deverão ser tomadas, de preferência, durante ou após as refeições"
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade ao Cetoprofeno, ao ácido acetilsalicílico ou outros AINEs, úlcera gastroduodenal, insuficiência hepática e renal grave, crianças com menos de 15 anos, gestantes e lactantes, anemia, asma, função cardíaca comprometida, hipertensão, hemofilia e outros problemas hemorrágicos, sintomas de broncoespasmo,"
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Anticoagulantes, hipoglicemiantes orais, dispositivos intrauterinos, lítio, metotrexato, diuréticos, pentoxifilina, zidovudina, anti-hipertensivos, ciclosporina, trombolíticos, probenecid."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Cápsula",
+              "strength": "50 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-42",
+      "name": "Celecoxibe",
+      "ingredients": [
+        "Celecoxibe"
+      ],
+      "brand": "Celecoxibe®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "CELECOXIBE (Celecoxibe®)",
+          "usage": "Oral.",
+          "pages": [
+            59,
+            60
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Celecoxibe, embalagens com 10, 15 ou 30 cápsulas de 200 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor, inflamação e dismenorréia primária."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Tomar 1 cápsulas de 200 mg duas vezes ao dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade ao celecoxibe ou a qualquer componente da fórmula; pacientes com hipersensibilidade a sulfonamidas; que tenham apresentado asma, urticária ou reações alérgicas após uso de ácido acetilsalicílico ou outros anti-inflamatórios não esteroides (AINEs), incluindo outros inibidores específicos da ciclooxigenase 2 (COX-2); pacientes com doenças hepáticas e com insuficiência renal grave; no tratamento da dor peri-operatória em pacientes submetidos à cirurgia de revascularização do miocárdio."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Inibidores de CYP2C9, indutores de CYP2C9, como rifampicina, carbamazepina e barbitúricos; varfarina, lítio, AAS, anti- hipertensivos, lisinopril, ciclosporina, fluconazol, cetoconazol, Dextrometorfano e metoprolol, diuréticos, metotrexato, contraceptivos orais."
+            },
+            {
+              "label": "DICA*",
+              "value": "Assim como se observa no tratamento com outros AINEs, têm sido relatados episódios de sangramento significativos em pacientes sob uso de varfarina e que foram tratados subsequentemente com celecoxibe. Fármacos inibidores de CYP2C9 como o fluconazol e o metronidazol podem aumentar significativamente as concentrações sanguíneas de celecoxibe."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Cápsula",
+              "strength": "200 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-43",
+      "name": "Etoricoxibe",
+      "ingredients": [
+        "Etoricoxibe"
+      ],
+      "brand": "Arcoxia®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ETORICOXIBE (Arcoxia®)",
+          "usage": "Oral.",
+          "pages": [
+            60
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Etoricoxibe, caixas com 7 ou 14 comprimidos de 60 mg ou 90 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor aguda (moderada a grave) e crônica, inflamação."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Dor aguda (90 mg uma vez por dia - no máximo até 8 dias); Dor crônica (60 mg uma vez ao dia); Dor pós-cirúrgica odontológica (90 mg uma vez por dia - no máximo 3 dias)."
+            },
+            {
+              "label": "RECOMENDAÇÕES",
+              "value": "Deve ser administrado pelo menor tempo possível e deve ser utilizada a menor dose diária eficaz."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade a qualquer um de seus componentes, em casos de insuficiência cardíaca congestiva, doença cardíaca isquêmica, doença arterial periférica e/ou doença vascular cerebral estabelecida (incluindo pacientes que tenham sido submetidos recentemente à cirurgia de revascularização do miocárdio ou angioplastia)."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Rifampicina, varfarina, lítio, AAS, terapia de reposição hormonal (estrogênios conjugados), diuréticos, metotrexato, contraceptivos orais."
+            },
+            {
+              "label": "DICA*",
+              "value": "Inibidor seletivo da COX2 que minimiza os efeitos indesejáveis no trato gastrointestinal dos AINES. Com indicação para quadros clínicos de urgência de odontalgias e também no pós-operatório para controle de dor e inflamação."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "60 mg, 90 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-44",
+      "name": "Meloxicam",
+      "ingredients": [
+        "Meloxicam"
+      ],
+      "brand": "Meloxicam®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "MELOXICAM (Meloxicam®)",
+          "usage": "Oral.",
+          "pages": [
+            61
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Meloxicam, 10 comprimidos."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Artrite reumatoide e osteoartrites dolorosas (artroses, doenças degenerativas das articulações) como na ATM."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Tomar 1 comprimido de 15 mg por dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade ao meloxicam ou aos excipientes da fórmula; histórico de asma, pólipos nasais, angioedema ou urticária após o uso de ácido acetilsalicílico ou outros AINEs, devido ao potencial surgimento de sensibilidade cruzada; Úlcera gastrintestinal ativa ou recente / perfuração; Doença inflamatória intestinal ativa (Doença de Chron ou Colite Ulcerativa); Insuficiência hepática ou renal grave não-dialisada; Sangramento gastrintestinal ativo, sangramento cerebro-vascular recente ou distúrbios de sangramento sistêmico estabelecidos; Insuficiência cardíaca grave não-controlada; Tratamento de dor peri-operatória após realização de cirurgia de revascularização do miocárdio ou angioplastia; durante a gravidez e lactação; para menores de 12 anos."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Glicocorticóides, salicilatos, com outros AINEs, anticoagulantes orais (como a varfarina), antiplaquetários (como Clopidogrel), lítio, diuréticos, metotrexato, DIU, anti-hipertensivos (como propanolol), ciclosporina, colestiramina, pemetrexede."
+            },
+            {
+              "label": "DICA*",
+              "value": "A meia-vida de eliminação do meloxicam de 15 a 20 horas permite que o fármaco seja administrado uma vez ao dia. A principal via de metabolização do meloxicam são as enzimas hepáticas CYP2C9. Existe a possibilidade teórica de que inibidores destas enzimas (p. ex., metronidazol, fluconazol) provoquem acúmulo de meloxicam no sangue."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-45",
+      "name": "Tenoxicam",
+      "ingredients": [
+        "Tenoxicam"
+      ],
+      "brand": "Tenoxicam®",
+      "chapter": 6,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "TENOXICAM (Tenoxicam®)",
+          "usage": "Oral.",
+          "pages": [
+            61,
+            62
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Tenoxicam, comprimidos de 20mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Dor (como pós-cirúrgica) e inflamação (como em artrite)."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Tomar 1 comprimido por dia."
+            },
+            {
+              "label": "RECOMENDAÇÕES",
+              "value": "Devem ser engolidos inteiros, juntamente com um copo de água, sem partir ou mastigar."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Pessoas menores de 18 anos, com doenças graves do trato gastrintestinal superior (gastrite, úlcera duodenal e gástrica), com história de alergia a anti-inflamatórios não esteroidais, com sintomas de asma, rinite e urticária ou com alergia ao Tenoxicam ou a algum dos componentes da fórmula."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Outros anti-inflamatórios, salicilatos, anticoagulantes ou hipoglicemiantes orais."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "20 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-46",
+      "name": "Triancinolona acetonida",
+      "ingredients": [
+        "Triancinolona acetonida"
+      ],
+      "brand": "OMCILON®, ONCILON®",
+      "chapter": 7,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "TRIANCINOLONA ACETONIDA (OMCILON®)",
+          "usage": "Tópico. Adulto.",
+          "pages": [
+            64,
+            65
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Bisnaga contendo 10g, 20g e 30g"
+            },
+            {
+              "label": "USO",
+              "value": "Tópico. Adulto."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Alívio temporário de sintomas associados com lesões inflamatórias orais (ex: afta) e lesões ulcerativas geradas por trauma."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Aplicar uma pequena quantidade de triancinolona acetonida (suficiente para cobrir a lesão), sem esfregar, sobre a lesão com uso de um cotonete até que se desenvolva uma película fina duas a quatro vezes ao dia. Não lavar a boca ou tomar água nos primeiros 30 minutos após aplicação."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "O produto é contraindicado em pacientes com história de hipersensibilidade a qualquer dos seus componentes. É contraindicado na presença de infecções fúngicas, virais ou bacterianas da boca ou garganta (ex: herpes, tuberculose), em lesões cutâneas causadas por vírus (ex.: herpes simples, varicela), fungos (ex.: candidíase, tinea) ou bactérias (ex.: impetigo)."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não há interações medicamentosas ou efeitos sistêmicos quando utilizado conforme recomendado."
+            },
+            {
+              "label": "OBSERVAÇÕES",
+              "value": "Como não foi estabelecido o uso seguro, esse medicamento deve ser evitado durante a gravidez, particularmente no início da gestação, a não ser que o benefício potencial exceda os possíveis riscos para o feto."
+            },
+            {
+              "label": "DICA*",
+              "value": "Esse medicamento possui ação anti-inflamatória, antipruriginosa e antialérgica, diminui inflamação, prorido e reações alérgicas da mucosa oral. A orabase atua como um veículo adesivo para aplicar a medicação ativa aos tecidos orais. A cobertura protetora formada reduz temporariamente a dor e irritação local. É uma das medicações mais indicadas para lesões aftosas menores e feridas traumáticas e inflamatórias labiais ou intra-orais. Esse produto possui textura granular e arenosa. Se houver fricção (esfregar), pode haver desagregação do produto. Após a aplicação do produto, desenvolve-se uma película lisa e escorregadia. O paciente deve ser orientado sobre essas características. Esse medicamento não está contraindicado para crianças, mas seu uso deve ter uma indicação justificada. Uma opção interessante para casos de úlcera traumática é a indicação da pomada Ad-Muc (bisnaga de 10 g), sendo aplicada uma camada fina sobre as lesões, quatro vezes ao dia, durante sete dias. O paciente não deve comer ou higienizar a boca durante 30 minutos após as aplicações. Esse medicamento possui ação anti- inflamatória e antibacteriana e é composto por extrato fluido de camomila recutita."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Bisnaga",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-47",
+      "name": "Propionato de clobetazol",
+      "ingredients": [
+        "Propionato de clobetazol"
+      ],
+      "brand": null,
+      "chapter": 7,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "PROPIONATO DE CLOBETAZOL",
+          "usage": "Tópico. Adulto.",
+          "pages": [
+            65,
+            66
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Bisnaga em gel ou creme de 30g (0,5 mg/g, 0,05%)."
+            },
+            {
+              "label": "USO",
+              "value": "Tópico. Adulto."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "É indicado em casos de doenças inflamatórias de base imunológica e resistentes à corticoterapia menos ativa. Líquen plano erosivo, pênfigo vulgar, penfigóide das membranas mucosas."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Pomada/gel: Aplicar pequena quantidade do produto na área afetada uma ou duas vezes ao dia com uso de cotonete, até que ocorra a melhora dos sintomas. Reavaliar o paciente em curto intervalo de tempo (poucos dias). Solução de 0,01% a 0,05%: Bochechar 10 ml por três minutos e cuspir. Repetir enquanto houver lesão presente. Evitar comer e beber após 30 minutos de aplicação."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Alergia a qualquer dos componentes da formulação, em casos de rosácea, acne, dermatite perioral e nas lesões cutâneas causadas por vírus (ex.: herpes simples, varicela), fungos (ex.: candidíase, tinea) ou bactérias (ex.: impetigo). Não deve ser usado em crianças com menos de 12 anos de idade, a menos que seja indicado pelo médico."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não são conhecidas."
+            },
+            {
+              "label": "OBSERVAÇÕES",
+              "value": "A administração tópica pode causar anormalidades no desenvolvimento fetal em animais, embora este achado não tenha sido estabelecido em humanos. Não se recomenda durante a gravidez. Não foi estabelecida a segurança do uso durante o período de amamentação."
+            },
+            {
+              "label": "DICAS*",
+              "value": "Por ser um corticosteroide de alta potência, sua utilização pode ser destinada a casos de doenças resistentes a corticoterapia menos ativa como pênfigo vulgar, lúpus eritematoso e líquen plano erosivo com manifestações orais. Todos os casos de doenças de base imunológica devem ser avaliados em conjunto com especialista em dermatologia. A exemplo dos demais corticosteróides tópicos de alta potência, quando a lesão for controlada, a terapia deve ser interrompida, o que é geralmente possível em poucos dias, nas afecções que respondem mais facilmente. O tratamento não deve ser mantido por mais de quatro semanas, sem que a condição do paciente seja reavaliada. Para os casos mais difíceis de tratar, pode ser recomendável o uso intermitente por curtos períodos. O uso no lábio ou na região perioral deve ser cauteloso (poucos dias) pois pode causar atrofia da pele. Durante o uso, especialmente para períodos maiores, o paciente pode desenvolver candidose. Pode-se optar pela prescrição de nistatina profilática ou por fórmula manipulada de propionato de clobetazol com nistatina para bochecho, em casos de coinfeccão por cândida (Propionato de clobetasol 0,05% + Nistatina 100.000 U.I./ml + Água destilada). Para casos de Líquen em Gengiva (gengivite descamativa) o gel de clobetazol pode ser aplicado em moldeira, com utilização durante o dia e principalmente noturna Durante o uso o paciente deve ser acompanhado até a interrupção do tratamento."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Gel",
+              "strength": "0,5 mg/g"
+            },
+            {
+              "form": "Creme",
+              "strength": "0,5 mg/g"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-48",
+      "name": "Dexametasona",
+      "ingredients": [
+        "Dexametasona"
+      ],
+      "brand": null,
+      "chapter": 7,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "DEXAMETASONA ELIXIR 0,1 mg/mL",
+          "usage": "Oral. Adulto.",
+          "pages": [
+            66,
+            67
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Elixir 0,1 mg/mL: em frasco de 120 mL + copo dosador."
+            },
+            {
+              "label": "USO",
+              "value": "Oral. Adulto."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Feridas cirúrgicas odontogênicas e lesões do complexo maxilomandibular."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Bochechar o conteúdo de uma colher de sopa durante dois minutos, 4-8 vezes ao dia e cuspir. Repetir enquanto houver lesão presente."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Infecções fúngicas sistêmicas, hipersensibilidade a sulfitos ou a qualquer outro componente do medicamento e administração de vacinas de vírus vivo."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Ácido acetilsalicílico, fenitoína, fenobarbital, rifampicina."
+            },
+            {
+              "label": "OBSERVAÇÕES",
+              "value": "Este medicamento não deve ser utilizado por mulheres grávidas sem orientação médica ou do cirurgião-dentista. Este medicamento pode causar doping. Este medicamento contém álcool etílico."
+            },
+            {
+              "label": "DICA*",
+              "value": "A dexametasona pode ser indicado para uso por longo prazo no tratamento de alterações inflamatórias crônicas como ulcerações aftosas recorrentes, pois é menos potente que o propionato de clobetazol. Em casos refratários de dor na articulação temporomandibular ou quando a dor inicialmente é severa a ponto de impossibilitar a continuidade de terapia conservadora, pode ser benéfico administrar uma injeção de glicocorticoide, como a dexametasona."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Elixir",
+              "strength": "0,1 mg/mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-49",
+      "name": "Betametasona",
+      "ingredients": [
+        "Betametasona"
+      ],
+      "brand": null,
+      "chapter": 7,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "BETAMETASONA 0,1 mg/ml (elixir)",
+          "usage": "Oral. Adulto",
+          "pages": [
+            67,
+            68
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Elixir de 0,1 mg/mL: frasco com 120 mL + copo-medida de 10 mL."
+            },
+            {
+              "label": "USO",
+              "value": "Oral. Adulto"
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Bochechar 1 colher de sopa diluído em 1 colher de água, 4 vezes ao dia e cuspir."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Feridas cirúrgicas odontogênicas, lesões do complexo maxilomandibular, geralmente na forma de bochecho, ulcerações aftosas recorrentes."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Infecções sistêmicas por fungos; hipersensibilidade à betametasona, a outros corticosteróides; qualquer componente deste produto."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Uso concomitante de: fenobarbital, fenitoína, rifampicina ou efedrina, estrogênios, diuréticos depletores de potássio, glicosídeos cardíacos, anfotericina B, anticoagulantes, salicilatos, ácido acetilsalicílico, insulina, vacina, vacina contra rotavírus, fluoroquinolonas, carbamazepina ou priomidona, contraceptivos, alocurônio, atracúrio, cisatracúrio, mívacúrio, pancurônio, pipecurônio, rucorônio ou vecurônio."
+            },
+            {
+              "label": "DICA*",
+              "value": "Em lactentes, deve-se considerar a descontinuação da amamentação ou do fármaco, levando em conta a importância do fármaco para a mãe. Atenção para pacientes diabéticos pois contém açúcar. Esse medicamento pode causar doping."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Elixir",
+              "strength": "0,1 mg/ml"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-50",
+      "name": "Prednisona",
+      "ingredients": [
+        "Prednisona"
+      ],
+      "brand": "Meticorten®",
+      "chapter": 7,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "PREDNISONA (Meticorten®)",
+          "usage": "Oral.",
+          "pages": [
+            68
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Embalagem com 20 comprimidos de 5 mg. Embalagem com 10 comprimidos de 20 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento de várias doenças endócrinas, osteomusculares, reumáticas, do colágeno, dermatológicas, alérgicas, oftálmicas, respiratórias, hematológicas, neoplásicas e outras que respondam ao tratamento com corticosteróides."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Comprimidos de 5 ou 20 mg Adultos: a dose inicial varia de 5 a 60 mg, por dia, o equivalente a 1 comprimido de 5 mg ou 3 comprimidos de 20 mg."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "É contraindicado para uso por pacientes com infecções sistêmicas por fungos, hipersensibilidade à Prednisona ou a outros corticosteroides ou a quaisquer componentes de sua fórmula."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Fenobarbital, fenitoína, rifampicina ou efedrina; inibidores potentes da CYP3A4 (ex: cetoconazol, itraconazol, claritromicina); álcool."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "5 mg, 20 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-51",
+      "name": "Prednisolona",
+      "ingredients": [
+        "Prednisolona"
+      ],
+      "brand": null,
+      "chapter": 7,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "PREDNISOLONA",
+          "usage": "Oral.",
+          "pages": [
+            68,
+            69
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos de 5 ou 20mg, xarope de 3 mg/mL ou 1 mg/mL, solução em gotas de 11 mg/ml."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "tratamento de doenças em que ocorrem processos inflamatórios e autoimunes, tratamento de problemas endócrinos e associado a outros medicamentos para o tratamento de câncer."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Comprimidos de 5 ou 20 mg Adultos: a dose inicial varia de 5 a 60 mg, por dia, o equivalente a 1 comprimido de 5 mg ou 3 comprimidos de 20 mg. Xarope de 3 mg/mL ou 1 mg/mL Adultos: a dose recomendada varia de 5 a 60 mg por dia; Adultos: a dose recomendada varia de 5 a 60 mg por dia, o equivalente a 9 gotas ou 109 gotas, por dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Pessoas com infecções fúngicas sistêmicas ou infecções não controladas e para pacientes com alergia à prednisolona ou a algum dos componentes da fórmula."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Álcool ou drogas; Anticolinérgicos (especialmente atropina); sulfonilureia ou insulina."
+            },
+            {
+              "label": "DICA*",
+              "value": "Anti-inflamatório com indicação para uso prévio a procedimentos cirúrgicos traumáticos. Podendo ser administrado 1 hora antes do procedimento e dependendo da intensidade do trauma cirúrgico, o uso se prolonga por 3 a 5 dias com dose única idealmente as 8 horas da manhã."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "5 mg, 20 mg"
+            },
+            {
+              "form": "Xarope",
+              "strength": "3 mg/mL, 1 mg/mL"
+            },
+            {
+              "form": "Solução em gotas",
+              "strength": "11 mg/ml"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-52",
+      "name": "Hidrocortisona",
+      "ingredients": [
+        "Hidrocortisona"
+      ],
+      "brand": null,
+      "chapter": 7,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "HIDROCORTISONA",
+          "usage": "Externo.",
+          "pages": [
+            69,
+            70
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Pomada dermatológica 1%. Apresentada em bisnagas com 15g, 20g e 30g."
+            },
+            {
+              "label": "USO",
+              "value": "Externo."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Alívio das manifestações inflamatórias e pruriginosas nas dermatoses sensíveis aos corticosteroides. Tratamento tópico das afecções cutâneas de caráter eczematoso ou inflamatório."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Aplicar hidrocortisona pomada sobre as áreas afetadas, após a limpeza das mesmas, três a quatro vezes ao dia. Quando se obtiver resposta favorável à terapia, reduzir gradualmente a dosagem e, eventualmente, descontinuar a terapia"
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Os corticosteroides tópicos são contraindicados na maioria das infecções viróticas cutâneas, como varicela, herpes e vacínia e na presença de tuberculose cutânea. Também é contraindicado para pacientes com história de hipersensibilidade à hidrocortisona ou aos outros componentes da fórmula."
+            },
+            {
+              "label": "DICA*",
+              "value": "Dose única elevada ou breve uso de doses moderadas de hidrocortisona causa poucos efeitos adversos. Todavia, se mais de 20-30 mg de hidrocortisona (ou equivalente) são administradas diariamente, por mais de 1 semana, provavelmente surgirão manifestações de intoxicação por glicocorticoide."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Pomada dermatológica",
+              "strength": "1%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-53",
+      "name": "Epinefrina",
+      "ingredients": [
+        "Epinefrina"
+      ],
+      "brand": "Efrinalin®",
+      "chapter": 8,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "EPINEFRINA (Efrinalin®)",
+          "usage": "Parenteral – subcutânea, intramuscular ou intravenosa.",
+          "pages": [
+            72
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Embalagem com 100 ampolas de 1 mL."
+            },
+            {
+              "label": "USO",
+              "value": "Parenteral – subcutânea, intramuscular ou intravenosa."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Alívio do broncoespasmo; alívio das reações de hipersensibilidade devido a medicamentos e outros alérgenos. Também pode ser usada no alívio de sintomas da doença do soro, urticária e edema angioneurótico; para ressuscitação na parada cardíaca devido a acidente anestésico, no glaucoma simples (ângulo aberto); para o relaxamento e inibição da contração da musculatura uterina."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Adultos: Por via intramuscular ou subcutânea, inicialmente 0,3 - 0,5 mg (1:1.000) a cada 15 - 20 minutos, se necessário. Crianças: Por via subcutânea ou intravenosa 0,001 mg por Kg de peso corporal a cada 20 minutos."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Glaucoma de ângulo fechado (congestivo), choque, durante anestesia com hidrocarbonetos halogenados ou ciclopropano e nas lesões cerebrais orgânicas; no trabalho de parto; em pacientes com dilatação cardíaca e na insuficiência coronariana."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Doses elevadas de digitálicos, diuréticos mercuriais ou demais medicamentos que possam acarretar arritmias. Os efeitos da adrenalina podem ser potencializados por antidepressivos tricíclicos; certos anti- histamínicos (difenidramina, tripelenamina, clorfeniramina) e tiroxina sódica."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Ampola",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-54",
+      "name": "Cloridrato de prometazina",
+      "ingredients": [
+        "Cloridrato de prometazina"
+      ],
+      "brand": "Fenergan®",
+      "chapter": 8,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "CLORIDRATO DE PROMETAZINA (Fenergan®)",
+          "usage": "Oral ou parenteral.",
+          "pages": [
+            72,
+            73
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Caixa com 20 comprimidos de 25mg de prometazina. Caixa com 25 ampolas de 2 mL, contendo 50mg de prometazina."
+            },
+            {
+              "label": "USO",
+              "value": "Oral ou parenteral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento sintomático das reações anafiláticas e alérgicas, prevenção de vômitos do pós-operatório e dos enjôos de viagens. Pode ser utilizado, ainda, na pré-anestesia e na potencialização de analgésicos."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "2 a 6 comprimidos por dia. Estas doses devem ser divididas em duas, três ou quatro vezes, reservando-se a maior fração para a noite."
+            },
+            {
+              "label": "CONTRAINDICAÇÃO",
+              "value": "Não devem ser utilizados por pacientes com conhecida hipersensibilidade à prometazina ou outros derivados fenotiazínicos ou a qualquer componente da fórmula, assim como aos portadores ou com antecedentes de doenças sangüíneas causadas por outros fenotiazínicos, em pacientes com risco de retenção urinária ligado a distúrbios uretroprostáticos, e em pacientes com glaucoma."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Bebidas alcoólicas e medicamentos contendo álcool, medicamento contendo sultoprida e tranquilizantes"
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "25 mg"
+            },
+            {
+              "form": "Ampola",
+              "strength": "50 mg em 2 mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-55",
+      "name": "Salbutamol",
+      "ingredients": [
+        "Salbutamol"
+      ],
+      "brand": null,
+      "chapter": 8,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "SALBUTAMOL",
+          "usage": "oral",
+          "pages": [
+            73,
+            74,
+            75
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Caixa contendo 20 comprimidos de 2 mg e 4 mg; Frasco contendo 100 ml de xarope; Spray aerossol pressurizado apresentado em frascos de alumínio com 200 doses."
+            },
+            {
+              "label": "USO",
+              "value": "oral"
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "É indicado para o alívio do broncoespasmo na asma brônquica de qualquer tipo, bronquite crônica e enfisema."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "COMPRIMIDO: 4 mg de Sulfato de Salbutamol (1 comprimido de 4 mg) 3 ou 4 vezes ao dia, de 8 em 8 horas ou de 6 em 6 horas. Caso não seja obtida broncodilatação adequada, cada dose pode ser gradualmente aumentada para até 8 mg (2 comprimidos de 4 mg). Nos pacientes muito sensíveis a estimulantes ß-adrenérgicos, é aconselhável iniciar o tratamento com 2 mg (1 comprimido de 2 mg) 3 ou 4 vezes ao dia, de 8 em 8 horas ou de 6 em 6 horas. Crianças de 6 a 12 anos: 1 comprimido de 2 mg (2 mg de Sulfato de Salbutamol) 3 ou 4 vezes ao dia, de 8 em 8 horas ou de 6 em 6 horas. 1 comprimido de 2 ou 4 mg (2 a 4 mg de Sulfato de Salbutamol) 3 ou 4 vezes ao dia, de 8 em 8 horas ou de 6 em 6 horas. Pacientes idosos: Recomenda-se iniciar o tratamento com 1 comprimido de 2 mg (2 mg de Sulfato de Salbutamol) 3 ou 4 vezes ao dia, de 8 em 8 horas ou de 6 em 6 horas. XAROPE Adultos: 10 mL do xarope (4 mg de salbutamol) 3 ou 4 vezes ao dia, caso não seja obtida broncodilatação adequada, cada dose pode ser gradualmente aumentada até 8 mg. Contudo, tem-se observado que alguns pacientes obtêm alívio adequado com 5 mL (2 mg), 3 ou 4 vezes ao dia. Nos pacientes muito sensíveis a estimulantes β-adrenérgicos é aconselhável iniciar o tratamento com 5 mL (2 mg), 3 ou 4 vezes ao dia. Crianças de 2 a 6 anos: 2,5 mL a 5 mL do xarope; 3 ou 4 vezes ao dia. Crianças de 6 a 12 anos: 5 mL do xarope; 3 ou 4 vezes ao dia. Crianças acima de 12 anos: 5 mL a 10 mL do xarope; 3 ou 4 vezes ao dia. Pacientes idosos: Recomenda-se iniciar o tratamento com 5 mL do xarope, 3 ou 4 vezes ao dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "É contraindicado para pacientes com história de hipersensibilidade a qualquer componente de sua fórmula."
+            },
+            {
+              "label": "SPRAY",
+              "value": "Adultos: 100 ou 200 mcg (1 ou 2 doses). Crianças: 100 mcg (1 dose), que podem ser aumentados para 200 mcg (2 doses) se necessário."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Drogas beta-bloqueadoras não seletivas (ex: propranolol), inibidores da monoaminoxidase (IMAOs)."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "2 mg, 4 mg"
+            },
+            {
+              "form": "Xarope",
+              "strength": null
+            },
+            {
+              "form": "Spray aerossol",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-56",
+      "name": "Glucagon",
+      "ingredients": [
+        "Glucagon"
+      ],
+      "brand": "GlucaGen®",
+      "chapter": 8,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "GLUCAGON (GlucaGen®)",
+          "usage": "Parenteral.",
+          "pages": [
+            75
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Ampola de vidro com pó liofilizado estéril, seringa estéril com agulha."
+            },
+            {
+              "label": "USO",
+              "value": "Parenteral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Indicado no tratamento de reações hipoglicêmicas graves, que podem ocorrer em pacientes portadores de diabetes mellitus tratados com insulina"
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Adultos: administrar 1 mg. Crianças: administrar 1 mg (crianças acima de 25 kg ou acima de 6-8 anos) ou 0,5 mg (crianças abaixo de 25 kg ou abaixo de 6-8 anos)."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Este medicamento é contraindicado se o paciente apresentar hipersensibilidade ao glucagon, à lactose ou a qualquer um dos excipientes de GlucaGen®; feocromocitoma."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Insulina: reação antagônica ao glucagon. Indometacina: glucagon pode perder sua capacidade em aumentar a glicose sanguínea ou paradoxalmente pode até mesmo produzir hipoglicemia. Varfarina: glucagon pode aumentar o efeito anticoagulante da varfarina."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Pó liofilizado",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-57",
+      "name": "Diazepam",
+      "ingredients": [
+        "Diazepam"
+      ],
+      "brand": null,
+      "chapter": 9,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "DIAZEPAM",
+          "usage": "oral.",
+          "pages": [
+            77,
+            78
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "comprimidos de 5 mg e 10 mg em embalagens com 20 ou 30 comprimidos."
+            },
+            {
+              "label": "USO",
+              "value": "oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "medicamento utilizado no controle de ansiedade e transtornos de ansiedade associado a outras situações. Na odontologia, assim como os outros medicamentos da classe que serão citados a seguir, pode ser utilizado antes de procedimentos odontológicos, com intuito de permitir uma sedação mínima ao paciente, fornecendo melhor conforto durante o procedimento. Seu efeito pode durar por 12-24 horas. (ANDRADE,2014)"
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Doses usuais em adultos, crianças e idosos, respectivamente: 5-10 mg, 0,2 a 0,5 mg/ kg, 5 mg Protocolo para redução de ansiedade: antes do procedimento odontológico: deve- se tomar um comprimido 1(hora) antes do procedimento."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "bebidas alcoólicas, suco de toranja, antifúngicos ou antibióticos, medicamentos para o tratamento de doenças do Sistema Nervoso Central, anticoncepcionais hormonais, medicamentos para o tratamento de doenças no estômago ou cardíacas e entre outros."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "indivíduos com insuficiência pulmonar ou hepática grave, com glaucoma de ângulo agudo, miastenia gravis, grávidas no primeiro trimestre de gestação, para o tratamento inicial de doença psicótica ou sozinho no tratamento de depressão, pacientes com alergia ao medicamento, pessoas com apneia do sono, durante a gravidez e amamentação."
+            },
+            {
+              "label": "DICA*",
+              "value": "Para pacientes que já fazem o uso do diazepan, a sua indicação se torna mais natural a rotina do individuo. Nestes casos, é interessante recomendar o uso do medicamento na véspera antes de se deitar, e outra dose 1 hora antes do procedimento. Para paciente que está sendo tratado com cimetidina ou omeprazol, a escolha prudente poderia ser o lorazepam ou o oxazepam; estes são fármacos ansiolíticos não dependentes da biotransformação oxidativa hepática. As manifestações das interações diazepam-cimetidina podem ser clinicamente insignificantes em adultos jovens, mas essa interação poderá ser importante em pacientes idosos ou em pacientes em uso de múltiplas medicações. Se o diazepam for prescrito para paciente em tratamento odontológico já em uso de cimetidina, deve-se considerar a redução de sua dosagem."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "5 mg, 10 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-58",
+      "name": "Lorazepam",
+      "ingredients": [
+        "Lorazepam"
+      ],
+      "brand": null,
+      "chapter": 9,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "LORAZEPAM",
+          "usage": "Oral.",
+          "pages": [
+            78,
+            79
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos de 1 mg e 2 mg em embalagens com 20 ou 30 comprimidos."
+            },
+            {
+              "label": "USO",
+              "value": "Oral."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Possui as mesmas indicações que o Diazepam. Contudo, por não possuir metabolitos ativos e raramente efeitos paradoxais é considerado o medicamento mais seguro em pacientes idosos dos benzodiazepínicos comercializados no Brasil. O medicamento também pode levar à amnésia retrógrada, o que pode ser vantagem em alguns procedimentos. Seu efeito pode durar por 2-3 horas."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Doses usais para adultos e idosos, respectivamente: 1-2 mg 1 m. Não recomendado para crianças; Pode ser usado antes da realização de procedimentos odontológicos, para redução de ansiedade: 1 comprimido 2 hrs antes de realizar o procedimento"
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Outros depressores do Sistema Nervoso Central (opióides, álcool, barbitúricos, antipsicóticos, sedativos/hipnóticos, ansiolíticos, antidepressivos, analgésicos narcóticos, anti-histamínicos sedativos, anticonvulsivantes e anestésicos), valproato, clozapina, probenecida, teofilina e aminofilina."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Menores de 12 anos de idade, durante a gravidez ou lactação. Pessoas que possuem alergia ao medicamento ou a outros componentes de sua fórmula."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "1 mg, 2 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-59",
+      "name": "Alprazolam",
+      "ingredients": [
+        "Alprazolam"
+      ],
+      "brand": null,
+      "chapter": 9,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ALPRAZOLAM",
+          "usage": "oral",
+          "pages": [
+            79,
+            80
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "comprimidos de 1 mg em embalagens com 30 comprimidos"
+            },
+            {
+              "label": "USO",
+              "value": "oral"
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "não é recomendado seu uso em crianças. Pode ser indicado, assim como os outros medicamentos dessa classe, para sedação mínima, permitindo a redução de ansiedade antes de um procedimento odontológico. Entretanto, possui uma menor duração de tempo do efeito (1-2 horas) quando comparado com os outros medicamentos anteriormente mencionados, o que pode ser uma vantagem, visto que os procedimentos odontológicos geralmente duram em tordo de 1 a 2 horas."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Dose usual para adultos e idosos, respectivamente: 0,5 - 0,75 mg, 0,25-0,5 mg. Não recomendado para crianças. 1 comprimido 45-60 min, antes de realizar o procedimento"
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "álcool ou outros fármacos que produzem depressão do sistema nervoso central. Cetoconazol, itraconazol e outros antifúngicos azólicos. Nefazodona, fluvoxamina e cimetidina, fluoxetina, propoxifeno, anticoncepcionais orais, diltiazem, ou antibióticos macrolídeos (como eritromicina e troleandomicina), inibidores de protease do vírus da imunodeficiência humana (ritonavir), digoxina ( especialmente em pacientes idosos)."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "menores de 18 anos de idade, em pacientes portadores de miastenia gravis ou glaucoma de ângulo estreito agudo. Deve-se ter atenção ao prescrever às grávidas e lactantes."
+            },
+            {
+              "label": "DICA*",
+              "value": "Quando do uso de benzodiazepínicos deve-se ter o cuidado com a segurança do paciente. O ideal é que o paciente faça o uso do medicamento já no consultório odontológico. O paciente deve estar com acompanhante e todas as recomendações devem ser dadas por escrito e na presença do seu acompanhante. Atualmente, o benzodiazepínico mais prescrito é o alprazolam e foram documentadas propriedades antidepressivas e antipânico associado a esse fármaco. Pode ser administrado para procedimentos mais longos, como alternativa ao lorazepam (p. ex., > 3 horas). Sugerem-se doses de 2 mg (variando de 0,5 mg a 4 mg) para adultos. Deve-se evitar o uso concomitante com álcool e escopolamina."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "1 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-60",
+      "name": "Midazolam",
+      "ingredients": [
+        "Maleato de midazolam"
+      ],
+      "brand": null,
+      "chapter": 9,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "MIDAZOLAM (Maleato de Midazolam)",
+          "usage": "oral",
+          "pages": [
+            80,
+            81
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "comprimidos revestidos de 7,5 mg e 15 mg com 20 ou 30 comprimidos"
+            },
+            {
+              "label": "USO",
+              "value": "oral"
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "pode ser usado para redução de ansiedade antes do procedimento odontológico. A duração do seu efeito é de 1- 2 horas. O inicio da ação se dá mais rápido que os outros benzodiazepínicos citados (por volta de 30 mim após sua administração). (ANDRADE,2014)"
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Adultos é entre 7,5 e 15 mg, em idosos de 7,5 mg Crianças é de 0,25-0,5 mg/kg. 1 comprimido 30 mim antes de realizar o procedimento"
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "inibidores ou indutores de CYP3A (cetoconazol, itraconazol, voriconazol, inibidores de protease de HIV- ritonavir), os inibidores de protease do VHC boceprevir e telaprevir, álcool, entre outros."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Indivíduos com insuficiência hepática ou pulmonar, glaucoma de ângulo estreito, miastenia grave. Grávidas (primeiro trimestre e ao final da gravidez), pacientes com alergia ao medicamento, pessoas com apneia do sono."
+            },
+            {
+              "label": "DICA*",
+              "value": "Esta droga possui vantagens para o uso ambulatorial comparado aos outros benzodiapenicos. Dentre as vantagens, esta o efeito sedativo rápido, assim como a reversão do mesmo. Cuidado deve ser tomado com pacientes em uso de drogas de ação no sistema nervoso central, como analgésicos opioides, pois a associação pode aumentar o risco de hipotensão e depressão respiratória."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido revestido",
+              "strength": "7,5 mg, 15 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-61",
+      "name": "Cloridrato de pilocarpina",
+      "ingredients": [
+        "Cloridrato de pilocarpina"
+      ],
+      "brand": "Salagen®",
+      "chapter": 10,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "CLORIDRATO DE PILOCARPINA",
+          "usage": "Oral",
+          "pages": [
+            83
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "comprimidos de 5 a 10 mg."
+            },
+            {
+              "label": "USO",
+              "value": "Oral"
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "Doses de 5 a 10 mg três vezes ao dia, 30 minutos antes de cada refeição."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "A pilocarpina é uma droga utilizada para o tratamento de xerostomia em pacientes que realizam tratamento de radioterapia em região de cabeça e pescoço (Salagen® dosagem: 5mg – 3x/dia) e em pacientes com Síndrome de Sjӧgren (Salagen® dosagem: 5mg – 4x/dia)."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Pacientes com hipersensibilidade a algum dos componentes. Pacientes com asma, doença cardíaca ou renal não tratada. Se possui inflamação da íris do olho. É importante o cuidado na administração durante período de lactação. É categoria de risco C na gravidez, não aconselhada."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não há relatos."
+            },
+            {
+              "label": "DICA*",
+              "value": "A pilocarpina é um agente parasimpaticomimético e estimula nervos e glândulas. Estimula produção de saliva, lágrimas, suor, sucos gástricos e muco. A superdosagem pode gerar sudorese, salivação, náusea, tremores, diminuição do pulso e diminuição da pressão sanguínea. Causa aumentos significativos nas secreções das glândulas parótidas, submandibulares e sublinguais, com fluxos máximos alcançados em 30 minutos e retorno às taxas basais em aproximadamente 3 horas. Os efeitos de aumento da salivação dependem da função residual da glândula salivar."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "5 a 10 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-62",
+      "name": "Saliva artifical",
+      "ingredients": [
+        "Sais minerais",
+        "Xilitol"
+      ],
+      "brand": null,
+      "chapter": 10,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "SALIVA ARTIFICAL",
+          "usage": "Tópico",
+          "pages": [
+            83,
+            84
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Spray bucal a base de sais minerais e xilitol."
+            },
+            {
+              "label": "USO",
+              "value": "Tópico"
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Efetuar 2 a 3 pulverizações por aplicação, na cavidade bucal ao longo do dia. Não ingerir alimentos ou bebidas por pelo menos 15 minutos após a utilização. Não é necessário enxaguar."
+            },
+            {
+              "label": "CONTRA INDICAÇÃO",
+              "value": "Não há."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não há."
+            },
+            {
+              "label": "DICA",
+              "value": "A saliva artificial pode ser indicada para substituir a pilocarpina ou cevimelina em pacientes nos quais esses fármacos não são bem tolerados, em pacientes que correm risco de sofrer efeitos adversos (como pacientes com asma não controlada), em pacientes para os quais a pilocarpina comprometeria um tratamento vigente, ou em pacientes nos quais há perda completa da função salivar."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Spray bucal",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-63",
+      "name": "Solução hemostática tópico",
+      "ingredients": [
+        "Cloreto de alumínio"
+      ],
+      "brand": "HEMOSTOP",
+      "chapter": 11,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "SOLUÇÃO HEMOSTÁTICA TÓPICO - HEMOSTOP",
+          "usage": "Extra oral/ tópico",
+          "pages": [
+            86
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Solução hemostática à base de cloreto de alumínio - 1 frasco com 10ml"
+            },
+            {
+              "label": "USO",
+              "value": "Extra oral/ tópico"
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Pequenas cirurgias e nos casos onde um controle de sangramento se faz necessário;"
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Com uma bolinha de algodão embebida em Hemostop comprimir a área onde se deseja a hemostasia até que cesse a hemorragia. Após formação de um pequeno coágulo escuro, lavar com água para removê-lo. Isto não interferirá na ação hemostática. Hemostop é atóxico e de uso altamente seguro. Os tecidos afetados voltam à sua condição normal dentro de 1 hora."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Alergia a qualquer componente da fórmula. Obs.: Substâncias que podem ser utilizadas em condições pré ou pós-cirúrgicas para pacientes que relatam problemas relacionados à hemostasia, do ponto de vista sistêmico."
+            },
+            {
+              "label": "DICA*",
+              "value": "Toda manobra hemostática, dever ser compreendida como coadjuvante a uma técnica de sutura efetiva. Observar sempre a coaptação das bordas da ferida quando for possível a cicatrização por primeira intenção. Quando esta não é possível, promover uma rede de contenção para o coágulo sanguíneo e o uso de agentes hemostáticos estará relacionado ao tipo da ferida cirúrgica e a capacidade individual de coagulação."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Solução",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-64",
+      "name": "Ácido aminocaproico",
+      "ingredients": [
+        "Ácido aminocaproico"
+      ],
+      "brand": "Ipsilon",
+      "chapter": 11,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ÁCIDO AMINOCAPROICO (EACA)",
+          "usage": "Medicamento injetável/ intravenoso.",
+          "pages": [
+            86,
+            87
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Ácido epsilon amino capróico (EACA) -Ipsilon injetável, apresenta-se na forma de: Ipsilon 1g em que cada mL da solução injetável contém: ácido épsilon- aminocapróico 50mg/1ml Ipsilon 4g em que cada mL da solução injetável contém: ácido épsilon- aminocapróico 200mg/1mL"
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "Tratamento das hemorragias em geral, pós-cirúrgico, discrasias sanguíneas, hemoptises, nefrorragias e metrorragias."
+            },
+            {
+              "label": "USO",
+              "value": "Medicamento injetável/ intravenoso."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Aplicar uma dose de ataque de 4 a 5 g durante a primeira hora de tratamento, acarretando inibição da hiperfibrinólise sistêmica. Continuar com a medicação se houver recomendação médica."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Pacientes com trombopatias agudas."
+            },
+            {
+              "label": "INTERAÇÕES",
+              "value": "Não deve ser usado com anticoagulantes, pois promove antagonismo farmacodinâmico e ineficácia de ambos."
+            },
+            {
+              "label": "DICA",
+              "value": "Nos pacientes com coagulopatia, a degradação normal da fibrina pode resultar em um novo episódio de sangramento alguns dias mais tarde. A estabilização do coágulo com uma medicação antifibrinolítica como o ácido aminocapróico auxilia a reduzir a incidência de episódios de sangramento por vários dias após a cirurgia. Medidas adjuvantes, como o uso de agentes hemostáticos locais (colágeno microfibrilar, sutura ou selante de fibrina), podem também ser úteis."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Injetável",
+              "strength": "50mg/1ml, 200mg/1mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-65",
+      "name": "Ácido tranexâmico",
+      "ingredients": [
+        "Ácido tranexâmico"
+      ],
+      "brand": "Transamin®",
+      "chapter": 11,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ÁCIDO TRANEXÂMICO(AT) - Transamin®",
+          "usage": "Interno/ intra oral.",
+          "pages": [
+            87,
+            88
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "- 250mg/ comprimido."
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "tratamento anti- hemorrágico."
+            },
+            {
+              "label": "USO",
+              "value": "Interno/ intra oral."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Posologia para fibrinólise local: Um a dois comprimidos, de 250 mg de 3 a 4 vezes ao dia, por três a quatro dias. Posologia para hemofilia: no preparo de extrações dentárias, 2 a 3 comprimidos de 250 mg, a cada 8 horas, ou 25 mg/kg/dia. Pacientes com insuficiência renal, a posologia deverá ser corrigida, sendo: 120 a 150 micromol/L 25 mg/kg 2 vezes ao dia OU 250 a 500 micromol/L 25 mg/kg 1 vez ao dia ou > 500 micromol/L 12,5 mg/kg 1 vez ao dia"
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Em portadores de coagulação intravascular ativa, vasculopatia oclusiva aguda e em pacientes com hipersensibilidade a algum componente da fórmula medicamentosa."
+            },
+            {
+              "label": "INTERAÇÃO MEDICAMENTOSA",
+              "value": "Não há relatos de interação medicamentosa descrito na literatura."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "250mg"
+            }
+          ]
+        },
+        {
+          "heading": "Transamin® injetável",
+          "usage": "Injetável - endovenosa",
+          "pages": [
+            88
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Solução injetável 50 mg/mL. Embalagens com 5 ou 50 ampolas com 5 mL."
+            },
+            {
+              "label": "USO",
+              "value": "Injetável - endovenosa"
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Fibrinólise local: 500 a 1000 mg por injeção intravenosa lenta (50 mg/min) sem diluição, três vezes ao dia. Caso o tratamento continue por mais de 3 dias, recomenda-se o uso da apresentação oral. Em pacientes com insuficiência renal deverá corrigir a dose, sendo recomendado: 120 a 150 micromol/L 10 mg/kg 2 vezes ao dia 250 a 500 micromol/L 10 mg/kg 1 vez ao dia > 500 micromol/L 5 mg/kg 1 vez ao dia"
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "No tratamento anti-hemorragico."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Pacientes com trombopatias."
+            },
+            {
+              "label": "INTERAÇÃO MEDICAMENTOSA",
+              "value": "Não deve ser aplicado juntamente com outra medicamento, pois suas características podem ser alteradas, diminuindo sua eficácia."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Solução injetável",
+              "strength": "50 mg/mL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-66",
+      "name": "Eltrombopague olamina",
+      "ingredients": [
+        "Eltrombopague olamina"
+      ],
+      "brand": "REVOLADE®",
+      "chapter": 11,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "ELTROMBOPAGUE OLAMINA - REVOLADE®",
+          "usage": "oral",
+          "pages": [
+            88,
+            89
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "Comprimidos de 25 mg e 50 mg, em cartelas com 14 comprimidos."
+            },
+            {
+              "label": "USO",
+              "value": "oral"
+            },
+            {
+              "label": "INDICAÇÕES",
+              "value": "Pacientes que apresentam púrpura trombocitopênica idiopática de origem imune que foram tratados previamente com corticosteróides e que apresentam risco aumentado de sangramento e hemorragia."
+            },
+            {
+              "label": "POSOLOGIA",
+              "value": "Dose inicial recomendada é de 50 mg (1 comprimido de 50 mg ou 2 comprimidos de 25 mg) uma vez ao dia. Após início do tratamento, a dose pode ser aumentada para atingir e manter a contagem de plaquetas > 50.000/ microL, para redução do risco de sangramento. Não exceder a dose de 75mg uma vez ao dia."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Pacientes que tenham hipersensibilidade a eltrombopague ou a qualquer componente deste medicamento."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Medicamentos antiácidos, estatinas, suplementos minerais (cálcio, ferro, alumínio), metotrexato e topotecana."
+            },
+            {
+              "label": "DICA",
+              "value": "Importantes advertências e precauções quanto a este medicamento como risco de complicações trombóticas e tromboembólicas; de sangramento após a suspensão de tratamento com o medicamento; de progressão de malignidades hematológicas existentes; risco de catarata."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Comprimido",
+              "strength": "25 mg, 50 mg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ufjf-67",
+      "name": "Oleato de etanolamina",
+      "ingredients": [
+        "Oleato de etanolamina"
+      ],
+      "brand": "ETHAMOLIN®",
+      "chapter": 12,
+      "subgroup": null,
+      "variants": [
+        {
+          "heading": "OLEATO DE ETANOLAMINA",
+          "usage": "Intralesional.",
+          "pages": [
+            91,
+            92
+          ],
+          "sections": [
+            {
+              "label": "APRESENTAÇÃO",
+              "value": "solução aquosa, em ampolas de 2 ml."
+            },
+            {
+              "label": "USO",
+              "value": "Intralesional."
+            },
+            {
+              "label": "POSOLOGIA E MODO DE USAR",
+              "value": "A injeção do agente esclerosante deve ser aplicada de forma lenta e gradual, buscando evitar a ruptura dos vasos sanguíneos. Recomenda-se como dose máxima por sessão de tratamento a aplicação de 2 ml em lesões orais. Sugestão de protocolo: Infiltração semanal do Ethamolin® com 1ml de oleato de etanolamina a 5% diluído em água destilada na proporção de 1:4, uma concentração de 1,25%, aplicado intralesionalmente em quatro pontos da lesão, até o desaparecimento das lesões ou até obter um efeito cosmético satisfatório. Novas aplicações serão realizadas de acordo com a evolução, intercaladas por 7 dias no mínimo."
+            },
+            {
+              "label": "INDICAÇÃO",
+              "value": "É indicado para indução de esclerose de malformações vasculares orais (não arteriais)."
+            },
+            {
+              "label": "CONTRAINDICAÇÕES",
+              "value": "Hipersensibilidade a qualquer componente da fórmula. Infecções aguda, doenças sistêmicas graves, arteriopatias oclusivas, trombose venosa, flebite agudo, edema grade, úlcera de estase, Gestação no primeiro e terceiro trimestre. Não há contra-indicação relativa a faixas etárias."
+            },
+            {
+              "label": "INTERAÇÕES MEDICAMENTOSAS",
+              "value": "Não são conhecidas interações relevantes."
+            },
+            {
+              "label": "DICA*",
+              "value": "Para evitar complicações, não é conveniente aplicar grandes volumes de Ethamolin® de uma só vez, por isso o tratamento deve ser feito por sessões. Aplicação anestésica prévia ao procedimento de injeção dos agentes esclerosantes é controvéria. O uso dos anestésicos locais, através dos agentes vasoconstritores, possibilita a vasoconstrição periférica gerando a limitação da ação do fármaco e aumentando assim o seu tempo de ação, impedindo a sintomatologia dolorosa. No momento da aplicação da substância, um desconforto local pode ocorrer, A aplicação desta substância não deve ser superficial e o ideal é que seja aplicada no interior do vaso, para que não ocorra uma resposta inflamatória extravascular, que pode gerar necrose não desejável dos tecidos adjacentes. Após cada sessão de escleroterapia, paciente pode relatar sensação de queimação, dor e edema local, porém sendo controlado com uso de medicação e cuidados locais."
+            }
+          ],
+          "forms": [
+            {
+              "form": "Solução aquosa",
+              "strength": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

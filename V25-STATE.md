@@ -1,6 +1,6 @@
 # V25 — Estado da Total Assurance
 
-**V25.11.2 · ICON Prescrição | Easy Experience.** Cadastro rápido, padrões opcionais, busca por nome e DCB, rascunho com múltiplos itens e identificação profissional reutilizável. Base V25.11.1 preservada em `snapshot/v25-11-1-pre-v25-11-2` (`8a3e68f`). Proprietário confirmou 37 migrations. Instalador 38 aprovado em PostgreSQL descartável. Aguardam autorização de instalação remota, reteste no Preview, aceite visual e revisão normativa. Somente dados fictícios. Produção e agendamento público bloqueados. [Relatório](docs/V25-11-2-RELATORIO.md) · [Entrega anterior](docs/V25-11-1-RELATORIO.md)
+**V25.12 · ICON Pharma & Prescrição Premium.** Base `5c28ba2` preservada em `snapshot/v25-11-2-pre-v25-12`. Entrega em `snapshot/v25-12-final`. 67 fichas acadêmicas, revisão por apresentação, prescrição integrada e PDFs fictícios com comprovante separado. Nenhuma ficha validada. Fontes oficiais inacessíveis nesta execução. Proprietário confirmou 38 migrations. Instalador 39 e regressão aprovados localmente. Pendem instalação remota autorizada, reteste no Preview, revisão profissional e aceite visual. Produção e agendamento público bloqueados. [Relatório](docs/V25-12-RELATORIO.md) · [Entrega anterior](docs/V25-11-2-RELATORIO.md)
 
 Histórico **V25.11 — Easy Experience**. A regressão integrada local aprovou o instalador privado 36 e os fluxos de Agenda e jornada. A homologação visual, a instalação no destino e o reteste no Preview seguem pendentes. [Entrega V25.11](docs/V25-11-RELATORIO.md)
 

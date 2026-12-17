@@ -2,6 +2,7 @@
 
 import {useId,useState} from 'react';
 import type {LibraryDrug} from '@/lib/admin/documents';
+import {searchPharma,type Entry,type Pharma} from '@/lib/admin/pharma';
 import {foldSearch} from '@/lib/admin/search';
 import {AdminButton} from './Primitives';
 
@@ -42,6 +43,8 @@ export function errors(item:Line,quick:boolean,category?:Category){
     else if(item.category!==category)e.category='Confira a categoria do item e o tipo de receituário.';
     else if(category==='simple'&&/cilina|ciclina|micina|floxacino|metronidazol|cefalexina|ceftriaxona|sulfametoxazol|trimetoprima|clavulanato/i.test(item.dcb+' '+item.name))
       e.dcb='A proteção de emissão bloqueou esta combinação. Confira a DCB e a categoria.';
+    if([item.name,item.dcb].some(value=>/(diazepam|diazepan|lorazepam|alprazolam|midazolam|clonazepam|codeina|tramadol|metadona|carbamazepina|amitriptilina|nortriptilina|dormonid)/.test(foldSearch(value).replace(/[^a-z]/g,''))))
+      e.dcb='Emissão bloqueada preventivamente. Confira o nome e a DCB.';
     if(!item.instructions.trim())e.instructions='Informe a posologia.';
     if(!item.route.trim())e.route='Selecione a via de administração.';
     if(!item.unit.trim())e.unit='Selecione a unidade.';
@@ -86,17 +89,24 @@ export function Field({label,value,change,placeholder,error,choices,numeric,area
 }
 
 type FieldsProps={item:Line;change:(line:Line)=>void;show:boolean;quick?:boolean;category?:Category;
-  draft?:boolean;drugs?:LibraryDrug[];create?:()=>void;pick?:(drug:LibraryDrug)=>void};
-export function MedicationFields({item,change,show,draft,quick=false,category,drugs=[],create,pick}:FieldsProps){
+  pharma?:Pharma;consult?:(entry:Entry)=>void;draft?:boolean;drugs?:LibraryDrug[];create?:()=>void;pick?:(drug:LibraryDrug)=>void};
+export function MedicationFields({item,change,show,draft,quick=false,category,pharma,consult,drugs=[],create,pick}:FieldsProps){
   const [search,setSearch]=useState(false);
   const [guidanceEdited,setGuidanceEdited]=useState(false);
   const hasGuidance=item.guidance||guidanceEdited;
   const [active,setActive]=useState(0);
   const listId=useId();
-  const matches=drugs.filter(d=>foldSearch(d.name+' '+d.dcb).includes(foldSearch(item.name.trim()))).slice(0,25);
+  const term=item.name.trim();
+  const academic=pharma&&term?searchPharma(pharma,term):[];
+  const related=academic.find(a=>[a.name,...a.ingredients,...(a.brand?.split(',')??[])].some(n=>foldSearch(n.trim().replace('®',''))===foldSearch(term)));
+  const matches:(LibraryDrug|Entry)[]=drugs.filter(d=>foldSearch(d.name+' '+d.dcb).includes(foldSearch(item.name.trim()))).slice(0,25);
+  matches.push(...academic.slice(0,10));
   const e=show?errors(item,quick,category):{};
   const set=(changes:Partial<Line>)=>change({...item,...changes});
-  function choose(d:LibraryDrug){setSearch(false);pick?.(d);}
+  function choose(d:LibraryDrug|Entry){
+    setSearch(false);
+    if('variants' in d)consult?.(d);else pick?.(d);
+  }
   function dropdown(key:Choice,label:string){
     const custom=item.custom[key];
     const extra=key==='period'?{legacy:false}:{};
@@ -147,12 +157,13 @@ export function MedicationFields({item,change,show,draft,quick=false,category,dr
             }}/>
           <ul id={listId} role="listbox" aria-label="Minha biblioteca" hidden={!search}>
             {matches.map((d,i)=><li id={listId+i} role="option" key={i} aria-selected={active===i}
-              onMouseDown={ev=>ev.preventDefault()} onClick={()=>choose(d)}>{d.name} · {d.dcb} · {d.strength} · {d.presentation}</li>)}
+              onMouseDown={ev=>ev.preventDefault()} onClick={()=>choose(d)}>{'variants' in d?'Consultar ficha · '+d.name+' · UFJF 2021':d.name+' · '+d.dcb+' · '+d.strength+' · '+d.presentation}</li>)}
             {!matches.length&&<li role="option" aria-disabled="true" aria-selected="false">Nenhum resultado. Use + Novo ou preencha manualmente.</li>}
           </ul>
           {e.name&&<small id={listId+'-error'}>{e.name}</small>}
         </div>
         <AdminButton onClick={create}>+ Novo</AdminButton>
+        {related&&<button className="ph-lookup" type="button" onClick={()=>consult?.(related)}>Consultar ficha · {related.name}</button>}
       </div>}
     <Field required={quick} label="Princípio ativo (DCB)" value={item.dcb} change={dcb=>set({dcb})} error={e.dcb}
       placeholder={quick?'Nome oficial do princípio ativo':'Preenchido conforme o medicamento cadastrado'}/>

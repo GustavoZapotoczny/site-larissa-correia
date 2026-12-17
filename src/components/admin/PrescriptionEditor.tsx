@@ -1,6 +1,9 @@
 'use client';
 
 import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {Catalog,PatientChecks,PharmaSheet,pharmaRequest,usePharma} from './Pharma';
+import {duplicates,type Presentation} from '@/lib/admin/pharma';
+import type {ClinicalAnamnesis} from '@/lib/admin/clinical';
 import {adminPost} from '@/lib/admin/client-session';
 import {model,prescriptionContent,type DocumentDetail,type Drug,type LibraryDrug,type Prescription,type RxModel,type RxPreferences} from '@/lib/admin/documents';
 import {foldSearch} from '@/lib/admin/search';
@@ -9,9 +12,9 @@ import {categories,errors,Field,focusInvalid,lineFrom,MedicationFields,serialize
 
 type Source=Extract<DocumentDetail['document'],{kind:'prescription'}>['content'];
 type Profile={office:string;cro:string;phone:string;version:number};
-type Context={patient:string;professional:string;profile:Profile|null;age:number|null;address:string|null;allergies:{answer:string;detail:string}|null};
+type Context={anamnesis?:{version:number;content:Partial<ClinicalAnamnesis>}|null;patient:string;professional:string;profile:Profile|null;age:number|null;address:string|null;allergies:{answer:string;detail:string}|null};
 type Version={id:string;version:number;date:string;actor:string;model:RxModel};
-type Options={index?:number;row?:Version};
+type Options={prefill?:Presentation;index?:number;row?:Version};
 type Props={id?:string;editing?:boolean;initial?:Source;busy?:boolean;children?:ReactNode;submitLabel?:string;
   submit?:(form:FormData,content:Prescription,preferences:RxPreferences)=>void|Promise<void>};
 type Category=Drug['category'];
@@ -22,9 +25,9 @@ async function request<T>(data:{op:string},signal?:AbortSignal):Promise<T>{
   return value;
 }
 
-function QuickMedication({row,close,save}:{row?:Version;close:()=>void;save:(model:RxModel)=>Promise<void>}){
+function QuickMedication({row,close,save,prefill}:{row?:Version;prefill?:Presentation;close:()=>void;save:(model:RxModel)=>Promise<void>}){
   const dialog=useRef<HTMLDialogElement>(null);
-  const [item,setItem]=useState(()=>({...lineFrom(row?.model.medications[0]),favorite:row?.model.favorite??false}));
+  const [item,setItem]=useState(()=>({...lineFrom(row?.model.medications[0]??prefill),favorite:row?.model.favorite??false}));
   const [show,setShow]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -72,7 +75,9 @@ export function PrescriptionEditor(props:Props){
   const [context,setContext]=useState<Context>();
   const [versions,setVersions]=useState<Version[]>([]);
   const [open,setOpen]=useState(!id);
-  const [tab,setTab]=useState('Biblioteca');
+  const store=usePharma();
+  const [tab,setTab]=useState('Catálogo');
+  const [history,setHistory]=useState(false);
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState<Version>();
   const [name,setName]=useState('');
@@ -93,8 +98,7 @@ export function PrescriptionEditor(props:Props){
     const fail=()=>{if(!abort.signal.aborted)setMessage('Dados indisponíveis. Reabra a seleção.');};
     request<Version[]>({op:'list'},abort.signal).then(setVersions).catch(fail);
     if(id){
-      const source={op:editing?'document':'appointment',id};
-      request<Context>(source,abort.signal).then(c=>{
+      pharmaRequest<Context>({op:editing?'document':'appointment',id},abort.signal).then(c=>{
         if(abort.signal.aborted)return;
         setContext(c);
         setFacts({age:String(c.age??prior?.age??''),sex:prior?.sex??'',address:c.address??prior?.address??'',
@@ -143,7 +147,9 @@ export function PrescriptionEditor(props:Props){
   const active=versions.filter((v,i)=>!v.model.archived&&versions.findIndex(r=>r.id===v.id)===i);
   const drugs=active.filter(r=>r.model.medications.length===1&&r.model.category!=='controlled')
     .sort((a,b)=>Number(b.model.favorite)-Number(a.model.favorite)).map(r=>r.model.medications[0]);
-  const rows=(tab==='Histórico'?versions:active).filter(r=>tab!=='Favoritos'||r.model.favorite)
+  const repeated=duplicates(items);
+  const rows=(history?versions:active).filter(r=>tab!=='Favoritos'||r.model.favorite)
+    .filter(r=>tab==='Favoritos'||(r.model.medications.length>1)===(tab==='Modelos de prescrição'))
     .filter(({model:m})=>foldSearch([m.name,...m.medications.flatMap(d=>[d.name,d.dcb])].join(' ')).includes(foldSearch(query)));
   const allergy=context?.allergies;
   const medications=items.map(serialize);
@@ -174,30 +180,41 @@ export function PrescriptionEditor(props:Props){
   }
   if(id&&!context)return <AdminNotice>{message||'Conferindo atendimento…'}</AdminNotice>;
   return <div className="rx-editor">
-    <div className="rx-row"><h2>{id?'Dados da prescrição':'Biblioteca pessoal'}</h2>
+    <div className="rx-row"><div>{id?<h2>Dados da prescrição</h2>:<><h2 className="ph-title">ICON PHARMA</h2><p>Biblioteca farmacológica odontológica</p></>}</div>
       <div className="adm-auth-actions">
         {!id&&<><AdminButton tone="primary" onClick={()=>setQuick({})}>Novo medicamento</AdminButton>
           <AdminButton onClick={()=>{setItems([lineFrom({category}),lineFrom({category})]);setTemplate(true);setSelected(undefined);setName('');setOpen(false);setShowItems(false);setValidateName(false);}}>Novo modelo</AdminButton></>}
-        <AdminButton disabled={busy} aria-expanded={open} onClick={()=>setOpen(!open)}>Meus modelos</AdminButton>
+        {(id||template)&&<AdminButton disabled={busy} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Recolher biblioteca':'ICON Pharma · Meus modelos'}</AdminButton>}
       </div>
     </div>
     {context&&<div className="rx-banner"><strong>{context.patient}</strong>
       <span role="status">Alergias · {allergy?.answer==='sim'?'Registradas':allergy?.answer==='nao'?'Ausência informada':allergy?.answer==='nao-aplicavel'?'Não aplicável':'Não informadas'} {allergy?.detail}</span>
       <small>Confira a anamnese. Não há verificação automática de interações.</small></div>}
+    {context&&<PatientChecks data={context.anamnesis}/>}
+    {store.error&&!store.view&&<AdminNotice kind="error">{store.error}</AdminNotice>}
+    {store.view&&<PharmaSheet store={store} onChoose={(form,index)=>{
+      if(index===undefined)setQuick({prefill:form});
+      else pick(index,{...form,quantity:'',unit:'',duration:'',instructions:'',guidance:''});
+    }}/>}
     {message&&<p role="status" className="rx-banner">{message}</p>}
     {open&&<section className="adm-card rx-editor">
-      <h2>Medicamentos e modelos personalizados</h2>
-      <div className="adm-auth-actions">{['Biblioteca','Favoritos','Histórico'].map(t=><AdminButton key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</AdminButton>)}</div>
-      <Field label="Pesquisar na biblioteca" placeholder="Nome ou princípio ativo" value={query} change={setQuery}/>
-      <div className="rx-columns">{['Medicamentos individuais','Modelos de prescrição'].map((title,index)=>{
+      {id&&<h2 className="ph-title">ICON PHARMA</h2>}
+      <div className="ph-tabs">{['Catálogo','Favoritos','Meus medicamentos','Modelos de prescrição'].map(t=>
+        <AdminButton key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);setHistory(false);}}>{t}</AdminButton>)}</div>
+      <Field label="Pesquisar na biblioteca" placeholder="Medicamento, princípio ativo, DCB ou categoria" value={query} change={setQuery}/>
+      {tab!=='Catálogo'&&<>
+        <div className="rx-row"><h3>Biblioteca pessoal</h3>
+          <AdminButton aria-pressed={history} onClick={()=>setHistory(!history)}>Histórico</AdminButton></div>
+        <div className="rx-columns">{['Medicamentos individuais','Modelos de prescrição'].map((title,index)=>{
         const list=rows.filter(r=>Number(r.model.medications.length>1)===index);
+        if(!list.length&&tab!=='Favoritos'&&index!==Number(tab==='Modelos de prescrição'))return null;
         return <section key={title}><h3>{title}</h3>{!list.length&&<p>Nenhum item encontrado.</p>}
         {list.map(r=><article key={r.id+r.version} className="rx-entry">
           <p><strong>{r.model.favorite?'★ ':''}{r.model.name}</strong> · v{r.version} · {new Date(r.date).toLocaleString('pt-BR')} · Você {r.model.archived?'· Arquivado':''}</p>
           <p>{categories[r.model.category]} · {r.model.medications.map(m=>m.dcb+' · '+m.strength).join(', ')}</p>
           <div className="adm-auth-actions">
             {r.model.category!=='controlled'&&(id||index===1)&&<AdminButton onClick={()=>copy(r)}>Usar no rascunho</AdminButton>}
-            {tab!=='Histórico'&&<>
+            {!history&&<>
               <AdminButton onClick={()=>index?copy(r,true):setQuick({row:r})}>Editar</AdminButton>
               <AdminButton disabled={busy} onClick={()=>void library({...r.model,name:('Cópia · '+r.model.name).slice(0,100)})}>Duplicar</AdminButton>
               <AdminButton disabled={busy} aria-pressed={r.model.favorite} onClick={()=>void library({...r.model,favorite:!r.model.favorite},r)}>Favorito</AdminButton>
@@ -205,9 +222,10 @@ export function PrescriptionEditor(props:Props){
             </>}
           </div>
         </article>)}</section>;
-      })}</div><p>Usar um modelo substitui os itens do rascunho. O original só muda ao atualizar.</p>
+      })}</div><p>Usar um modelo substitui os itens do rascunho. O original só muda ao atualizar.</p></>}
+      {(tab==='Catálogo'||tab==='Favoritos')&&<Catalog query={query} store={store} favorites={tab==='Favoritos'}/>}
     </section>}
-    {quick&&<QuickMedication row={quick.row} close={()=>setQuick(undefined)} save={async m=>{
+    {quick&&<QuickMedication row={quick.row} prefill={quick.prefill} close={()=>setQuick(undefined)} save={async m=>{
       await persist(m,quick.row);
       if(quick.index!==undefined)pick(quick.index,m.medications[0]);
       setQuick(undefined);
@@ -242,9 +260,10 @@ export function PrescriptionEditor(props:Props){
         }}/> {categories[c]}</label>)}
         <label><input type="radio" disabled/> Controle especial indisponível</label>
       </fieldset>
+      {!!repeated.length&&<p role="status" className="ph-warning">Possível duplicidade de princípio ativo · {repeated.join(', ')}. Confira os itens.</p>}
       <div className="rx-cards">{items.map((item,i)=><section className="rx-card rx-stack" key={i}>
         <h2>Prescrição odontológica{items.length>1?' · '+(i+1):''}</h2>
-        <MedicationFields draft={!!id} item={item} category={category} change={m=>replace(i,m)} show={showItems} drugs={drugs}
+        <MedicationFields draft={!!id} item={item} category={category} change={m=>replace(i,m)} show={showItems} drugs={drugs} pharma={store.data} consult={entry=>store.setView({entry,index:i})}
           create={()=>setQuick({index:i})} pick={d=>pick(i,d)}/>
         {item.category!==category&&<Field label="Conferir classificação do item" choices={{simple:categories.simple,antimicrobial:categories.antimicrobial}}
           value={item.category} error={showItems?errors(item,false,category).category:undefined} change={v=>replace(i,{...item,category:v as Category})}/>}

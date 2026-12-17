@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import {pharmaCommand} from './pharma';
 import { clinicalId } from './clinical';
 
 export const documentsPath = '/admin/documentos-clinicos';
@@ -74,6 +75,7 @@ export const documentFilters = z.object({
   state:z.union([documentState,z.literal('')]), date:z.union([z.iso.date(),z.literal('')]), page:z.number().int().min(0).max(100),
 }).strict();
 export const documentRequest = z.discriminatedUnion('action',[
+  z.strictObject({action:z.literal('pharma'),data:pharmaCommand}),
   z.strictObject({action:z.literal('rx'),data:z.union([
     z.strictObject({op:z.literal('list')}),
     z.strictObject({op:z.enum(['appointment','document']),id:clinicalId}),
@@ -86,7 +88,7 @@ export const documentRequest = z.discriminatedUnion('action',[
 const snapshot = z.object({
   id:clinicalId,state:documentState,version:documentVersion,issuedAt:z.string().nullable(),replaces:clinicalId.nullable(),
 });
-const facts = z.object({patient:z.string(),professional:z.string(),visitDate:z.iso.date()});
+const facts = z.object({rxLayout:z.literal(2).optional(),patient:z.string(),professional:z.string(),visitDate:z.iso.date()});
 export const documentDetail = z.object({
   document:z.discriminatedUnion('kind',[
     snapshot.extend({kind:z.literal('prescription'),facts,content:z.union([prescriptionContent,legacyPrescription])}),

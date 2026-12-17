@@ -16,11 +16,126 @@ async function loadBrand() {
   return {logo,body,title};
 }
 
+type RxDocument=Extract<DocumentDetail['document'],{kind:'prescription'}>;
+async function renderPrescription(doc:RxDocument,stamp:string,receipt=false){
+  const c=doc.content;
+  if(!('category' in c))throw Error('legacy');
+  const brand=await loadBrand();
+  const title=receipt?'Comprovante de recebimento':'Receituário odontológico';
+  const pdf=new PDFDocument({size:'A4',font:'',autoFirstPage:false,bufferPages:true,
+    margins:{left:49,right:49,top:147,bottom:71},info:{Title:title,Author:'ICON Smile Clinic',Subject:documentWarning}});
+  const chunks:Buffer[]=[];
+  const output=new Promise<Buffer>((resolve,reject)=>{
+    pdf.on('data',(b:Buffer)=>chunks.push(b));pdf.on('end',()=>resolve(Buffer.concat(chunks)));pdf.on('error',reject);
+  });
+  pdf.registerFont('Body',brand.body).registerFont('Title',brand.title);
+  const ink='#302920',gold='#795928',x=49,w=497;
+  const issued=doc.issuedAt?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo'}).format(new Date(doc.issuedAt)):'____/____/________';
+  const category=c.category==='simple'?'Receita simples':'Receita de antimicrobiano';
+  const copies=receipt?['Documento complementar · Prontuário']:c.category==='simple'?['Via do paciente']:['1ª via · Paciente','2ª via · Retenção pela farmácia'];
+  let copy='',size=11,color=ink;
+  function font(s=11,t=ink){
+    size=s;color=t;return pdf.font('Body').fontSize(s).fillColor(t);
+  }
+  function rule(y:number){pdf.lineWidth(.6).moveTo(x,y).lineTo(x+w,y).strokeColor('#CFBFAB').stroke();}
+  function space(h:number){if(pdf.y+h>769)pdf.addPage();}
+  function line(text:string,s=11,t=ink,gap=5){
+    const h=font(s,t).heightOfString(text,{width:w,lineGap:2});
+    space(Math.min(h,600));
+    font(s,t).text(text,x,pdf.y,{width:w,lineGap:2});pdf.y+=gap;
+  }
+  pdf.on('pageAdded',()=>{
+    pdf.image(brand.logo,x,32,{width:128});
+    pdf.font('Body').fontSize(10).fillColor(ink).text(documentWarning,x,39,{width:w,align:'right',lineBreak:false});
+    pdf.fillColor(gold).fontSize(9).text(stamp,x,56,{width:w,align:'right',lineBreak:false});
+    rule(82);
+    pdf.font('Title').fillColor(ink).fontSize(26).text(title,x,91,{width:w,lineBreak:false});
+    pdf.font('Body').fontSize(10).fillColor(gold).text(category+'   /   '+copy,x,124,{width:w,lineBreak:false});
+    font(size,color);pdf.x=x;pdf.y=147;
+  });
+  for(copy of copies){
+    pdf.addPage();
+    const top=pdf.y;
+    function column(left:number,label:string,values:string[]){
+      font(9,gold).text(label,left,top,{width:236});pdf.y+=6;
+      values.forEach((text,i)=>{
+        font(i===0?12:10).text(text,left,pdf.y,{width:236,lineGap:1});pdf.y+=4;
+      });
+      return pdf.y;
+    }
+    const patient=column(x,'PACIENTE',receipt?[doc.facts.patient]:[doc.facts.patient,c.address,c.age+' anos · Sexo '+(c.sex==='NI'?'não informado':c.sex)]);
+    const professional=column(311,'CIRURGIÃO-DENTISTA',[doc.facts.professional,'CRO '+c.cro,...receipt?[]:[c.office,c.phone]]);
+    pdf.y=Math.max(patient,professional)+10;pdf.x=x;rule(pdf.y);pdf.y+=17;
+    if(receipt){
+      line('Receituário de '+issued+' · Versão '+doc.version,11,gold);
+      line('Referência · '+doc.id,10,ink,25);
+      line('Declaro que recebi o receituário odontológico e as orientações relativas à utilização dos medicamentos prescritos, tendo tido oportunidade de esclarecer minhas dúvidas.',13,ink,20);
+      line('Para anexar ao prontuário. Este comprovante não é uma via da receita e não implica renúncia a direitos.',10,ink,34);
+      line('Cidade ______________________________    Data ____/____/________',11,ink,64);
+      line('_______________________________________________________');
+      line('Assinatura do paciente ou responsável',10,gold);
+    }else{
+      const routes=new Map<string,number[]>();
+      c.medications.forEach((m,i)=>{
+        const route=m.route.trim();
+        if(!routes.has(route))routes.set(route,[]);
+        routes.get(route)!.push(i);
+      });
+      let number=0;
+      for(const [route,indices] of routes){
+        for(const [j,index] of indices.entries()){
+          const m=c.medications[index];
+          const rows:[string,number,string,number][]=[
+            [String(++number).padStart(2,'0')+'    '+m.name+(m.name===m.dcb?'':'  ·  '+m.dcb),13,ink,4],
+            [m.strength+'   /   '+m.presentation+'   ·   Quantidade total '+m.quantity+' '+m.unit,10,gold,6],
+            ['Modo de usar   '+m.instructions,11,ink,3],
+            ['Duração   '+m.duration,10,ink,4],
+          ];
+          if(m.guidance)rows.push(['Orientações   '+m.guidance,10,ink,4]);
+          const need=rows.reduce((h,[text,s,,gap])=>h+font(s).heightOfString(text,{width:w,lineGap:2})+gap,0);
+          const via='Via de administração   ·   '+route;
+          const header=font(11).heightOfString(via,{width:w,lineGap:2})+12;
+          const repeat=pdf.y+Math.min(need+header,610)>769;
+          if(repeat)pdf.addPage();
+          if(!j||repeat)line(via,11,gold,12);
+          for(const row of rows)line(...row);
+          pdf.y+=6;rule(pdf.y);pdf.y+=13;
+        }
+      }
+      if(c.notes)line('Orientações complementares   '+c.notes,11,ink,12);
+      space((copies.length===2?155:110)+font(10).heightOfString(doc.facts.professional,{width:w}));
+      line('Cidade _____________________________     Data '+issued,11,ink,40);
+      line('___________________________________________',10);
+      line(doc.facts.professional+'   ·   CRO '+c.cro,10);
+      line('Assinatura e carimbo do cirurgião-dentista',9,gold,14);
+      if(copies.length===2){
+        line('Dispensação por item · Data __________   Quantidade __________   Lote __________',9);
+        line('Identificação e rubrica do farmacêutico ____________________________________',9);
+      }
+    }
+  }
+  const {count}=pdf.bufferedPageRange();
+  for(let i=0;i<count;i++){
+    pdf.switchToPage(i);rule(785);
+    font(8,gold).text('ICON Smile Clinic   ·   '+doc.id+'   ·   v'+doc.version,x,796,{lineBreak:false});
+    pdf.text((i+1)+' / '+count,510,796,{lineBreak:false});
+  }
+  pdf.end();return output;
+}
+
+export function makeReceiptPdf(detail:DocumentDetail){
+  if(detail.document.kind!=='prescription'||detail.current!=='final'||detail.document.state!=='final'||detail.substituted)
+    throw Error('receipt_unavailable');
+  return renderPrescription(detail.document,'MODELO PARA O PRONTUÁRIO',true);
+}
+
 export function makeDocumentPdf(detail:DocumentDetail) {
   const document = detail.document;
   const stamp = detail.current==='cancelled' ? 'CANCELADO' : detail.substituted ? 'SUBSTITUÍDO'
     : document.state==='draft' ? 'RASCUNHO' : 'FINALIZAÇÃO INTERNA DE TESTE';
   if(document.kind==='prescription'&&'category' in document.content){
+    // Mantém a apresentação de documentos já emitidos antes da migration 39.
+    if(document.state==='draft'||document.facts.rxLayout===2)return renderPrescription(document,stamp);
     const antimicrobial=document.content.category==='antimicrobial';
     return makeIconPdf({title:antimicrobial?'Receita de antimicrobiano':'Receita simples',stamp,version:document.version,
       sections:documentSections(document),copies:antimicrobial?['1ª via · Paciente','2ª via · Retenção pela farmácia']:['Via do paciente']});

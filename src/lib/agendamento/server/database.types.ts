@@ -928,6 +928,7 @@ isOneToOne: false
 "admin_document_read":
 { Args: { "p_id": string,"p_pdf"?: boolean,"p_version"?: number }; Returns: Json
                            },
+"admin_pharma": { Args: { "p_data": Json }; Returns: Json },
 "admin_rx": { Args: { "p_data": Json }; Returns: Json },
 "admin_document_write":
 { Args: { "p_data": Json,"p_key": string }; Returns: string

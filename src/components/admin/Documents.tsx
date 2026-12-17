@@ -17,6 +17,7 @@ import { AdminButton, AdminEmpty, AdminField, AdminNotice, AdminTable, AdminTitl
 const endpoint='/api/admin/documentos';
 const defaults:DocumentFilters={patient:'',professional:'',kind:'',state:'',date:'',page:0};
 type Scope=ReturnType<typeof documentScope>;
+import {Receipt} from './Pharma';
 import { PrescriptionEditor } from './PrescriptionEditor';
 
 async function documentRequest<T>(data:unknown) {
@@ -234,6 +235,8 @@ export function DocumentWorkspace({detail,scope,historical}:{detail:DocumentDeta
       {!historical && !editing && state==='final' && scope.cancel && <AdminButton onClick={()=>edit('cancel')}>Cancelar documento</AdminButton>}
       {!historical && !editing && state!=='draft' && scope.write && !detail.successor && <AdminButton onClick={()=>edit('replace')}>Criar substituto</AdminButton>}
     </div>
+    {!historical&&!editing&&scope.clinical&&scope.write&&!legacy&&document.kind==='prescription'&&state==='final'&&!detail.substituted&&
+      <Receipt id={document.id} version={document.version} url={pdf}/>}
     {editing && <section className="adm-card adm-patient-section adm-clinical-form">
       <h2>{editing==='finalize' ? 'Confirmar finalização interna' : documentOperations[editing]}</h2>
       {editing==='finalize' && <>

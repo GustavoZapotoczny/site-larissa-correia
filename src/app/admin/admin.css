@@ -765,3 +765,28 @@
   .rx-editor .rx-check input:checked {background:var(--adm-text);color:var(--rx-sheet)}
   .rx-check input:checked::before {content:"";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 }
+
+/* ICON Pharma */
+.rx-editor .ph-title {font:600 28px/1.1 var(--heading,serif);letter-spacing:.08em;color:var(--adm-accent)}
+.ph-title+p,.ph-catalog small,.ph-sheet small,.ph-grid article>div>span {font-size:14px;color:var(--adm-muted)}
+.ph-tabs {display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rx-line);gap:4px}
+.ph-tabs .adm-button {background:transparent;border:none;border-radius:8px 8px 0 0;border-bottom:2px solid transparent}
+.ph-tabs [aria-pressed=true] {background:var(--adm-subtle);border-bottom-color:var(--adm-gold)}
+.ph-catalog .adm-field {width:min(100%,365px)}
+.ph-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;min-width:0}
+.ph-grid article {display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;gap:18px 6px;align-items:start;background:var(--rx-sheet);padding:17px;border-radius:15px;border:1px solid var(--rx-line)}
+.ph-grid article .rx-row,.ph-lookup {grid-column:1/-1}
+.ph-grid article h3 {margin:.35rem 0;font-size:21px;line-height:1.2}
+.ph-state {font-size:13px;font-weight:600;background:var(--adm-subtle);padding:6px 10px;border-radius:18px;color:var(--adm-accent)}
+.rx-editor .ph-star {font-size:24px;line-height:1;color:var(--adm-accent);min-width:42px;padding:4px}
+.ph-warning {border-left:3px solid var(--adm-gold);background:var(--adm-subtle);border-radius:4px 10px 10px 4px;padding:12px 16px;color:var(--adm-text);font-size:14px}
+.rx-editor .ph-sheet {width:min(666px,calc(100% - 18px));overflow-wrap:anywhere}
+.ph-sheet>header {position:sticky;top:0;z-index:1;background:var(--rx-sheet);padding:12px 20px;color:var(--adm-accent);border-bottom:1px solid var(--adm-border);letter-spacing:.08em}
+.ph-sheet>header b {margin-right:auto}
+.ph-sheet>.rx-stack {padding:clamp(15px,2vw,26px)}
+.ph-sheet details {border-top:1px solid var(--rx-line);padding-top:10px}
+.ph-sheet summary::first-letter {text-transform:uppercase}
+.ph-sheet summary {font-weight:600;cursor:pointer}
+.ph-sheet details p,.ph-sheet form {margin-top:12px}
+.ph-lookup {text-align:left;color:var(--adm-accent);text-decoration:underline;cursor:pointer;font-size:14px}
+.ph-facts b {display:block;margin-top:10px}
