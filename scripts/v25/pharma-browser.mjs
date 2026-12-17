@@ -3,12 +3,13 @@ import {mkdirSync} from 'node:fs';
 
 export async function testPharma({page,origin,fixtures}){
   assert.equal(new URL(origin).hostname,'127.0.0.1');
-  const output='docs/v25.12';
-  mkdirSync(output,{recursive:true});
+  const output=process.env.ICON_PHARMA_OUTPUT??'docs/v25.12';
+  if(output!=='off')mkdirSync(output,{recursive:true});
   const path=origin+'/admin/documentos-clinicos';
   const button=name=>page.getByRole('button',{name,exact:true});
   const sheet=page.locator('dialog.ph-sheet');
   async function capture(name){
+    if(output==='off')return;
     await page.evaluate(()=>document.fonts.ready);
     await page.screenshot({path:output+'/'+name+'.png',animations:'disabled'});
   }

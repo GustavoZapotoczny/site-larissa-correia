@@ -1,6 +1,6 @@
 'use client';
 
-import {useId,useState} from 'react';
+import {useId,useState,type ReactNode} from 'react';
 import type {LibraryDrug} from '@/lib/admin/documents';
 import {searchPharma,type Entry,type Pharma} from '@/lib/admin/pharma';
 import {foldSearch} from '@/lib/admin/search';
@@ -16,7 +16,7 @@ type Choice=keyof typeof options;
 export const categories={simple:'Receita simples',antimicrobial:'Antimicrobiano',controlled:'Controle especial — emissão indisponível'};
 type Category=LibraryDrug['category'];
 export type Line=Omit<LibraryDrug,'category'> & {
-  category:Category|''; count:string; period:string; custom:Partial<Record<Choice,boolean>>;
+  patternId?:string;category:Category|''; count:string; period:string; custom:Partial<Record<Choice,boolean>>;
   save:boolean; favorite:boolean; legacy:boolean;
 };
 export function lineFrom(item?:Partial<LibraryDrug>):Line{
@@ -28,7 +28,7 @@ export function lineFrom(item?:Partial<LibraryDrug>):Line{
 }
 export function serialize(item:Line){
   const {name,dcb,category,presentation,strength,quantity,unit,route,guidance,instructions,count,period,legacy}=item;
-  return {name,dcb,category,presentation,strength,quantity,unit,route,guidance,instructions,
+  return {...(item.origin?{origin:item.origin}:{}),name,dcb,category,presentation,strength,quantity,unit,route,guidance,instructions,
     duration:legacy?item.duration:[count,period.trim()].filter(Boolean).join(' ')};
 }
 export function errors(item:Line,quick:boolean,category?:Category){
@@ -88,22 +88,23 @@ export function Field({label,value,change,placeholder,error,choices,numeric,area
   </div>;
 }
 
-type FieldsProps={item:Line;change:(line:Line)=>void;show:boolean;quick?:boolean;category?:Category;
-  pharma?:Pharma;consult?:(entry:Entry)=>void;draft?:boolean;drugs?:LibraryDrug[];create?:()=>void;pick?:(drug:LibraryDrug)=>void};
-export function MedicationFields({item,change,show,draft,quick=false,category,pharma,consult,drugs=[],create,pick}:FieldsProps){
+export type ChoiceDrug=LibraryDrug&{label?:string;patternId?:string};
+type FieldsProps={personal?:ReactNode;item:Line;change:(line:Line)=>void;show:boolean;quick?:boolean;category?:Category;
+  pharma?:Pharma;consult?:(entry:Entry)=>void;draft?:boolean;drugs?:ChoiceDrug[];create?:()=>void;pick?:(drug:ChoiceDrug)=>void};
+export function MedicationFields({personal,item,change,show,draft,quick=false,category,pharma,consult,drugs=[],create,pick}:FieldsProps){
   const [search,setSearch]=useState(false);
   const [guidanceEdited,setGuidanceEdited]=useState(false);
-  const hasGuidance=item.guidance||guidanceEdited;
+  const hasGuidance=personal||item.guidance||guidanceEdited;
   const [active,setActive]=useState(0);
   const listId=useId();
   const term=item.name.trim();
   const academic=pharma&&term?searchPharma(pharma,term):[];
   const related=academic.find(a=>[a.name,...a.ingredients,...(a.brand?.split(',')??[])].some(n=>foldSearch(n.trim().replace('®',''))===foldSearch(term)));
-  const matches:(LibraryDrug|Entry)[]=drugs.filter(d=>foldSearch(d.name+' '+d.dcb).includes(foldSearch(item.name.trim()))).slice(0,25);
+  const matches:(ChoiceDrug|Entry)[]=drugs.filter(d=>foldSearch([d.name,d.dcb,d.label,d.strength,d.presentation].join(' ')).includes(foldSearch(item.name.trim()))).slice(0,25);
   matches.push(...academic.slice(0,10));
   const e=show?errors(item,quick,category):{};
   const set=(changes:Partial<Line>)=>change({...item,...changes});
-  function choose(d:LibraryDrug|Entry){
+  function choose(d:ChoiceDrug|Entry){
     setSearch(false);
     if('variants' in d)consult?.(d);else pick?.(d);
   }
@@ -133,6 +134,7 @@ export function MedicationFields({item,change,show,draft,quick=false,category,ph
     </div>
     <Field area label={quick?'Posologia habitual':'Posologia'} value={item.instructions} change={instructions=>set({instructions})}
       placeholder={quick?'Digite suas orientações personalizadas.':'Informe as orientações de administração...'} error={e.instructions}/>
+    {!hasGuidance&&!quick&&<button type="button" className="ph-lookup" onClick={()=>setGuidanceEdited(true)}>Adicionar orientações complementares</button>}
     {hasGuidance&&<Field area label="Instruções adicionais" value={item.guidance} change={guidance=>{setGuidanceEdited(true);set({guidance});}}/>}
   </>;
   return <>
@@ -157,7 +159,7 @@ export function MedicationFields({item,change,show,draft,quick=false,category,ph
             }}/>
           <ul id={listId} role="listbox" aria-label="Minha biblioteca" hidden={!search}>
             {matches.map((d,i)=><li id={listId+i} role="option" key={i} aria-selected={active===i}
-              onMouseDown={ev=>ev.preventDefault()} onClick={()=>choose(d)}>{'variants' in d?'Consultar ficha · '+d.name+' · UFJF 2021':d.name+' · '+d.dcb+' · '+d.strength+' · '+d.presentation}</li>)}
+              onMouseDown={ev=>ev.preventDefault()} onClick={()=>choose(d)}>{'variants' in d?'Consultar ficha · '+d.name+' · UFJF 2021':(d.label?d.label+' · ':'')+d.name+' · '+d.dcb+' · '+d.strength+' · '+d.presentation}</li>)}
             {!matches.length&&<li role="option" aria-disabled="true" aria-selected="false">Nenhum resultado. Use + Novo ou preencha manualmente.</li>}
           </ul>
           {e.name&&<small id={listId+'-error'}>{e.name}</small>}
@@ -165,6 +167,7 @@ export function MedicationFields({item,change,show,draft,quick=false,category,ph
         <AdminButton onClick={create}>+ Novo</AdminButton>
         {related&&<button className="ph-lookup" type="button" onClick={()=>consult?.(related)}>Consultar ficha · {related.name}</button>}
       </div>}
+    {personal}
     <Field required={quick} label="Princípio ativo (DCB)" value={item.dcb} change={dcb=>set({dcb})} error={e.dcb}
       placeholder={quick?'Nome oficial do princípio ativo':'Preenchido conforme o medicamento cadastrado'}/>
     <div className="rx-pair">
@@ -174,10 +177,10 @@ export function MedicationFields({item,change,show,draft,quick=false,category,ph
     {quick?<><Field required label="Categoria do receituário" choices={categories} placeholder="Selecione a categoria"
       value={item.category} change={v=>set({category:v as Line['category']})} error={e.category}/>
       <p className="rx-hint">Classificação a ser conferida pelo prescritor.</p>
-      <details className="rx-pattern"><summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+      {personal?pattern:<details className="rx-pattern"><summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="M1 4h7m4 0h3M1 12h3m4 0h7"/><circle cx="10" cy="4" r="2"/><circle cx="6" cy="12" r="2"/></svg>Meu padrão de prescrição<span>Opcional · preenchimento reutilizável</span></summary>
         <div className="rx-stack">{pattern}</div>
-      </details>
+      </details>}
       <label className="rx-check"><input type="checkbox" checked={item.favorite} onChange={ev=>set({favorite:ev.target.checked})}/>☆ Adicionar aos meus favoritos</label>
     </>:<>
       {pattern}

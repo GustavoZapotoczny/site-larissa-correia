@@ -18,10 +18,11 @@ export async function POST(request:Request) {
     if(!scope.clinical||!scope.write)return adminError(403,'Acesso negado.');
     const {data,error}=await db.rpc('admin_pharma',{p_data:input.data});
     if(error?.code==='42501'||error?.code==='BK009')return adminError(403,'Operação fora do seu escopo.');
-    if(error?.code==='BK010'||error?.code==='BK004')return adminError(409,'A revisão mudou. Reabra a ficha.');
+    if(error?.code==='BK010'||error?.code==='BK004')return adminError(409,'Revisão desatualizada ou apresentação duplicada. Confira a fila.');
+    if(error?.code==='BK023')return adminError(422,'Apresentação bloqueada. Confira aprovação, versão e categoria.');
     if(error?.code==='BK005'||error?.code==='BK022')return adminError(422,'Confira os dados e a versão selecionada.');
-    if(error||!data||typeof data!=='object'||Array.isArray(data))return adminError(503,'ICON Pharma indisponível. Confira a instalação da versão 39.');
-    if(['list','star','review'].includes(input.data.op)){
+    if(error||!data||typeof data!=='object'||Array.isArray(data))return adminError(503,'ICON Pharma indisponível. Confira a instalação da versão 40.');
+    if(['list','star','review','form'].includes(input.data.op)){
       const {default:catalog}=await import('@/lib/admin/pharma-ufjf.json');
       return adminJson({...data,...(input.data.op==='list'?{catalog}:{})});
     }
@@ -32,6 +33,7 @@ export async function POST(request:Request) {
     const {data,error}=await db.rpc('admin_rx',{p_data:input.data});
     if(error?.code==='42501')return adminError(403,'Acesso negado.');
     if(error?.code==='BK010'||error?.code==='BK004')return adminError(409,'Modelo alterado. Reabra a biblioteca.');
+    if(error?.code==='BK023')return adminError(422,'Apresentação bloqueada. Confira aprovação, versão e categoria.');
     if(error?.code==='BK005')return adminError(422,'Confira a categoria e os dados dos medicamentos.');
     return !error&&data?adminJson(data):adminError(503,'Dados de prescrição indisponíveis.');
   }
@@ -66,7 +68,7 @@ export async function POST(request:Request) {
     case 'BK004': return adminError(409,'Os dados mudaram. Atualize a página. Revise o rascunho para incorporar eventuais correções de horários.');
     case 'BK008': return adminError(422,'Os horários efetivos da jornada estão incompletos ou indisponíveis.');
     case 'BK022': return adminError(422,'O documento está protegido. Abra o histórico para verificar a situação.');
-    case 'BK023': return adminError(422,'Item sujeito a bloqueio preventivo. Verifique o medicamento e a DCB.');
+    case 'BK023': return adminError(422,'Item sujeito a bloqueio preventivo. Confira a apresentação aprovada, sua validade e a DCB.');
     case 'BK005': return adminError(422,'Confira os campos e os vínculos do documento.');
     default: return adminError(503,'Gravação não confirmada. Tente novamente com os mesmos dados.');
   }

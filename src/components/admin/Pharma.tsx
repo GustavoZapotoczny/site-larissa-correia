@@ -2,14 +2,14 @@
 
 import {useEffect,useRef,useState} from 'react';
 import {adminPost} from '@/lib/admin/client-session';
-import {current,reviewLabels,searchPharma,type Entry,type Pharma,type PharmaCommand,type Presentation} from '@/lib/admin/pharma';
+import {authorized,selectedForm,current,reviewLabels,searchPharma,type Entry,type Pharma,type PharmaCommand,type FormVersion} from '@/lib/admin/pharma';
 import {answers,questions,type ClinicalAnamnesis} from '@/lib/admin/clinical';
 import {documentDateTime} from '@/lib/admin/documents';
 import {AdminButton,AdminField,AdminNotice} from './Primitives';
 import {Field,categories} from './PrescriptionFields';
 
 export async function pharmaRequest<T>(data:PharmaCommand,signal?:AbortSignal):Promise<T>{
-  const res=await adminPost('/api/admin/documentos',{action:'pharma',data},['star','review','archive'].includes(data.op)?'write':'read',signal);
+  const res=await adminPost('/api/admin/documentos',{action:'pharma',data},['star','review','archive','form'].includes(data.op)?'write':'read',signal);
   const value=await res.json();
   if(!res.ok)throw Error(value.mensagem||'Biblioteca indisponível.');
   return value;
@@ -34,21 +34,21 @@ export function usePharma(){
     }catch(e){setError(e instanceof Error?e.message:'Não foi possível atualizar a biblioteca.');return false;}
     finally{setBusy(false);}
   }
-  async function verifyEntry(item:string,version:number,i:number){
+  async function verifyEntry(v:FormVersion){
     if(busy||!data)return;
     setBusy(true);setError('');
     try{
       const refreshed=await pharmaRequest<Pharma>({op:'list'});
       setData(refreshed);
-      const result=current(refreshed,item);
-      if(result.latest?.version===version&&result.approved?.forms[i])return result.approved.forms[i];
-      setError('A situação da ficha mudou. Confira a última revisão.');
+      const result=authorized(refreshed,v.item).find(f=>f.id===v.id&&f.version===v.version);
+      if(result)return selectedForm(result);
+      setError('A apresentação mudou. Confira a última revisão.');
     }catch{setError('Não foi possível reconfirmar a apresentação.');}
     finally{setBusy(false);}
   }
   return {data,error,busy,view,setView,update,verifyEntry};
 }
-type Store=ReturnType<typeof usePharma>;
+export type Store=ReturnType<typeof usePharma>;
 function Star({entry,store}:{entry:Entry;store:Store}){
   const on=!!store.data?.favorites.includes(entry.id);
   return <AdminButton tone="plain" disabled={store.busy} className="ph-star" aria-pressed={on}
@@ -79,7 +79,7 @@ export function Catalog({store,query,favorites}:{store:Store;query:string;favori
           <div><small>{entry.subgroup||data.catalog.chapters[entry.chapter-1]}</small><h3>{entry.name}</h3>
             {entry.brand&&<span>{entry.brand}</span>}</div>
           <Star store={store} entry={entry}/>
-          <div className="rx-row"><span className="ph-state">{reviewLabels[state]}</span>
+          <div className="rx-row"><span className="ph-state">{authorized(data,entry.id).length?'Com apresentação aprovada':reviewLabels[state]}</span>
             <AdminButton onClick={()=>store.setView({entry})}>Consultar</AdminButton></div>
         </article>;
       })}
@@ -90,65 +90,32 @@ export function Catalog({store,query,favorites}:{store:Store;query:string;favori
 }
 
 function Review({store,entry}:{store:Store;entry:Entry}){
-  const data=store.data!;
-  const {latest,state}=current(data,entry.id);
-  const [next,setNext]=useState<'review'|'validated'|'required'|'archived'>('review');
+  const {latest}=current(store.data!,entry.id);
   const [note,setNote]=useState('');
-  type DraftForm=Omit<Presentation,'category'>&{category:Presentation['category']|''};
-  const [forms,setForms]=useState<DraftForm[]>([]);
-  const [key,setKey]=useState('');
-  const blank:DraftForm={name:'',dcb:'',strength:'',presentation:'',route:'',category:''};
-  if(!data.curator&&(latest?.originalState==='validated'||state==='archived'))return null;
-  return <details><summary>Registrar revisão</summary>
-    <form className="rx-stack" autoComplete="off" onSubmit={async e=>{
-      e.preventDefault();
-      const ready=forms.filter((form):form is Presentation=>form.category!=='');
-      if(next==='validated'&&(!ready.length||ready.length!==forms.length))return;
-      const fields=new FormData(e.currentTarget);
-      const operation=key||crypto.randomUUID();
-      setKey(operation);
-      if(await store.update({op:'review',item:entry.id,version:latest?.version??0,key:operation,state:next,note,
-        ...(next==='validated'?{approved:{forms:ready,classes:fields.getAll('classes').map(Number),source:String(fields.get('source')),until:String(fields.get('until'))}}:{})})){
-        setKey('');setNote('');setNext('review');setForms([]);
+  const [state,setState]=useState<'review'|'required'|'archived'>('review');
+  const [key,setKey]=useState(()=>crypto.randomUUID());
+  if(!store.data?.curator)return null;
+  return <details><summary>Registrar revisão da ficha</summary>
+    <p>A aprovação clínica é individual na Central de revisão.</p>
+    <Field label="Situação" choices={{review:'Em revisão',required:'Revisão necessária',archived:'Arquivado'}} value={state}
+      change={v=>{if(v)setState(v as typeof state);setKey(crypto.randomUUID());}}/>
+    <Field area label="Motivo da revisão" value={note} change={v=>{setNote(v);setKey(crypto.randomUUID());}} limit={500}/>
+    <AdminButton disabled={store.busy||note.trim().length<3} onClick={async()=>{
+      if(await store.update({op:'review',item:entry.id,version:latest?.version??0,key,state,note})){
+        setKey(crypto.randomUUID());setNote('');
       }
-    }} onChange={()=>setKey('')}>
-      <AdminField label="Situação"><select value={next} onChange={e=>{
-        setNext(e.target.value as typeof next);if(!forms.length)setForms([blank]);
-      }}>
-        <option value="review">Em revisão</option><option value="required">Revisão necessária</option>
-        {data.curator&&<option value="archived">Arquivado</option>}
-        {data.curator&&state==='review'&&<option value="validated">Validado</option>}
-      </select></AdminField>
-      <AdminField label="Motivo da revisão · visível à equipe clínica">
-        <textarea required minLength={3} maxLength={500} placeholder="Sem dados de pacientes ou orientações terapêuticas" value={note} onChange={e=>setNote(e.target.value)}/>
-      </AdminField>
-      {next==='validated'&&<>
-        <AdminField label="URL da fonte oficial conferida"><input required type="url" name="source" placeholder="https://www.gov.br/…"/></AdminField>
-        <AdminField label="Revisar até"><input required type="date" name="until"/></AdminField>
-        <AdminField label="Outras categorias verificadas"><select multiple name="classes">{data.catalog.chapters.map((c,i)=><option key={c} value={i+1}>{c}</option>)}</select></AdminField>
-        {forms.map((f,i)=><fieldset className="rx-stack" key={i}><legend>Apresentação conferida {i+1}</legend>
-          {(['name','dcb','strength','presentation','route','category'] as const).map((key,j)=>
-            <Field key={key} required label={['Nome','DCB','Concentração','Forma','Via','Categoria regulatória'][j]} value={f[key]} limit={150}
-              choices={key==='category'?{simple:categories.simple,antimicrobial:categories.antimicrobial}:undefined}
-              change={v=>setForms(forms.map((it,n)=>n===i?{...it,[key]:v}:it))}/>)}
-          {forms.length>1&&<AdminButton onClick={()=>setForms(forms.filter((_,n)=>n!==i))}>Remover apresentação</AdminButton>}
-        </fieldset>)}
-        <AdminButton disabled={forms.length>=12} onClick={()=>setForms([...forms,blank])}>Outra apresentação</AdminButton>
-        <label><input required type="checkbox"/> Conferi DCB, apresentações, bula, enquadramento e normas vigentes. Sem controle especial.</label>
-      </>}
-      <AdminButton disabled={store.busy||note.trim().length<3||next==='validated'&&forms.some(f=>Object.values(f).some(v=>!v.trim()))} type="submit">Registrar versão</AdminButton>
-    </form>
+    }}>Registrar versão</AdminButton>
   </details>;
 }
 
-export function PharmaSheet({store,onChoose}:{store:Store;onChoose:(form:Presentation,index?:number)=>void}){
+export function PharmaSheet({store,onChoose,personalize}:{store:Store;onChoose:(form:ReturnType<typeof selectedForm>,index?:number)=>void;personalize:(entry:Entry)=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const el=dialog.current!;el.showModal();return ()=>el.close();
   },[]);
   const {entry,index}=store.view!;
   const data=store.data!;
-  const {latest,state,approved}=current(data,entry.id);
+  const {latest,state}=current(data,entry.id);
   const close=()=>store.setView(undefined);
   const history=data.history.filter(r=>r.item===entry.id);
   return <dialog className="rx-dialog ph-sheet" ref={dialog} aria-labelledby="ph-name" onCancel={e=>{e.preventDefault();if(!store.busy)close();}}>
@@ -156,25 +123,23 @@ export function PharmaSheet({store,onChoose}:{store:Store;onChoose:(form:Present
     <div className="rx-stack">
       <div><small>{data.catalog.chapters[entry.chapter-1]} · {entry.subgroup||'Capítulo '+entry.chapter}</small>
         <h2 id="ph-name">{entry.name}</h2></div>
-      <div className="rx-row"><span className="ph-state">{reviewLabels[state]}</span>
+      <div className="rx-row"><span className="ph-state">{authorized(data,entry.id).length?'Com apresentação aprovada':reviewLabels[state]}</span>
         <small>{latest?'Revisão '+latest.version+' · '+documentDateTime(latest.date):'Sem revisão registrada'}</small></div>
       {store.error&&<AdminNotice kind="error">{store.error}</AdminNotice>}
-      {approved&&<section className="rx-entry">
-        <h3>Apresentações validadas</h3>
-        <p>{approved.source} · Revisar até {approved.until}</p>
-        {approved.classes.map(i=><small key={i}>{data.catalog.chapters[i-1]}</small>)}
-        {approved.forms.map((f,i)=><div key={i}>
-          <p>{f.name} · {f.dcb} · {f.presentation} · {f.strength} · {f.route} · {categories[f.category]}</p>
-          <AdminButton disabled={store.busy} onClick={async ()=>{
-            const checked=await store.verifyEntry(entry.id,latest!.version,i);
-            if(checked){onChoose(checked,index);close();}
-          }}>{index===undefined?'Adicionar à minha biblioteca':'Usar esta apresentação'}</AdminButton>
-        </div>)}
-      </section>}
+      <AdminButton tone="primary" disabled={store.busy} onClick={()=>{personalize(entry);close();}}>Personalizar e salvar</AdminButton>
+      {authorized(data,entry.id).map(v=><section key={v.id} className="rx-entry">
+        <h3>{v.form.name} · v{v.version}</h3>
+        <p>{v.form.dcb} · {v.form.presentation} · {v.form.strength} · {v.form.route} · {v.form.unit} · {categories[v.form.category||'controlled']}</p>
+        <small>{v.form.source} · Revisar até {v.form.until}</small>
+        <AdminButton disabled={store.busy} onClick={async ()=>{
+          const checked=await store.verifyEntry(v);
+          if(checked){onChoose(checked,index);close();}
+        }}>{index===undefined?'Adicionar à minha biblioteca':'Usar esta apresentação'}</AdminButton>
+      </section>)}
       <p className="ph-warning">Fonte acadêmica de 2021. A transcrição pode conter erros de unidade e de grafia. Não utilize o texto original para prescrever.</p>
       <div className="ph-facts"><b>Princípio ativo ou composição citada</b><p>{entry.ingredients.join(' + ')||'Não informado'}</p>
         <b>Nome comercial citado</b><p>{entry.brand||'Não informado'}</p>
-        <b>DCB validada</b><p>{approved?.forms.map(f=>f.dcb).join(', ')||'Não informada'}</p></div>
+        <b>DCB validada</b><p>{authorized(data,entry.id).map(f=>f.form.dcb).join(', ')||'Não informada'}</p></div>
       {entry.variants.map(v=><section className="rx-stack" key={v.heading}>
         <small>PDF {v.pages.join(', ')} · Impressa {v.pages.map(n=>n-4).join(', ')} · {v.heading}</small>
         <div><p>Uso citado · {v.usage}</p>{v.forms.map((f,i)=><p key={i}>{f.form} · {f.strength||'Concentração não informada'}</p>)}</div>

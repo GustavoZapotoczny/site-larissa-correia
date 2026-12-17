@@ -790,3 +790,15 @@
 .ph-sheet details p,.ph-sheet form {margin-top:12px}
 .ph-lookup {text-align:left;color:var(--adm-accent);text-decoration:underline;cursor:pointer;font-size:14px}
 .ph-facts b {display:block;margin-top:10px}
+
+/* ICON Pharma · curadoria individual e padrões */
+.ph-review {overflow-wrap:anywhere}
+.ph-fields,.ph-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr));gap:12px;align-items:end}
+.ph-metrics {grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+.ph-metrics>div {background:var(--rx-sheet);border:1px solid var(--rx-line);padding:12px;border-radius:14px;font-size:14px}
+.ph-metrics b {display:block;font-size:23px;color:var(--adm-accent)}
+.ph-review input[type=file] {max-width:100%}
+.ph-review .rx-entry {overflow-wrap:anywhere;min-width:0}
+.ph-review summary,.ph-pattern summary {cursor:pointer;color:var(--adm-accent);font-weight:600}
+.ph-pattern .rx-pair {align-items:start}
+.rx-editor .ph-group {color:var(--adm-accent);font:600 15px/1.45 var(--body);margin:18px 0 8px;overflow-wrap:anywhere}

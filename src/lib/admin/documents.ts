@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import {pharmaCommand} from './pharma';
+import {origin,pharmaCommand} from './pharma';
 import { clinicalId } from './clinical';
 
 export const documentsPath = '/admin/documentos-clinicos';
@@ -31,7 +31,7 @@ const legacyPrescription = z.object({
 const category=z.enum(['simple','antimicrobial']);
 export const rxFields={name:'Medicamento',dcb:'DCB',strength:'Concentração',presentation:'Forma farmacêutica',quantity:'Quantidade',unit:'Unidade',route:'Via',duration:'Duração',instructions:'Posologia',guidance:'Instruções adicionais (opcional)'};
 export const rxKeys=Object.keys(rxFields) as (keyof typeof rxFields)[];
-export const drug=medication.extend({category,dcb:medicationText,unit:medicationText,quantity:z.string().regex(/^[1-9][0-9]{0,5}$/),guidance:z.string().trim().max(400)});
+export const drug=medication.extend({origin:origin.optional(),category,dcb:medicationText,unit:medicationText,quantity:z.string().regex(/^[1-9][0-9]{0,5}$/),guidance:z.string().trim().max(400)});
 const collection=z.strictObject({category,medications:z.array(drug).min(1).max(16)});
 export const prescriptionContent=collection.extend({
   address:z.string().trim().min(5).max(300),office:z.string().trim().min(5).max(300),
