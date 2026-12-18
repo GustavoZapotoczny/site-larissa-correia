@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const container = 'icon-v25131-postgres';
 const integratedAgenda = process.argv.includes('--agenda');
+const destinationPreflight = process.argv.includes('--destination');
 const database = 'icon_private_test_' + randomUUID().slice(0, 8);
 const quoted = value => `'${String(value).replaceAll("'", "''")}'`;
 const json = value => quoted(JSON.stringify(value)) + '::jsonb';
@@ -64,6 +65,56 @@ function verifyRestore() {
   }
 }
 
+function verifyDestination(operations) {
+  const agenda = readFileSync('supabase/preparation/20261218000200_icon_private_agenda.sql', 'utf8');
+  const audit = readFileSync('scripts/v25/private-destination-audit.sql', 'utf8');
+  const manifest = readFileSync('docs/V25-13-3-SQL.sha256', 'utf8');
+  execFileSync('sha256sum', ['--check', 'docs/V25-13-3-SQL.sha256'], { stdio: 'pipe' });
+  assert.deepEqual(manifest.trimEnd().split('\n').map(line => line.split('  ')[1]), [
+    ...readdirSync('supabase/migrations').filter(name => /^\d{14}_.+\.sql$/.test(name)).sort().map(name => 'supabase/migrations/' + name),
+    ...readdirSync('supabase/preparation').filter(name => /^\d{14}_.+\.sql$/.test(name)).sort().map(name => 'supabase/preparation/' + name),
+  ]);
+
+  const interrupted = statement => statement.replace(/\ncommit;\s*$/, () =>
+    "\ndo $abort$ begin raise exception 'interrupção de ensaio'; end; $abort$;\ncommit;\n");
+  sql(agenda, '42P01'); // O complemento depende da primeira etapa.
+  const acl = () => sql(`select string_agg(p.oid::regprocedure::text, ',' order by p.oid::regprocedure::text)
+    from pg_proc p where p.pronamespace='booking_api'::regnamespace
+      and has_function_privilege('authenticated',p.oid,'EXECUTE')`);
+  const baselineAcl = acl();
+  sql(interrupted(operations), 'P0001');
+  assert.equal(sql("select to_regclass('booking.private_operations') is null"), 't');
+  assert.equal(acl(), baselineAcl);
+  sql(operations);
+  const operationsAcl = acl();
+  const operationsContext = sql("select pg_get_functiondef('booking_api.admin_context()'::regprocedure)");
+  sql(interrupted(agenda), 'P0001');
+  assert.equal(sql("select to_regclass('booking.admin_agenda_hours') is null"), 't');
+  assert.equal(acl(), operationsAcl);
+  assert.equal(sql("select pg_get_functiondef('booking_api.admin_context()'::regprocedure)"), operationsContext);
+
+  sql(agenda);
+  const verify = () => sql(audit.replace('INFORME_A_REFERENCIA_DO_PROJETO', 'a'.repeat(20))).split('|').slice(1);
+  const closed = ['t', 't', 't', 't', 't', 't', 't'];
+  assert.deepEqual(verify(), [...closed, 't', '']);
+  sql('grant execute on function booking_api.catalog() to anon');
+  assert.equal(verify()[3], 'f');
+  sql('revoke execute on function booking_api.catalog() from anon');
+
+  sql(`insert into auth.users(id,email,email_confirmed_at)
+    values (${quoted(operator)},'operadora@example.invalid',now());
+    insert into booking.clinic_settings(id,display_name,minimum_notice_minutes,maximum_days,slot_step_minutes,privacy_notice_version,idempotency_hours)
+      values (${quoted(clinic)},'Clínica fictícia',0,60,15,'ensaio',24);
+    insert into booking.professionals(id,display_name,active) values (${quoted(professional)},'Profissional fictícia',true);
+    insert into booking.admin_users(user_id,role,professional_id,active,permissions)
+      values (${quoted(operator)},'recepcao',${quoted(professional)},true,array['admin.access','agenda.read']);
+    insert into booking.private_operations(clinic_id,operator_id,professional_id,issuer)
+      values (${quoted(clinic)},${quoted(operator)},${quoted(professional)},${quoted(issuer)});`);
+  assert.deepEqual(verify(), [...closed, 'f', 't']);
+  assert.equal(sql(audit.replace('INFORME_A_REFERENCIA_DO_PROJETO', 'b'.repeat(20))).split('|').at(-1), 'f');
+  console.log('OK pré-voo descartável: hashes, ordem, rollback das duas etapas, auditoria fechada, detecção de ACL e vínculo do emissor.');
+}
+
 function run() {
   const bootstrap = readFileSync('scripts/test-booking-db-isolated.mjs', 'utf8').split('const bootstrap = `')[1].split('`;')[0];
   const migrations = readdirSync('supabase/migrations').filter(name => /^\d{14}_.+\.sql$/.test(name)).sort();
@@ -72,6 +123,7 @@ function run() {
     + migrations.map(name => readFileSync('supabase/migrations/' + name, 'utf8')
       + `\ninsert into supabase_migrations.schema_migrations values (${quoted(name.slice(0, 14))});\n`).join(''));
   const installation = readFileSync('supabase/preparation/20261218000100_icon_private_operations.sql', 'utf8');
+  if (destinationPreflight) return verifyDestination(installation);
   sql(`insert into auth.users(id) values (${quoted(other)})`);
   sql(installation, 'P0001');
   assert.equal(sql("select to_regclass('booking.private_operations') is null"), 't');
