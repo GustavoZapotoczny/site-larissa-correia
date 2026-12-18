@@ -31,12 +31,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     if (action === 'login') {
       const payload = await readAdminBody(request, loginSchema);
       if (!payload) return adminError(400, 'Confira o e-mail e a senha informados.');
-      if (config.remote) {
+      if (config.remote || config.privateOperations) {
         const settings = await fetch(config.url + '/auth/v1/settings', {
           headers: { apikey: config.publishable }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000),
         });
         if (!settings.ok || !safePreviewAuthSettings(await settings.json())) {
-          return adminError(503, 'A configuração de autenticação da homologação está indisponível.');
+          return adminError(503, 'A configuração de autenticação está indisponível.');
         }
       }
       const client = authClient(config);
@@ -56,7 +56,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     }
 
     if (action === 'logout') {
-      const tokens = await sessionTokens();
+      const tokens = await sessionTokens(config);
       let estado;
       try {
         estado = await revokeAdminSession(tokens, (token) => authClient(config, token).auth.admin.signOut(token, 'local'));
@@ -70,7 +70,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     }
 
     if (action === 'refresh') {
-      const { refresh_token } = await sessionTokens();
+      const { refresh_token } = await sessionTokens(config);
       const expired = () => adminError(401, 'Sua sessão terminou. Entre novamente e confirme o segundo fator.');
       if (!refresh_token) return expired();
       const { data, error } = await authClient(config).auth.refreshSession({ refresh_token });
@@ -89,7 +89,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     if (access.kind !== 'mfa') return adminError(401, 'A sessão de verificação expirou ou já foi encerrada.');
 
     const client = authClient(config);
-    const { error: sessionError } = await client.auth.setSession(await sessionTokens());
+    const { error: sessionError } = await client.auth.setSession(await sessionTokens(config));
     if (sessionError) return authError(sessionError.status) ?? adminError(401, 'A sessão de verificação expirou.');
 
     if (action === 'enroll') {

@@ -7,7 +7,7 @@ import type { DateKey } from '@/lib/agendamento/types';
 import { agendaReference, agendaStatus, eventOnDay, mondayOf, type Destination } from '@/lib/admin/agenda';
 import { persistedStatuses, type AppointmentRecord, type AgendaCommand, type AgendaRecovery } from '@/lib/admin/agenda-contract';
 import { operationLabels } from '@/lib/admin/operations';
-import { permits, type AdminProfile } from '@/lib/admin/permissions';
+import { permits, permitsAgendaHours, type AdminProfile } from '@/lib/admin/permissions';
 import type { PatientChoice } from '@/lib/admin/patients';
 import { AdminButton, AdminEmpty, AdminField, AdminInput, AdminNotice, AdminTitle, MetricGrid } from './Primitives';
 import { AdminDrawer } from './Drawer';
@@ -124,7 +124,7 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate, 
   const metrics = data?.metrics;
   const writes = Boolean(data && !error);
   const hoursThrough = data?.hoursThrough;
-  const canEditHours = Boolean(hoursThrough && writes && selected.length && permits(profile, 'admin.settings'));
+  const canEditHours = Boolean(hoursThrough && writes && selected.length && permitsAgendaHours(profile));
 
   function chooseView(value: View) {
     setSelectedView(value);
@@ -263,7 +263,7 @@ export function Agenda({ today, profile, storageScope, initialDate, openCreate, 
       close={() => { if (!command.busy) setPanel(undefined); }}>
       {panel && recovery}
       {currentPanel?.kind === 'hours'
-        ? lastData?.hoursThrough && permits(profile,'admin.settings') ? <AgendaHours initialDate={currentPanel.date}
+        ? lastData?.hoursThrough && permitsAgendaHours(profile) ? <AgendaHours initialDate={currentPanel.date}
             initialProfessional={currentPanel.professionalId} quick={currentPanel.quick} today={dateNow}
             through={lastData.hoursThrough} professionals={profiles} command={command}/>
           : <AdminNotice>{lastData?'As jornadas precisam estar habilitadas nesta instalação.':'Consultando jornadas…'}</AdminNotice>

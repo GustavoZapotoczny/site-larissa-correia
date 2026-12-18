@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const container = 'icon-v25131-postgres';
+const integratedAgenda = process.argv.includes('--agenda');
 const database = 'icon_private_test_' + randomUUID().slice(0, 8);
 const quoted = value => `'${String(value).replaceAll("'", "''")}'`;
 const json = value => quoted(JSON.stringify(value)) + '::jsonb';
@@ -76,11 +77,15 @@ function run() {
   assert.equal(sql("select to_regclass('booking.private_operations') is null"), 't');
   sql(`delete from auth.users where id=${quoted(other)}`);
   sql(installation);
+  if (integratedAgenda) {
+    sql(readFileSync('supabase/preparation/20261218000200_icon_private_agenda.sql', 'utf8'));
+  }
   assert.equal(sql('select count(*) from booking.private_operations'), '0');
   assert.equal(sql('select count(*) from supabase_migrations.schema_migrations'), '30');
 
   const permissions = ['admin.access', 'agenda.read', 'agenda.create', 'agenda.reschedule', 'reception.read',
     'reception.arrive', 'reception.start', 'reception.finish', 'reception.leave', 'patients.read', 'patients.write', 'patients.link'];
+  if (integratedAgenda) permissions.push('agenda.hours');
   sql(`insert into auth.users(id,email,email_confirmed_at) values
     (${quoted(operator)},'operadora@example.invalid',now()),(${quoted(other)},'segundo@example.invalid',now());
     insert into auth.sessions(id,user_id) values (${quoted(operatorSession)},${quoted(operator)}),(${quoted(otherSession)},${quoted(other)});
@@ -108,6 +113,7 @@ function run() {
   assert.equal(profile.perfil, 'recepcao');
   assert.equal(profile.profissionalId, null);
   assert.deepEqual(profile.permissoes, permissions.slice(1));
+  assert.deepEqual(profile.privateOperations, integratedAgenda ? {clinic, professional} : undefined);
   for (const claims of [
     { sub: other, session_id: otherSession }, { session_id: otherSession },
     { iss: homologationIssuer }, { aal: 'aal2', amr: [] }, { amr: {} },
@@ -123,7 +129,7 @@ function run() {
   sql(`delete from booking.professionals where id=${quoted(extraStaff)}`);
   const exposed = sql(`select count(*) from pg_proc where pronamespace='booking_api'::regnamespace
     and has_function_privilege('authenticated',oid,'EXECUTE')`);
-  assert.equal(exposed, '11');
+  assert.equal(exposed, integratedAgenda ? '13' : '11');
   for (const role of ['anon','authenticated','service_role']) {
     sql(`set role ${role}; select * from booking.patients`, '42501');
     sql(`set role ${role}; select booking_api.catalog()`, '42501');
@@ -146,27 +152,63 @@ function run() {
   assert.equal(read('admin_patient_profile', quoted(patient.id)).name, registration.name);
 
   const tomorrow = sql("select (now() at time zone 'America/Sao_Paulo')::date + 1");
-  const times = read('admin_agenda_availability', [service, professional, tomorrow].map(quoted).join(','));
+  const slotArgs = [service, professional, tomorrow].map(quoted).join(',');
+  const target = {date: tomorrow};
+  const hours = () => read('admin_agenda_hours', [quoted(professional), json(target)].join(','));
+  const dayHours = [{start:555,end:720}];
+  if (integratedAgenda) {
+    assert.deepEqual(hours(), {version:null, windows:[{start:540,end:780}]});
+    const weekday = Number(sql(`select extract(dow from ${quoted(tomorrow)}::date)`));
+    const weekly = [{start:570,end:750}];
+    write({op:'hours-save', professionalId:professional, target:{weekday}, version:null, windows:weekly});
+    assert.deepEqual(hours(), {version:null, windows:weekly});
+    const hourCommand = {op:'hours-save', professionalId:professional, target, version:null, windows:dayHours};
+    const hourKey = randomUUID();
+    const result = JSON.parse(write(hourCommand, hourKey));
+    assert.deepEqual(JSON.parse(write(hourCommand, hourKey)), result);
+    assert.equal(read('admin_agenda_recover', [hourKey, 'hours-save', new Date().toISOString()].map(quoted).join(',')).state, 'committed');
+    write(hourCommand, undefined, 'BK010');
+    assert.deepEqual(hours().windows, dayHours);
+    const agenda = read('admin_agenda_read', `${quoted(tomorrow)},${quoted(tomorrow)}`);
+    assert.ok(agenda.customDuration && agenda.hoursThrough >= tomorrow);
+    assert.deepEqual(agenda.windows, [{date:tomorrow, professionalId:professional, ...dayHours[0]}]);
+    asOperator(`select booking_api.admin_agenda_adjusted_availability(${slotArgs},241)`, {}, 'BK005');
+    const adjusted = read('admin_agenda_adjusted_availability', `${slotArgs},45`);
+    assert.equal(adjusted.at(-1), '11:15');
+  }
+  const times = read('admin_agenda_availability', slotArgs);
   assert.ok(times.length >= 3);
-  const booking = { op: 'create', professionalId: professional, serviceId: service, date: tomorrow, time: times[0] };
+  const booking = { op: 'create', professionalId: professional, serviceId: service, date: tomorrow, time: times[0],
+    ...(integratedAgenda && {duration:45}) };
   sql("update booking.admin_users set permissions=array_remove(permissions,'patients.write')");
   write({ ...booking, name: registration.name, phone: registration.phone }, undefined, '42501');
   const appointment = JSON.parse(write({ ...booking, patientId: patient.id }));
   assert.equal(appointment.status, 'confirmado');
+  if (integratedAgenda) {
+    write({...booking, time:times[1], patientId:patient.id}, undefined, 'BK003');
+    write({op:'hours-save', professionalId:professional, target, version:hours().version, windows:[]}, undefined, 'BK023');
+  }
   const version = sql(`select updated_at from booking.appointments where id=${quoted(appointment.id)}`);
   const moveKey = randomUUID();
-  const move = { op: 'move', id: appointment.id, professionalId: professional, date: tomorrow, time: times[2], version };
+  const move = { op: 'move', id: appointment.id, professionalId: professional, date: tomorrow, time: times[3], version };
   const moved = JSON.parse(write(move, moveKey));
   assert.equal(moved.id, appointment.id);
   assert.deepEqual(JSON.parse(write(move, moveKey)), moved);
   write(move, undefined, 'BK010');
   assert.equal(read('admin_agenda_recover', [moveKey, 'move', new Date().toISOString()].map(quoted).join(',')).state, 'committed');
+  if (integratedAgenda) {
+    const stored = sql(`select source || ':' || admin_duration_minutes || ':' || left(protocol,4)
+      from booking.appointments where lineage_id=${quoted(appointment.id)} order by starts_at`);
+    assert.equal(stored, 'admin-privado:45:PRV-\nremarcacao-privada:45:PRV-');
+    const forMove = read('admin_agenda_availability', `${slotArgs},${quoted(appointment.id)}`);
+    assert.equal(forMove.at(-1), '11:15');
+  }
 
   // A chegada é restrita ao dia da consulta. Fixture do dia evita depender do horário do ensaio.
   const today = sql("select (now() at time zone 'America/Sao_Paulo')::date");
   const receptionId = sql(`insert into booking.appointments(patient_id,professional_id,service_id,starts_at,ends_at,occupied,protocol,source,privacy_notice_version)
     select ${quoted(patient.id)},${quoted(professional)},${quoted(service)},a,a+interval '30 minutes',
-      tstzrange(a,a+interval '30 minutes','[)'),booking.test_protocol(),'seed-teste','ensaio'
+      tstzrange(a,a+interval '30 minutes','[)'),${integratedAgenda ? "booking.private_appointment_protocol(),'admin-privado'" : "booking.test_protocol(),'seed-teste'"},'ensaio'
     from (select (${quoted(today)}::date+time '08:00') at time zone 'America/Sao_Paulo' as a) t returning id`);
   sql(`update booking.appointments set status='confirmado' where id=${quoted(receptionId)}`);
   const reception = () => read('admin_operational_read', `'reception',${json({from: today})}`)
@@ -178,7 +220,7 @@ function run() {
   assert.deepEqual(read('admin_operational_history', `'reception',${quoted(receptionId)}`).map(row => row.operation),
     ['depart','finish','start','arrive']);
   assert.equal(asOperator('select booking_api.admin_register_access()'), 't');
-  assert.equal(sql(`select count(*) from booking.audit_logs where actor_id=${quoted(operator)}`), '8');
+  assert.equal(sql(`select count(*) from booking.audit_logs where actor_id=${quoted(operator)}`), integratedAgenda ? '10' : '8');
   sql(`delete from auth.sessions where id=${quoted(operatorSession)}`);
   assert.equal(context(), '');
   verifyRestore();

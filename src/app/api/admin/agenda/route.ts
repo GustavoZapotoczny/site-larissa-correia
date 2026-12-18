@@ -3,7 +3,7 @@ import { agendaQuery, agendaRequest, commandPermissions } from '@/lib/admin/agen
 import { mondayOf } from '@/lib/admin/agenda';
 import { agendaResponse } from '@/lib/admin/agenda-server';
 import { adminError, readAdminBody } from '@/lib/admin/http';
-import { permits } from '@/lib/admin/permissions';
+import { permits, permitsAgendaHours } from '@/lib/admin/permissions';
 import { authClient, getAccess } from '@/lib/admin/session';
 
 export const dynamic = 'force-dynamic';
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   const client = authClient(access.config, access.token);
   const remote = !!access.config.remote;
   if (data.kind === 'hours') {
-    if (!permits(access.profile, 'admin.settings')) return adminError(403, 'Sessão sem autorização.');
+    if (!permitsAgendaHours(access.profile)) return adminError(403, 'Sessão sem autorização.');
     const result = await client.rpc('admin_agenda_hours', { p_professional: data.professionalId, p_target: data.target });
     return agendaResponse(result.data, result.error, { operation: 'hours', remote });
   }
@@ -58,13 +58,17 @@ export async function POST(request: Request) {
     return agendaResponse(result.data, result.error, { operation: 'availability', remote });
   }
   if (data.kind === 'recover') {
-    if (!permits(access.profile, commandPermissions[data.operation])) return adminError(403, 'Sessão sem autorização.');
+    if (!(data.operation === 'hours-save' ? permitsAgendaHours(access.profile) : permits(access.profile, commandPermissions[data.operation]))) {
+      return adminError(403, 'Sessão sem autorização.');
+    }
     const result = await client.rpc('admin_agenda_recover', {
       p_key: data.key, p_operation: data.operation, p_started_at: data.startedAt,
     });
     return agendaResponse(result.data, result.error, { operation: 'recover:' + data.operation, remote });
   }
-  if (!permits(access.profile, commandPermissions[data.command.op])) return adminError(403, 'Sessão sem autorização.');
+  if (!(data.command.op === 'hours-save' ? permitsAgendaHours(access.profile) : permits(access.profile, commandPermissions[data.command.op]))) {
+    return adminError(403, 'Sessão sem autorização.');
+  }
   const result = await client.rpc('admin_agenda_command', { p_key: data.key, p_payload: data.command });
   return agendaResponse(result.data, result.error, { operation: data.command.op, remote });
 }

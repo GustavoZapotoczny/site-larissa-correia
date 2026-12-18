@@ -1,6 +1,6 @@
 import { diaSchema } from '@/lib/agendamento/protocolo-api';
 import { operationalScope } from '@/lib/admin/operational-scope';
-import { permits } from '@/lib/admin/permissions';
+import { permits, permitsAgendaHours } from '@/lib/admin/permissions';
 import { Agenda } from '@/components/admin/Agenda';
 import { hojePaulista } from '@/lib/agendamento/calendar';
 import { authClient, requireAdmin } from '@/lib/admin/session';
@@ -20,5 +20,5 @@ export default async function AgendaPage({searchParams}: {searchParams: Promise<
   const patient=patientSummary.safeParse(record?.data).data;
   return <Agenda key={[date.data,event,subject,nova,jornadas].join(':')} storageScope={operationalScope(user.id)} profile={profile}
     today={hojePaulista()} initialDate={date.data} openCreate={openCreate} initialEvent={event}
-    openHours={jornadas==='1'&&permits(profile,'admin.settings')} initialPatient={patient?.active?patient:undefined}/>;
+    openHours={jornadas==='1'&&permitsAgendaHours(profile)} initialPatient={patient?.active?patient:undefined}/>;
 }
